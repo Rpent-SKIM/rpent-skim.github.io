@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; }
 }
 .skip:hover { border-color: var(--signal-soft); }
 
-.intro { position: relative; height: 480vh; }
+.intro { position: relative; height: 540vh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--void); }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
@@ -139,11 +139,11 @@ button { font: inherit; color: inherit; }
     <div class="stage" id="stage">
       <canvas id="gl" aria-hidden="true"></canvas>
 
-      <p class="caption" data-a="0" data-b="0.15">At every step, the agent re‑reads its whole history.</p>
-      <p class="caption" data-a="0.17" data-b="0.33">Images, text, actions, memory. It only grows.</p>
-      <p class="caption" data-a="0.43" data-b="0.5">Does the next step need all of it?</p>
-      <p class="caption" data-a="0.51" data-b="0.6">SKIM scores every record…</p>
-      <p class="caption" data-a="0.615" data-b="0.755">…and keeps only what the next step needs.</p>
+      <p class="caption" data-a="0" data-b="0.12">At every step, the agent re‑reads its whole history.</p>
+      <p class="caption" data-a="0.14" data-b="0.27">Images, text, actions, memory. It only grows.</p>
+      <p class="caption" data-a="0.365" data-b="0.5">Compression rewrites it all into a summary, and the details blur away.</p>
+      <p class="caption" data-a="0.515" data-b="0.635">SKIM doesn’t rewrite the history.</p>
+      <p class="caption" data-a="0.645" data-b="0.755">It selects the original records the next step needs.</p>
 
       <div class="hint" id="hint"><span>Scroll</span><i></i></div>
 
@@ -211,7 +211,7 @@ button { font: inherit; color: inherit; }
   const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   /* timeline, as fractions of the intro's scroll length */
-  const TL = { tunnel: .34, burst: .44, hold: .5, scan: .6, gather: .69, bars0: .755, bars1: .8 };
+  const TL = { tunnel: .28, burst: .36, comp0: .37, comp1: .46, decomp0: .5, decomp1: .565, hold: .565, scan: .64, gather: .715, bars0: .76, bars1: .8 };
 
   const captions = [...document.querySelectorAll('.caption')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
   const hint = $('#hint'), solo = $('#solo'), flash = $('#flash'), titlecard = $('#titlecard');
@@ -315,7 +315,8 @@ button { font: inherit; color: inherit; }
         uniform sampler2D uImg; uniform sampler2D uKept; uniform sampler2D uTxt; uniform vec3 uAccent; uniform float uFogNear; uniform float uFogFar;
         varying vec2 vUv; varying vec2 vLocal; varying vec4 vLook; varying float vDepth; varying float vTex;
         void main() {
-          vec3 c = vTex < .5 ? texture2D(uImg, vUv).rgb : vTex < 1.5 ? texture2D(uKept, vUv).rgb : texture2D(uTxt, vUv).rgb;
+          float bias = vLook.w * 6.;
+          vec3 c = vTex < .5 ? texture2D(uImg, vUv, bias).rgb : vTex < 1.5 ? texture2D(uKept, vUv, bias).rgb : texture2D(uTxt, vUv, bias).rgb;
           float g = dot(c, vec3(.299, .587, .114));
           c = mix(vec3(g), c, vLook.y);
           if (!gl_FrontFacing) c = vec3(.06, .06, .1) + c * .1;
@@ -343,6 +344,18 @@ button { font: inherit; color: inherit; }
     const black = new T.Color(0, 0, 0);
     for (let k = 0; k < K; k++) halo.setColorAt(k, black);
     scene.add(halo);
+
+    // the summary that compression produces: placeholder lines only, no invented text
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 340;
+    const sg = sc.getContext('2d');
+    sg.fillStyle = '#161824'; sg.fillRect(0, 0, 512, 340);
+    sg.strokeStyle = '#4a4d68'; sg.lineWidth = 3; sg.strokeRect(1.5, 1.5, 509, 337);
+    sg.font = '500 18px "JetBrains Mono", ui-monospace, monospace'; sg.fillStyle = '#a3a6c2'; sg.fillText('SUMMARY', 28, 44);
+    sg.fillStyle = '#3b3e56';
+    [.92, .84, .9, .62, .88, .79, .93, .55, .82, .7].forEach((w, k) => { const y = 74 + k * 25; if (y < 320) sg.fillRect(28, y, (512 - 56) * w, 9); });
+    const summaryTex = new T.CanvasTexture(sc);
+    const summary = new T.Mesh(new T.PlaneGeometry(8.6, 5.71), new T.MeshBasicMaterial({ map: summaryTex, transparent: true, fog: false, depthWrite: false }));
+    summary.renderOrder = 2; scene.add(summary);
 
     // tunnel wireframe
     const W = 3.4, H = 2.3, lines = [];
@@ -373,13 +386,14 @@ button { font: inherit; color: inherit; }
       m.lookAt(tmp.copy(p).add(walls[wall].n), p, walls[wall].up);
       tunnelQ.push(new Q().setFromRotationMatrix(m));
     }
-    const cloudL = [], cloudD = [], tiltQ = [];
+    const cloudL = [], cloudD = [], tiltQ = [], del = [], foot = [];
     for (let i = 0; i < N; i++) {
       const c = cards[i];
       if (c.keep) { const f = c.kk / Math.max(1, K - 1); cloudL.push(new V(lerp(-7.4, 7.4, f) + (r() - .5) * .8, (r() - .5) * 4.4, 1 + r() * 3)); }
       else { const u = r() * 2 - 1, th = r() * Math.PI * 2, rad = 4.5 + r() * 6.5, s = Math.sqrt(1 - u * u); cloudL.push(new V(s * Math.cos(th) * rad, u * rad * .62, s * Math.sin(th) * rad)); }
       cloudD.push(cloudL[i].length());
       tiltQ.push(new Q().setFromEuler(new T.Euler((r() - .5) * .8, (r() - .5) * .9, (r() - .5) * .5)));
+      del.push(r()); foot.push(r() * 2 - 1, r() * 2 - 1);
     }
     // logo bars: the newest record becomes the pulled-out accent bar
     const barOf = keptIdx.map((_, k) => k === K - 1 ? 4 : [0, 1, 2, 3, 5, 6, 7, 8][k % 8]);
@@ -399,8 +413,8 @@ button { font: inherit; color: inherit; }
         roll = Math.sin(e * Math.PI) * .45;
       } else {
         const o = ease(seg(p, TL.tunnel, .8)), a = -.9 * o, R = lerp(R0, 15.5, o);
-        const y = lerp(0, 2.6, ease(seg(p, TL.tunnel, .46))) - lerp(0, 1.8, ease(seg(p, .58, .72)));
-        const d = seg(p, .4, .46) * (1 - seg(p, .58, .64));
+        const y = lerp(0, 2.6, ease(seg(p, TL.tunnel, .4))) - lerp(0, 1.8, ease(seg(p, .63, .73)));
+        const d = seg(p, .34, .4) * (1 - seg(p, .6, .66));
         camPos.set(C.x + Math.sin(a) * R + Math.sin(time * .25) * .3 * d, C.y + y + Math.cos(time * .21) * .2 * d, C.z + Math.cos(a) * R);
         camTgt.copy(C);
       }
@@ -451,7 +465,7 @@ button { font: inherit; color: inherit; }
 
       for (let i = 0; i < N; i++) {
         const c = cards[i], sz = SIZE[c.t];
-        let sx = sz[0], sy = sz[1], br = .9, sat = 1, glow = 0, wash = 0;
+        let sx = sz[0], sy = sz[1], br = .9, sat = 1, glow = 0, wash = 0, blur = 0;
         if (p < TL.tunnel) {
           const ea = easeOut(clamp((13 - (camPos.z - tunnelP[i].z)) / 3.5));
           tunnelPose(i, ea, P, Qr); sx *= ea; sy *= ea; br = .95 * ea;
@@ -464,6 +478,18 @@ button { font: inherit; color: inherit; }
             tmp.set(Pa.x, Pa.y, 0).normalize(); P.addScaledVector(tmp, Math.sin(k * Math.PI) * 2.4);
             Qr.copy(Qa).slerp(Qb, k); br = lerp(.95, .7, k);
           } else { P.copy(Pb); Qr.copy(Qb); br = .7; }
+          // compression: everything swirls into one summary, goes grey and loses its detail; then it is undone
+          const cin = ease(clamp(seg(p, TL.comp0, TL.comp1) * 1.5 - del[i] * .5));
+          const cout = ease(clamp(seg(p, TL.decomp0, TL.decomp1) * 1.5 - del[i] * .5));
+          const cz = cin * (1 - cout);
+          if (cz > 0) {
+            // swirl around the centre while settling onto the summary's footprint
+            tmp.copy(P).sub(C); const ang = Math.sin(cz * Math.PI) * 1.2 * (cout > 0 ? -1 : 1), ca = Math.cos(ang), sa = Math.sin(ang);
+            tmp2.set(tmp.x * ca - tmp.z * sa, tmp.y, tmp.x * sa + tmp.z * ca).add(C);
+            fwd.set(foot[i * 2] * 3.4, foot[i * 2 + 1] * 2.2, -.5 - del[i] * .4).applyQuaternion(camera.quaternion).add(C);
+            P.lerpVectors(tmp2, fwd, cz); Qr.slerp(camera.quaternion, cz);
+            sx *= 1 - cz * .45; sy *= 1 - cz * .45; sat = 1 - cz; br = lerp(br, .5, cz); blur = cz;
+          }
           // the scoring wave: every record flashes as it is scored, then is kept or let go
           const dd = rScan - cloudD[i], passed = p >= TL.scan ? 1 : clamp(dd / 1.2 + .5);
           wash = p > TL.hold && p < TL.scan ? Math.exp(-dd * dd / .5) * .55 : 0;
@@ -489,13 +515,20 @@ button { font: inherit; color: inherit; }
         }
         S.set(sx, sy, 1);
         m.compose(P, Qr, S); mesh.setMatrixAt(i, m);
-        aLook[i * 4] = br + wash; aLook[i * 4 + 1] = sat; aLook[i * 4 + 2] = glow; aLook[i * 4 + 3] = 0;
+        aLook[i * 4] = br + wash; aLook[i * 4 + 1] = sat; aLook[i * 4 + 2] = glow; aLook[i * 4 + 3] = blur;
         if (c.keep) {
           const h = glow * br * .45 * (p > TL.tunnel ? 1 : 0);
           tmp.copy(camPos).sub(P).normalize();
           m.compose(fwd.copy(P).addScaledVector(tmp, -.04), camera.quaternion, tmp2.set(Math.max(sx, sy), Math.max(sx, sy), 1));
           halo.setMatrixAt(c.kk, m); halo.setColorAt(c.kk, black.setRGB(.35 * h, .27 * h, h));
         }
+      }
+      const ss = ease(seg(p, .415, .46)) * (1 - ease(seg(p, TL.decomp0, TL.decomp0 + .02)));
+      summary.visible = ss > .005;
+      if (summary.visible) {
+        fwd.copy(camPos).sub(C).normalize();
+        summary.position.copy(C).addScaledVector(fwd, .4); summary.quaternion.copy(camera.quaternion);
+        summary.scale.setScalar(.85 + ss * .15 + seg(p, TL.decomp0, TL.decomp0 + .02) * .4); summary.material.opacity = ss;
       }
       mesh.instanceMatrix.needsUpdate = true; lookAttr.needsUpdate = true;
       halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true;

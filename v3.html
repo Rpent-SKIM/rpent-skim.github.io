@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SKIM Opening Sequence (v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
+   The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
+:root {
+  color-scheme: dark;
+  --void: #05050b;
+  --ink: #eef0ff;
+  --dim: #8b8ea8;
+  --faint: #2b2d44;
+  --signal: #5a46ff;
+  --signal-soft: #a59bff;
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+html { background: var(--void); }
+body { background: var(--void); color: var(--ink); font-family: var(--body); margin: 0; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--signal-soft); outline-offset: 3px; }
+
+.topbar {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.mark { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 400 22px/1 var(--display); letter-spacing: .04em; }
+.mark svg { width: 16px; height: auto; }
+.skip {
+  background: rgba(5,5,11,.55); border: 1px solid var(--faint); padding: 9px 14px;
+  font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  backdrop-filter: blur(6px); transition: border-color .2s, opacity .4s;
+}
+.skip:hover { border-color: var(--signal-soft); }
+
+.intro { position: relative; height: 480vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--void); }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.caption {
+  position: absolute; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh);
+  margin: 0; width: max-content; max-width: min(30ch, calc(100vw - 32px)); text-align: center;
+  font: 500 clamp(20px, 2.4vw, 32px)/1.2 var(--body); letter-spacing: -.015em; text-wrap: balance;
+  opacity: 0; transform: translate(-50%, 14px); will-change: opacity, transform;
+  text-shadow: 0 2px 22px rgba(5,5,11,.95), 0 0 4px rgba(5,5,11,.8);
+}
+.hint {
+  position: absolute; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 10px; font: 500 10px/1 var(--mono); letter-spacing: .24em; color: var(--dim); text-transform: uppercase;
+}
+.hint i { width: 1px; height: 38px; background: linear-gradient(var(--dim), transparent); animation: drip 1.8s cubic-bezier(.16,1,.3,1) infinite; transform-origin: top; }
+@keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+.solo { position: absolute; z-index: 4; left: 50%; top: 50%; opacity: 0; transform: translate(-50%, -50%); }
+.solo svg { width: 100%; height: auto; display: block; }
+.flash { position: absolute; inset: 0; z-index: 5; background: var(--signal); visibility: hidden; }
+.titlecard { position: absolute; inset: 0; z-index: 6; background: var(--void); visibility: hidden; }
+.t-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + clamp(70px, 11vh, 130px)); left: max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 18px; }
+.t-sel { margin: 0; font: 400 clamp(76px, 16.5vw, 330px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.005em; }
+.t-blurb { margin: 0; max-width: 36ch; font: 400 12px/1.6 var(--mono); color: var(--dim); letter-spacing: .02em; }
+.t-blurb strong { color: var(--ink); font-weight: 500; letter-spacing: .12em; }
+.t-bottom { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(40px, 8vh, 96px)); display: grid; justify-items: end; gap: 12px; text-align: right; }
+.t-not { margin: 0; font: 400 clamp(42px, 8.6vw, 176px)/.84 var(--display); text-transform: uppercase; color: var(--ink); }
+.t-venue { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .2em; color: var(--dim); text-transform: uppercase; }
+.t-logo { position: absolute; left: 50%; top: 50%; width: clamp(92px, 13vw, 190px); transform: translate(-50%, -50%); }
+.t-logo svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 28px rgba(90,70,255,.35)); }
+
+/* the paper block after the intro */
+.hero { position: relative; z-index: 2; background: var(--void); border-top: 1px solid var(--faint); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.hero .wrap { padding-block: clamp(80px, 14vh, 150px) clamp(60px, 10vh, 110px); display: grid; gap: 28px; }
+.eyebrow { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .2em; color: var(--signal-soft); text-transform: uppercase; }
+.hero h1 { margin: 0; font: 600 clamp(32px, 4.6vw, 62px)/1.04 var(--body); letter-spacing: -.03em; text-wrap: balance; max-width: 20ch; }
+.hero h1 span { color: var(--dim); font-weight: 500; }
+.authors { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font: 500 17px/1.4 var(--body); }
+.authors a { color: var(--ink); text-decoration: none; border-bottom: 1px dashed #4a4d6a; }
+.authors sup { color: var(--dim); font-size: .62em; margin-left: 2px; }
+.affil { margin: 0; font: 400 13px/1.6 var(--mono); color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.links a, .links span {
+  display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid var(--faint);
+  font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none;
+}
+.links a:hover { border-color: var(--signal-soft); }
+.links span { color: #5d6080; }
+.links small { font-size: 10px; color: #5d6080; letter-spacing: .08em; }
+.tldr { margin: 0; max-width: 62ch; font: 400 18px/1.6 var(--body); color: #c4c7e0; }
+.tldr b { color: var(--ink); font-weight: 600; }
+.note { margin: 0; font: 400 11px/1.6 var(--mono); color: #5d6080; letter-spacing: .04em; max-width: 90ch; }
+.next { border-top: 1px solid var(--faint); }
+.next .wrap { padding-block: 72px 120px; display: grid; gap: 14px; }
+.next h2 { margin: 0; font: 600 clamp(26px, 3.4vw, 44px)/1.1 var(--body); letter-spacing: -.025em; max-width: 22ch; text-wrap: balance; }
+
+@media (max-width: 760px) {
+  .caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 10vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro { height: 100vh; height: 100svh; }
+  .hint i { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 135 196">
+    <rect x="0" y="0" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+    <rect x="0" y="22" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+    <rect x="0" y="44" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+    <rect x="0" y="66" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+    <rect x="42" y="88" width="93" height="19.5" rx="2.5" fill="#5a46ff"/>
+    <rect x="0" y="110" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+    <rect x="0" y="132" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+    <rect x="0" y="154" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+    <rect x="0" y="176" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <a class="mark" href="#top" aria-label="SKIM, back to start"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg>SKIM</a>
+  <button class="skip" id="skip" type="button">Skip intro ↓</button>
+</header>
+
+<main id="top">
+  <section class="intro" id="intro" aria-label="Opening sequence">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-hidden="true"></canvas>
+
+      <p class="caption" data-a="0" data-b="0.15">At every step, the agent re‑reads its whole history.</p>
+      <p class="caption" data-a="0.17" data-b="0.33">Images, text, actions, memory. It only grows.</p>
+      <p class="caption" data-a="0.43" data-b="0.5">Does the next step need all of it?</p>
+      <p class="caption" data-a="0.51" data-b="0.6">SKIM scores every record…</p>
+      <p class="caption" data-a="0.615" data-b="0.755">…and keeps only what the next step needs.</p>
+
+      <div class="hint" id="hint"><span>Scroll</span><i></i></div>
+
+      <div class="solo" id="solo"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg></div>
+      <div class="flash" id="flash"></div>
+      <div class="titlecard" id="titlecard">
+        <div class="t-top" id="t-top">
+          <h2 class="t-sel">Selection,</h2>
+          <p class="t-blurb"><strong>SKIM</strong> · Selective Key Information Management<br>Adaptive context management for embodied agents in long-horizon manipulation.</p>
+        </div>
+        <div class="t-logo" id="t-logo"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg></div>
+        <div class="t-bottom" id="t-bottom">
+          <p class="t-venue">RSS 2027</p>
+          <h2 class="t-not">Not Compression.</h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero" id="paper">
+    <div class="wrap">
+      <p class="eyebrow">RSS 2027 · Under review</p>
+      <h1>Selection, Not Compression <span>Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation</span></h1>
+      <p class="authors">
+        <a href="#paper">Author Name<sup>1*</sup></a>
+        <a href="#paper">Author Name<sup>1*</sup></a>
+        <a href="#paper">Author Name<sup>1</sup></a>
+        <a href="#paper">Author Name<sup>2</sup></a>
+        <a href="#paper">Author Name<sup>1†</sup></a>
+      </p>
+      <p class="affil">¹ Affiliation · ² Affiliation · * equal contribution · † corresponding author</p>
+      <div class="links">
+        <a href="#paper">Paper <small>arXiv</small></a>
+        <span>Code <small>soon</small></span>
+        <span>Video <small>soon</small></span>
+        <a href="#paper">BibTeX</a>
+      </div>
+      <p class="tldr"><b>TL;DR</b> Long-horizon robot agents re-read their entire history at every step. SKIM scores each image, text, action and memory record, keeps the few the next step needs, and holds the prompt prefix steady so the cache keeps working. No retraining, three agent paradigms, fewer tokens, lower latency, higher success.</p>
+      <p class="note">Prototype. Author names, affiliations and links are placeholders; the logo is temporary. The opening sequence replays one real SKIM decision from LIBERO-PRO (libero_10 swap, task 4, “put the white mug on the left plate and put the yellow and white mug on the right plate”), just before the final release.</p>
+    </div>
+  </section>
+
+  <section class="next">
+    <div class="wrap">
+      <p class="eyebrow">01 / Why</p>
+      <h2>A robot doesn’t need its whole past. It needs the right frame.</h2>
+      <p class="note">Sections 01 to 06 continue here, following the site plan.</p>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s) => document.querySelector(s);
+  const intro = $('#intro'), stage = $('#stage'), canvas = $('#gl');
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  /* timeline, as fractions of the intro's scroll length */
+  const TL = { tunnel: .34, burst: .44, hold: .5, scan: .6, gather: .69, bars0: .755, bars1: .8 };
+
+  const captions = [...document.querySelectorAll('.caption')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
+  const hint = $('#hint'), solo = $('#solo'), flash = $('#flash'), titlecard = $('#titlecard');
+  const tTop = $('#t-top'), tBottom = $('#t-bottom'), tLogo = $('#t-logo'), skip = $('#skip');
+  skip.addEventListener('click', () => { document.getElementById('paper').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+
+  let G = null;
+
+  /* ---------- text cards (text / action / memory) drawn into one canvas atlas ---------- */
+  const TW = 256, THh = 170, TCOLS = 8;
+  function buildTextAtlas(cards) {
+    const list = cards.filter(c => c.t !== 'img');
+    const rows = Math.ceil(list.length / TCOLS), S = 2048;
+    const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#05050b'; g.fillRect(0, 0, S, S);
+    const wrap = (text, x, y, maxW, lh, maxLines) => {
+      const words = text.split(/\s+/); let line = '', n = 0;
+      for (const w of words) {
+        const t = line ? line + ' ' + w : w;
+        if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= maxLines - 1) { line += ' …'; break; } }
+        else line = t;
+      }
+      g.fillText(line, x, y);
+    };
+    list.forEach((c, i) => {
+      const x = (i % TCOLS) * TW, y = Math.floor(i / TCOLS) * THh;
+      c.cell = [x, y];
+      const mem = c.t === 'mem', act = c.t === 'act';
+      g.fillStyle = mem ? '#15132f' : act ? '#0f1020' : '#0b0c16'; g.fillRect(x + 2, y + 2, TW - 4, THh - 4);
+      g.strokeStyle = mem ? '#4a40a0' : act ? '#2d3158' : '#23263e'; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, TW - 6, THh - 6);
+      g.font = '500 11px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = mem ? '#a59bff' : '#7d80a0';
+      g.fillText(mem ? 'MEMORY' : act ? 'ACTION · STEP ' + c.step : 'TEXT', x + 14, y + 24);
+      if (mem) {
+        g.font = '600 17px Inter, system-ui, sans-serif'; g.fillStyle = '#eef0ff';
+        wrap(c.title, x + 14, y + 50, TW - 28, 21, 2);
+        g.font = '400 11.5px Inter, system-ui, sans-serif'; g.fillStyle = '#b4b7d4';
+        wrap(c.body, x + 14, y + 96, TW - 28, 15, 4);
+      } else if (act) {
+        g.font = '500 19px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = '#d6d8ff';
+        g.fillText(c.lines[0], x + 14, y + 58);
+        g.font = '400 12px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = '#9497b8';
+        c.lines.slice(1, 6).forEach((l, k) => g.fillText(l, x + 14, y + 84 + k * 17));
+      } else {
+        g.font = '400 11.5px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = '#c3c6e4';
+        c.lines.slice(0, 7).forEach((l, k) => g.fillText(l, x + 14, y + 48 + k * 16.5));
+      }
+    });
+    return cv;
+  }
+
+  /* ---------- WebGL scene, built once the real history has loaded ---------- */
+  function buildScene(data, imgTex, keptTex) {
+    const T = THREE, V = T.Vector3, Q = T.Quaternion, M4 = T.Matrix4;
+    const cards = data.cards, N = cards.length;
+    const keptIdx = cards.map((c, i) => c.keep ? i : -1).filter(i => i >= 0), K = keptIdx.length;
+    cards.forEach((c, i) => { c.kk = keptIdx.indexOf(i); });
+
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x05050b, 1);
+    const scene = new T.Scene();
+    scene.fog = new T.Fog(0x05050b, 6, 26);
+    const camera = new T.PerspectiveCamera(50, 1, .1, 200);
+    let VW = 1, VH = 1;
+
+    const txtCanvas = buildTextAtlas(cards);
+    const txtTex = new T.CanvasTexture(txtCanvas);
+    for (const t of [imgTex, keptTex, txtTex]) { t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = T.LinearMipmapLinearFilter; t.needsUpdate = true; }
+
+    // per-card atlas rect + which texture (0 history images, 1 kept images in high res, 2 text atlas)
+    const A = data.atlas, B = data.kept_atlas;
+    const aCell = new Float32Array(N * 4), aTex = new Float32Array(N), aLook = new Float32Array(N * 4);
+    const SIZE = { img: [1.05, 1.05], txt: [1.3, .86], act: [1.1, .73], mem: [1.4, .93] };
+    cards.forEach((c, i) => {
+      if (c.t === 'img') {
+        const kept = c.b >= 0, at = kept ? B : A, idx = kept ? c.b : c.a;
+        const x = (idx % at.cols) * at.cell, y = Math.floor(idx / at.cols) * at.cell;
+        aCell.set([x / at.w, 1 - (y + at.cell) / at.h, at.cell / at.w, at.cell / at.h], i * 4); aTex[i] = kept ? 1 : 0;
+      } else {
+        const [x, y] = c.cell; aCell.set([(x + 2) / 2048, 1 - (y + THh - 2) / 2048, (TW - 4) / 2048, (THh - 4) / 2048], i * 4); aTex[i] = 2;
+      }
+    });
+    const geo = new T.PlaneGeometry(1, 1);
+    geo.setAttribute('aCell', new T.InstancedBufferAttribute(aCell, 4));
+    geo.setAttribute('aTex', new T.InstancedBufferAttribute(aTex, 1));
+    const lookAttr = new T.InstancedBufferAttribute(aLook, 4); lookAttr.setUsage(T.DynamicDrawUsage);
+    geo.setAttribute('aLook', lookAttr);
+    const uniforms = { uImg: { value: imgTex }, uKept: { value: keptTex }, uTxt: { value: txtTex }, uAccent: { value: new T.Color(0x5a46ff) }, uFogNear: { value: 6 }, uFogFar: { value: 26 } };
+    const mat = new T.ShaderMaterial({
+      uniforms, side: T.DoubleSide,
+      vertexShader: `
+        attribute vec4 aCell; attribute float aTex; attribute vec4 aLook;
+        varying vec2 vUv; varying vec2 vLocal; varying vec4 vLook; varying float vDepth; varying float vTex;
+        void main() {
+          vLocal = uv; vUv = aCell.xy + uv * aCell.zw; vLook = aLook; vTex = aTex;
+          vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+          vDepth = -mv.z; gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        uniform sampler2D uImg; uniform sampler2D uKept; uniform sampler2D uTxt; uniform vec3 uAccent; uniform float uFogNear; uniform float uFogFar;
+        varying vec2 vUv; varying vec2 vLocal; varying vec4 vLook; varying float vDepth; varying float vTex;
+        void main() {
+          vec3 c = vTex < .5 ? texture2D(uImg, vUv).rgb : vTex < 1.5 ? texture2D(uKept, vUv).rgb : texture2D(uTxt, vUv).rgb;
+          float g = dot(c, vec3(.299, .587, .114));
+          c = mix(vec3(g), c, vLook.y);
+          if (!gl_FrontFacing) c = vec3(.06, .06, .1) + c * .1;
+          c *= vLook.x;
+          float e = min(min(vLocal.x, 1. - vLocal.x), min(vLocal.y, 1. - vLocal.y));
+          float border = 1. - smoothstep(0., .03, e);
+          c = mix(c, uAccent * 1.55 + .12, border * vLook.z);
+          c += uAccent * vLook.z * .08;
+          float fog = 1. - smoothstep(uFogNear, uFogFar, vDepth);
+          gl_FragColor = vec4(c * fog, 1.);
+        }`
+    });
+    const mesh = new T.InstancedMesh(geo, mat, N);
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+
+    // soft halos behind the kept records
+    const hc = document.createElement('canvas'); hc.width = hc.height = 128;
+    const hg = hc.getContext('2d'); const rg = hg.createRadialGradient(64, 64, 8, 64, 64, 64);
+    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.45, 'rgba(255,255,255,.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    hg.fillStyle = rg; hg.fillRect(0, 0, 128, 128);
+    const halo = new T.InstancedMesh(new T.PlaneGeometry(2.3, 2.3), new T.MeshBasicMaterial({ map: new T.CanvasTexture(hc), transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }), K);
+    halo.frustumCulled = false;
+    const black = new T.Color(0, 0, 0);
+    for (let k = 0; k < K; k++) halo.setColorAt(k, black);
+    scene.add(halo);
+
+    // tunnel wireframe
+    const W = 3.4, H = 2.3, lines = [];
+    for (let z = 4; z > -36; z -= 1.6) lines.push(-W, -H, z, W, -H, z, W, -H, z, W, H, z, W, H, z, -W, H, z, -W, H, z, -W, -H, z);
+    for (const [x, y] of [[-W, -H], [W, -H], [W, H], [-W, H], [-W, 0], [W, 0], [0, H], [0, -H]]) lines.push(x, y, 4, x, y, -36);
+    const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(lines, 3));
+    const lineMat = new T.LineBasicMaterial({ color: 0x2d3060, transparent: true, opacity: .7 });
+    const tunnel = new T.LineSegments(lg, lineMat); scene.add(tunnel);
+
+    // dust
+    const dr = rng(7), dust = new Float32Array(2400 * 3);
+    for (let i = 0; i < 2400; i++) dust.set([(dr() - .5) * 50, (dr() - .5) * 30, 10 - dr() * 85], i * 3);
+    const dg = new T.BufferGeometry(); dg.setAttribute('position', new T.Float32BufferAttribute(dust, 3));
+    const dustMat = new T.PointsMaterial({ color: 0x7f83c4, size: .05, transparent: true, opacity: .55, depthWrite: false });
+    scene.add(new T.Points(dg, dustMat));
+
+    /* layouts */
+    const C = new V(0, 0, -41), R0 = 19;
+    const r = rng(2027), m = new M4(), tmp = new V(), tmp2 = new V();
+    const tunnelP = [], tunnelQ = [], tunnelN = [];
+    const walls = [{ n: new V(1, 0, 0), up: new V(0, 1, 0) }, { n: new V(0, -1, 0), up: new V(0, 0, -1) }, { n: new V(-1, 0, 0), up: new V(0, 1, 0) }, { n: new V(0, 1, 0), up: new V(0, 0, -1) }];
+    for (let i = 0; i < N; i++) {     // chronological: memory at the entrance, the latest step deepest
+      const ring = Math.floor(i / 12), slot = i % 12, wall = Math.floor(slot / 3), mm = slot % 3 - 1;
+      const z = 3 - ring * 1.6 - (wall % 2) * .8 + (r() - .5) * .3;
+      const p = wall === 0 ? new V(-W, mm * 1.3, z) : wall === 1 ? new V(mm * 2.05, H, z) : wall === 2 ? new V(W, mm * 1.3, z) : new V(mm * 2.05, -H, z);
+      p.addScaledVector(walls[wall].n, .02);
+      tunnelP.push(p); tunnelN.push(walls[wall].n);
+      m.lookAt(tmp.copy(p).add(walls[wall].n), p, walls[wall].up);
+      tunnelQ.push(new Q().setFromRotationMatrix(m));
+    }
+    const cloudL = [], cloudD = [], tiltQ = [];
+    for (let i = 0; i < N; i++) {
+      const c = cards[i];
+      if (c.keep) { const f = c.kk / Math.max(1, K - 1); cloudL.push(new V(lerp(-7.4, 7.4, f) + (r() - .5) * .8, (r() - .5) * 4.4, 1 + r() * 3)); }
+      else { const u = r() * 2 - 1, th = r() * Math.PI * 2, rad = 4.5 + r() * 6.5, s = Math.sqrt(1 - u * u); cloudL.push(new V(s * Math.cos(th) * rad, u * rad * .62, s * Math.sin(th) * rad)); }
+      cloudD.push(cloudL[i].length());
+      tiltQ.push(new Q().setFromEuler(new T.Euler((r() - .5) * .8, (r() - .5) * .9, (r() - .5) * .5)));
+    }
+    // logo bars: the newest record becomes the pulled-out accent bar
+    const barOf = keptIdx.map((_, k) => k === K - 1 ? 4 : [0, 1, 2, 3, 5, 6, 7, 8][k % 8]);
+
+    const P = new V(), Pa = new V(), Pb = new V(), S = new V(1, 1, 1), Qr = new Q(), Qa = new Q(), Qb = new Q(), Qt = new Q();
+    const camPos = new V(), camTgt = new V(), fwd = new V();
+    const gridP = [...Array(K)].map(() => new V()), barP = [...Array(K)].map(() => new V());
+    let gridS = 1, logoH = 1, barW = 1, barH = 1;
+    const zAxis = new V(0, 0, 1);
+
+    function camAt(p, time) {
+      let roll = 0;
+      if (p < TL.tunnel) {
+        const e = smooth(seg(p, 0, TL.tunnel)), w = Math.sin(e * Math.PI);
+        camPos.set(Math.sin(e * 9) * .3 * w, Math.cos(e * 7) * .2 * w, lerp(6, -22, e));
+        camTgt.set(camPos.x * .4, camPos.y * .4, camPos.z - 10);
+        roll = Math.sin(e * Math.PI) * .45;
+      } else {
+        const o = ease(seg(p, TL.tunnel, .8)), a = -.9 * o, R = lerp(R0, 15.5, o);
+        const y = lerp(0, 2.6, ease(seg(p, TL.tunnel, .46))) - lerp(0, 1.8, ease(seg(p, .58, .72)));
+        const d = seg(p, .4, .46) * (1 - seg(p, .58, .64));
+        camPos.set(C.x + Math.sin(a) * R + Math.sin(time * .25) * .3 * d, C.y + y + Math.cos(time * .21) * .2 * d, C.z + Math.cos(a) * R);
+        camTgt.copy(C);
+      }
+      camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(camTgt); camera.rotateZ(roll);
+      camera.updateMatrixWorld();
+    }
+    function tunnelPose(i, ea, outP, outQ) {
+      outP.copy(tunnelP[i]).addScaledVector(tunnelN[i], -(1 - ea) * 3.8);
+      outQ.copy(tunnelQ[i]).multiply(Qt.setFromAxisAngle(zAxis, (1 - ea) * 2.2));
+    }
+    function cloudPose(i, time, spread, outP, outQ) {
+      const spin = time * .03, L = cloudL[i], cs = Math.cos(spin), sn = Math.sin(spin), k = 1 + spread;
+      outP.set(C.x + (L.x * cs + L.z * sn) * k, C.y + L.y * k, C.z + (-L.x * sn + L.z * cs) * k);
+      outQ.copy(camera.quaternion).multiply(tiltQ[i]);
+    }
+    // the kept records, in their original order, as a grid in front of the camera; then the logo's nine bars
+    function layoutFront() {
+      const fov = camera.fov * Math.PI / 180, d = 7, hh = 2 * Math.tan(fov / 2) * d, ww = hh * camera.aspect;
+      const cols = camera.aspect >= 1.05 ? Math.ceil(K / 3) : 4, rows = Math.ceil(K / cols);
+      const cw = 1.5, ch = 1.04, gap = .12;
+      gridS = Math.min(.92 * ww / (cols * cw + (cols - 1) * gap), .58 * hh / (rows * ch + (rows - 1) * gap));
+      const y0 = .05 * hh;
+      for (let k = 0; k < K; k++) {
+        const col = k % cols, row = Math.floor(k / cols), inRow = Math.min(cols, K - row * cols);
+        gridP[k].set((col - (inRow - 1) / 2) * (cw + gap) * gridS, y0 + ((rows - 1) / 2 - row) * (ch + gap) * gridS, -d);
+        camera.localToWorld(gridP[k]);
+      }
+      logoH = .3 * hh; barW = logoH * 93 / 196; barH = logoH * 19.5 / 196;
+      for (let k = 0; k < K; k++) {
+        const b = barOf[k];
+        barP[k].set((-67.5 + 46.5 + (b === 4 ? 42 : 0)) / 196 * logoH, (98 - (b * 22 + 9.75)) / 196 * logoH, -d + k * .002);
+        camera.localToWorld(barP[k]);
+      }
+      return { hh };
+    }
+
+    function frame(p, time) {
+      camAt(p, time);
+      const geom = layoutFront();
+      const fz = seg(p, TL.tunnel - .01, TL.tunnel + .08);
+      const fogNear = lerp(6, 18, fz), fogFar = lerp(26, 70, fz);
+      uniforms.uFogNear.value = fogNear; uniforms.uFogFar.value = fogFar; scene.fog.near = fogNear; scene.fog.far = fogFar;
+      lineMat.opacity = .7 * (1 - seg(p, TL.tunnel - .02, TL.tunnel + .06));
+      tunnel.visible = lineMat.opacity > .01;
+      dustMat.opacity = .55 * (1 - seg(p, .74, .8));
+      const rScan = lerp(-1, 13, seg(p, TL.hold, TL.scan));
+      const push = ease(seg(p, TL.scan, TL.gather));
+
+      for (let i = 0; i < N; i++) {
+        const c = cards[i], sz = SIZE[c.t];
+        let sx = sz[0], sy = sz[1], br = .9, sat = 1, glow = 0, wash = 0;
+        if (p < TL.tunnel) {
+          const ea = easeOut(clamp((13 - (camPos.z - tunnelP[i].z)) / 3.5));
+          tunnelPose(i, ea, P, Qr); sx *= ea; sy *= ea; br = .95 * ea;
+        } else {
+          cloudPose(i, time, c.keep ? 0 : push * .9, Pb, Qb);
+          const k = ease(clamp(seg(p, TL.tunnel, TL.burst) * 1.6 - (1 - i / N) * .6));
+          if (k < 1) {
+            tunnelPose(i, 1, Pa, Qa);
+            P.lerpVectors(Pa, Pb, k);
+            tmp.set(Pa.x, Pa.y, 0).normalize(); P.addScaledVector(tmp, Math.sin(k * Math.PI) * 2.4);
+            Qr.copy(Qa).slerp(Qb, k); br = lerp(.95, .7, k);
+          } else { P.copy(Pb); Qr.copy(Qb); br = .7; }
+          // the scoring wave: every record flashes as it is scored, then is kept or let go
+          const dd = rScan - cloudD[i], passed = p >= TL.scan ? 1 : clamp(dd / 1.2 + .5);
+          wash = p > TL.hold && p < TL.scan ? Math.exp(-dd * dd / .5) * .55 : 0;
+          if (!c.keep) {
+            fwd.copy(C).sub(camPos).normalize(); P.addScaledVector(fwd, passed * 4 + push * 14);
+            br = lerp(br, .12, passed) * (1 - push * .75); sat = lerp(sat, .2, passed);
+            if (p > TL.gather) { const f = 1 - seg(p, TL.gather, TL.bars0); br *= f; sx *= f; sy *= f; }
+          } else {
+            br = lerp(br, 1.2, passed); glow = passed;
+            const kk = c.kk;
+            if (p > TL.scan && p < TL.bars0) {
+              const g = ease(clamp((seg(p, TL.scan, TL.gather) - kk / K * .45) / .55));
+              P.lerpVectors(Pb, gridP[kk], g); Qr.copy(Qb).slerp(camera.quaternion, g);
+              sx = lerp(sz[0], sz[0] * gridS, g); sy = lerp(sz[1], sz[1] * gridS, g);
+            } else if (p >= TL.bars0) {
+              const v1 = ease(seg(p, TL.bars0, TL.bars1)), v2 = seg(p, TL.bars1 - .005, .825), accent = barOf[kk] === 4;
+              P.lerpVectors(gridP[kk], barP[kk], v1); Qr.copy(camera.quaternion);
+              sx = lerp(sz[0] * gridS, barW, v1); sy = lerp(sz[1] * gridS, barH, v1);
+              sat = 1 - v1; br = lerp(1.2, accent ? .9 : .45, v1); glow = accent ? 1 : 1 - v1;
+              br *= 1 - v2;
+            }
+          }
+        }
+        S.set(sx, sy, 1);
+        m.compose(P, Qr, S); mesh.setMatrixAt(i, m);
+        aLook[i * 4] = br + wash; aLook[i * 4 + 1] = sat; aLook[i * 4 + 2] = glow; aLook[i * 4 + 3] = 0;
+        if (c.keep) {
+          const h = glow * br * .45 * (p > TL.tunnel ? 1 : 0);
+          tmp.copy(camPos).sub(P).normalize();
+          m.compose(fwd.copy(P).addScaledVector(tmp, -.04), camera.quaternion, tmp2.set(Math.max(sx, sy), Math.max(sx, sy), 1));
+          halo.setMatrixAt(c.kk, m); halo.setColorAt(c.kk, black.setRGB(.35 * h, .27 * h, h));
+        }
+      }
+      mesh.instanceMatrix.needsUpdate = true; lookAttr.needsUpdate = true;
+      halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
+      renderer.render(scene, camera);
+      return { logoPx: logoH * 135 / 196 * VH / geom.hh };
+    }
+    function resize() {
+      VW = stage.clientWidth; VH = stage.clientHeight;
+      renderer.setSize(VW, VH, false); camera.aspect = VW / VH; camera.fov = camera.aspect < .8 ? 68 : 50; camera.updateProjectionMatrix();
+    }
+    const refresh = () => { const cv = buildTextAtlas(cards); txtTex.image = cv; txtTex.needsUpdate = true; };
+    return { frame, resize, refresh };
+  }
+
+  /* ---------- scroll + DOM choreography ---------- */
+  let target = 0, cur = 0, last = performance.now(), time = 0;
+  const readScroll = () => {
+    const rect = intro.getBoundingClientRect(), span = intro.offsetHeight - innerHeight;
+    target = span > 0 ? clamp(-rect.top / span) : 1;
+  };
+  const fade = (p, a, b, w = .016) => Math.min(a <= 0 ? 1 : seg(p, a - w * .2, a + w), 1 - seg(p, b - w, b + w * .2));
+  const quad = (cx, cy, r, th, f) => {
+    const pts = []; for (let k = 0; k < 4; k++) { const a = th + k * Math.PI / 2 + (f ? f[k] : 0), rr = r * (f ? f[k + 4] : 1); pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)}px ${(cy + rr * Math.sin(a)).toFixed(1)}px`); }
+    return `polygon(${pts.join(',')})`;
+  };
+  const IRR = [0, .35, -.2, .15, 1, .78, 1.12, .86];
+
+  function dom(p, st) {
+    const w = stage.clientWidth, h = stage.clientHeight, cx = w / 2, cy = h / 2, rmax = Math.hypot(w, h) * .75;
+    for (const c of captions) {
+      const o = fade(p, c.a, c.b);
+      c.el.style.opacity = o.toFixed(3);
+      c.el.style.transform = `translate(-50%, ${((1 - o) * 14).toFixed(1)}px)`;
+    }
+    hint.style.opacity = (1 - seg(p, .005, .03)).toFixed(3);
+    const soloIn = seg(p, .79, .82), soloOut = seg(p, .855, .865);
+    solo.style.opacity = (soloIn * (1 - soloOut)).toFixed(3);
+    solo.style.width = `${(st && st.logoPx ? st.logoPx : Math.min(w, h) * .2).toFixed(1)}px`;
+    solo.style.transform = `translate(-50%, -50%) scale(${(1 + seg(p, .83, .865) * .18).toFixed(4)})`;
+    const fq = ease(seg(p, .835, .875));
+    flash.style.visibility = fq > 0 && p < .96 ? 'visible' : 'hidden';
+    flash.style.clipPath = fq >= 1 ? 'none' : quad(cx, cy, fq * rmax, fq * Math.PI * .55);
+    const tq = ease(seg(p, .87, .925));
+    titlecard.style.visibility = tq > 0 ? 'visible' : 'hidden';
+    titlecard.style.clipPath = tq >= 1 ? 'none' : quad(cx, cy, tq * rmax * 1.5, -1 + tq, IRR);
+    const tin = ease(seg(p, .895, .965));
+    tTop.style.transform = `translateX(${((1 - tin) * -8).toFixed(2)}vw)`; tTop.style.opacity = tin.toFixed(3);
+    tBottom.style.transform = `translateX(${((1 - tin) * 8).toFixed(2)}vw)`; tBottom.style.opacity = tin.toFixed(3);
+    tLogo.style.transform = `translate(-50%, -50%) rotate(${((1 - tq) * -24).toFixed(2)}deg) scale(${(.7 + tq * .3).toFixed(4)})`;
+    skip.style.opacity = target >= .999 ? '0' : '1';
+    skip.style.pointerEvents = target >= .999 ? 'none' : 'auto';
+  }
+
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+    readScroll();
+    cur += (target - cur) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(target - cur) < .0002) cur = target;
+    const visible = intro.getBoundingClientRect().bottom > 0;
+    let st = null;
+    if (G && visible && cur < .88) st = G.frame(cur, time);
+    canvas.style.visibility = G && cur < .88 ? 'visible' : 'hidden';
+    if (visible) dom(cur, st);
+    requestAnimationFrame(tick);
+  }
+
+  const loadTex = (url) => new Promise((res, rej) => new THREE.TextureLoader().load(url, res, undefined, rej));
+  async function init() {
+    if (!window.THREE) throw new Error('three.js unavailable');
+    const [data, imgTex, keptTex] = await Promise.all([fetch('assets/history.json').then(r => r.json()), loadTex('assets/history_images.jpg'), loadTex('assets/history_kept.jpg')]);
+    G = buildScene(data, imgTex, keptTex);
+    const onResize = () => G.resize();
+    addEventListener('resize', onResize); onResize();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => G.refresh());
+  }
+
+  if (reduce) {
+    canvas.hidden = true;
+    dom(1, null);
+    addEventListener('resize', () => dom(1, null));
+  } else {
+    readScroll(); cur = target;
+    requestAnimationFrame(tick);
+    init().catch(err => { console.warn('Intro scene unavailable', err); canvas.hidden = true; });
+  }
+})();
+</script>
+
+</body>
+</html>
