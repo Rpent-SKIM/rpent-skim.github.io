@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; }
 .skip:hover { border-color: var(--signal-soft); }
 
 /* intro stage */
-.intro { position: relative; height: 1000vh; }
+.intro { position: relative; height: 520vh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--void); }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
@@ -85,21 +85,7 @@ button { font: inherit; color: inherit; }
   text-shadow: 0 2px 22px rgba(5,5,11,.95), 0 0 4px rgba(5,5,11,.8);
 }
 .caption b { font-weight: 600; color: var(--signal-soft); }
-.big {
-  position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none;
-  font: 400 clamp(56px, 13vw, 210px)/.9 var(--display); text-transform: uppercase; letter-spacing: .005em; opacity: 0;
-}
-.boxline {
-  position: absolute; z-index: 3; left: 50%; top: 58%; transform: translateX(-50%); margin: 0; text-align: center;
-  font: 500 clamp(13px, 1.3vw, 16px)/1.5 var(--mono); color: var(--dim); opacity: 0; white-space: nowrap;
-}
-.boxline span { display: block; color: #6b6e8c; font-size: .82em; letter-spacing: .14em; text-transform: uppercase; }
 
-.scanbar { position: absolute; z-index: 3; top: 0; bottom: 0; width: 2px; background: var(--signal); box-shadow: 0 0 18px 2px rgba(90,70,255,.7), 0 0 60px 8px rgba(90,70,255,.25); opacity: 0; }
-.scanbar span {
-  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 120px); left: 10px; white-space: nowrap;
-  font: 500 10px/1 var(--mono); letter-spacing: .18em; color: var(--signal-soft); text-transform: uppercase;
-}
 
 .hint {
   position: absolute; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%);
@@ -161,6 +147,49 @@ button { font: inherit; color: inherit; }
   .intro { height: 100vh; height: 100svh; }
   .hint i { animation: none; }
 }
+
+/* v2: one big readout carries the story; captions centered and larger */
+.caption {
+  left: 50%; right: auto; max-width: min(30ch, calc(100vw - 32px)); text-align: center;
+  font-size: clamp(20px, 2.4vw, 32px); transform: translate(-50%, 14px);
+}
+.readout {
+  position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 10px; text-align: center; pointer-events: none; will-change: top;
+}
+.readout::before { content: ''; position: absolute; inset: -30% -18%; z-index: -1; background: radial-gradient(closest-side, rgba(5,5,11,.82), rgba(5,5,11,.5) 60%, rgba(5,5,11,0)); }
+.readout p { margin: 0; }
+.r-eye { font: 500 11px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--signal-soft); }
+.r-num {
+  font: 400 200px/.86 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .01em; color: var(--ink);
+  text-shadow: 0 0 40px rgba(90,70,255,.55), 0 0 2px rgba(5,5,11,.9);
+}
+.r-sub { font: 400 12px/1.5 var(--mono); letter-spacing: .08em; color: var(--dim); max-width: 64ch; text-shadow: 0 1px 12px rgba(5,5,11,.95); }
+.r-sub b { color: var(--ink); font-weight: 500; }
+.pulse {
+  position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  border: 1.5px solid var(--signal); box-shadow: 0 0 26px 2px rgba(90,70,255,.55), inset 0 0 30px rgba(90,70,255,.25);
+  transform: translate(-50%, -50%);
+}
+.query {
+  position: absolute; z-index: 3; left: 0; top: 0; transform: translate(-50%, -50%); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; white-space: nowrap;
+  font: 500 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink);
+  background: rgba(90,70,255,.22); border: 1px solid var(--signal); backdrop-filter: blur(4px);
+}
+.query i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal-soft); box-shadow: 0 0 10px var(--signal); animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.rowlabs { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.rowlab {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); opacity: 0; white-space: nowrap;
+  padding: 4px 7px; font: 500 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink); background: rgba(5,5,11,.78); border: 1px solid rgba(165,155,255,.5);
+}
+@media (max-width: 760px) {
+  .hud { display: none; }
+  .r-sub { font-size: 11px; max-width: 32ch; }
+  .rowlab { font-size: 8.5px; padding: 3px 5px; letter-spacing: .1em; }
+}
 </style>
 </head>
 <body>
@@ -197,28 +226,34 @@ button { font: inherit; color: inherit; }
           <dt>Actions</dt><dd id="c-act">0</dd>
           <dt>Memories</dt><dd id="c-mem">0</dd>
         </dl>
-        <div class="total"><span>Records</span><span id="c-all">0</span></div>
         <p class="src">Counts from Fig. 1 (Dual-Franka, 12-object arrangement). Card order is illustrative.</p>
       </div>
 
       <nav class="rail" aria-hidden="true"><ol>
-        <li data-a="0" data-b="0.26">Accumulate<i></i></li>
-        <li data-a="0.26" data-b="0.44">Flood<i></i></li>
-        <li data-a="0.44" data-b="0.535">Compress<i></i></li>
-        <li data-a="0.535" data-b="0.77">Select<i></i></li>
-        <li data-a="0.77" data-b="1.01">SKIM<i></i></li>
+        <li data-a="0" data-b="0.34">01 History<i></i></li>
+        <li data-a="0.34" data-b="0.75">02 Select<i></i></li>
+        <li data-a="0.75" data-b="1.01">03 SKIM<i></i></li>
       </ol></nav>
 
-      <p class="caption" data-a="0" data-b="0.11">Every step, the robot re‑reads its entire past.</p>
-      <p class="caption" data-a="0.13" data-b="0.25">Image after image, plan after plan. The history only grows.</p>
-      <p class="caption" data-a="0.3" data-b="0.43">Full history: <b>20.1M tokens</b>, <b>81.7 minutes</b>, and one success in three trials.</p>
-      <p class="big" data-a="0.445" data-b="0.497">Compress it,</p>
-      <p class="big" data-a="0.497" data-b="0.55">and it’s gone.</p>
-      <p class="boxline" id="boxline">“Box packed.”<span>Where is the box?</span></p>
-      <p class="caption" data-a="0.585" data-b="0.685">Or score every record, and keep only what the next action needs.</p>
-      <p class="caption" data-a="0.7" data-b="0.785">SKIM keeps <b>9 of 267</b> records: <b>4.3M tokens</b>, <b>20.2 minutes</b>, three successes in three.</p>
+      <div class="readout" id="readout" aria-hidden="true">
+        <p class="r-eye" id="r-eye">Records the robot re-reads</p>
+        <p class="r-num" id="r-num">0</p>
+        <p class="r-sub" id="r-sub">images · plans · actions · memories</p>
+      </div>
 
-      <div class="scanbar" id="scanbar"><span>Score · Rank · Keep</span></div>
+      <div class="pulse" id="pulse"></div>
+      <div class="query" id="query"><i></i>Next action</div>
+      <div class="rowlabs" id="rowlabs">
+        <span class="rowlab">Image</span><span class="rowlab">Image</span><span class="rowlab">Image</span><span class="rowlab">Image · now</span>
+        <span class="rowlab">Plan</span><span class="rowlab">Plan</span><span class="rowlab">Action</span><span class="rowlab">Action</span><span class="rowlab">Memory</span>
+      </div>
+
+      <p class="caption" data-a="0" data-b="0.15">Every step, a robot agent re‑reads its entire history.</p>
+      <p class="caption" data-a="0.17" data-b="0.33">Camera frames, plans, actions, memories. The pile only grows.</p>
+      <p class="caption" data-a="0.43" data-b="0.52">Feeding it all back is slow and costly, and the robot still fails.</p>
+      <p class="caption" data-a="0.53" data-b="0.63">SKIM scores every record against the <b>next action</b>…</p>
+      <p class="caption" data-a="0.645" data-b="0.75">…and keeps only the few that matter.</p>
+
       <div class="hint" id="hint"><span>Scroll</span><i></i></div>
 
       <div class="solo" id="solo"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg></div>
@@ -321,12 +356,17 @@ button { font: inherit; color: inherit; }
   const TYPE_SCALE = { img: 1, txt: .8, act: .64, mem: .86 };
   const total = { img: 123, txt: 102, act: 39, mem: 3 };
 
+  /* ---------- timeline (scroll progress 0..1) ---------- */
+  const TL = { tunnel: .34, burst: .44, hold: .52, scan: .63, gather: .71, deck0: .75, deck1: .79 };
+
   /* ---------- DOM refs ---------- */
-  const captions = [...document.querySelectorAll('.caption, .big')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
+  const captions = [...document.querySelectorAll('.caption')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
   const railItems = [...document.querySelectorAll('.rail li')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
   const hud = $('#hud'), hudTitle = $('#hud-title');
-  const cEls = { img: $('#c-img'), txt: $('#c-txt'), act: $('#c-act'), mem: $('#c-mem') }, cAll = $('#c-all');
-  const boxline = $('#boxline'), scanbar = $('#scanbar'), hint = $('#hint'), solo = $('#solo');
+  const cEls = { img: $('#c-img'), txt: $('#c-txt'), act: $('#c-act'), mem: $('#c-mem') };
+  const readout = $('#readout'), rEye = $('#r-eye'), rNum = $('#r-num'), rSub = $('#r-sub');
+  const pulse = $('#pulse'), query = $('#query'), rowlabs = [...document.querySelectorAll('.rowlab')];
+  const hint = $('#hint'), solo = $('#solo');
   const flash = $('#flash'), titlecard = $('#titlecard'), tTop = $('#t-top'), tBottom = $('#t-bottom'), tLogo = $('#t-logo');
   const skip = $('#skip');
   skip.addEventListener('click', () => { document.getElementById('paper').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
@@ -432,6 +472,7 @@ button { font: inherit; color: inherit; }
     return { cv, uv: (c) => { const col = c % 6, row = Math.floor(c / 6); const x = col * 341 + 4, y = row * 227 + 4; return [x / S, 1 - (y + CH - 6) / S, (CW - 6) / S, (CH - 6) / S]; } };
   }
 
+
   function buildScene() {
     const T = THREE, V = T.Vector3, Q = T.Quaternion, M4 = T.Matrix4;
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -440,6 +481,7 @@ button { font: inherit; color: inherit; }
     const scene = new T.Scene();
     scene.fog = new T.Fog(0x05050b, 6, 26);
     const camera = new T.PerspectiveCamera(50, 1, .1, 200);
+    let VW = 1, VH = 1;
 
     const atlas = buildAtlas();
     const tex = new T.CanvasTexture(atlas.cv);
@@ -498,8 +540,8 @@ button { font: inherit; color: inherit; }
 
     // tunnel wireframe
     const W = 3.4, H = 2.3, lines = [];
-    for (let z = 4; z > -44; z -= 1.6) lines.push(-W, -H, z, W, -H, z, W, -H, z, W, H, z, W, H, z, -W, H, z, -W, H, z, -W, -H, z);
-    for (const [x, y] of [[-W, -H], [W, -H], [W, H], [-W, H], [-W, 0], [W, 0], [0, H], [0, -H]]) lines.push(x, y, 4, x, y, -44);
+    for (let z = 4; z > -36; z -= 1.6) lines.push(-W, -H, z, W, -H, z, W, -H, z, W, H, z, W, H, z, -W, H, z, -W, H, z, -W, -H, z);
+    for (const [x, y] of [[-W, -H], [W, -H], [W, H], [-W, H], [-W, 0], [W, 0], [0, H], [0, -H]]) lines.push(x, y, 4, x, y, -36);
     const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(lines, 3));
     const lineMat = new T.LineBasicMaterial({ color: 0x2d3060, transparent: true, opacity: .7 });
     const tunnel = new T.LineSegments(lg, lineMat); scene.add(tunnel);
@@ -511,9 +553,15 @@ button { font: inherit; color: inherit; }
     const dustMat = new T.PointsMaterial({ color: 0x7f83c4, size: .05, transparent: true, opacity: .55, depthWrite: false });
     scene.add(new T.Points(dg, dustMat));
 
+    // links from the "next action" query to the records it keeps
+    const linkArr = new Float32Array(9 * 6);
+    const linkGeo = new T.BufferGeometry(); const linkAttr = new T.BufferAttribute(linkArr, 3); linkAttr.setUsage(T.DynamicDrawUsage);
+    linkGeo.setAttribute('position', linkAttr);
+    const linkMat = new T.LineBasicMaterial({ color: 0xa59bff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+    const links = new T.LineSegments(linkGeo, linkMat); links.frustumCulled = false; scene.add(links);
+
     /* precomputed layouts */
-    const C = new V(0, 0, -46), P2 = new V(3.5, 2.2, -29.5);
-    const A0 = Math.atan2(P2.x - C.x, P2.z - C.z), R0 = Math.hypot(P2.x - C.x, P2.z - C.z);
+    const C = new V(0, 0, -46), R0 = 19;
     const r = rng(2027), m = new M4(), up = new V(0, 1, 0), tmp = new V(), tmp2 = new V();
     const tunnelP = [], tunnelQ = [], tunnelN = [];
     const walls = [{ n: new V(1, 0, 0), up: new V(0, 1, 0) }, { n: new V(0, -1, 0), up: new V(0, 0, -1) }, { n: new V(-1, 0, 0), up: new V(0, 1, 0) }, { n: new V(0, 1, 0), up: new V(0, 0, -1) }];
@@ -526,52 +574,40 @@ button { font: inherit; color: inherit; }
       m.lookAt(tmp.copy(p).add(walls[wall].n), p, walls[wall].up);
       tunnelQ.push(new Q().setFromRotationMatrix(m));
     }
-    const curve = (t, out) => out.set(C.x + lerp(-12.5, 12.5, t), C.y + lerp(5.8, -5.8, t) + Math.sin(t * Math.PI * 2) * 1.3, C.z + lerp(-10, 5, t) - Math.sin(t * Math.PI) * 3);
-    const rivB = [], rivT = [], rivN = [], rivBn = [], rivR = [], rivJ = [];
-    for (let i = 0; i < N; i++) {
-      rivR.push(2.6 * (.45 + .55 * r())); rivJ.push(new V((r() - .5) * 1.4, (r() - .5) * 1.4, (r() - .5) * 1.4));
-      const t = i / (N - 1), b = curve(t, new V()), t2 = curve(Math.min(1, t + .002), new V()), t1 = curve(Math.max(0, t - .002), new V());
-      const tan = t2.sub(t1).normalize(), nn = new V().crossVectors(tan, up).normalize(), bn = new V().crossVectors(nn, tan).normalize();
-      rivB.push(b); rivT.push(tan); rivN.push(nn); rivBn.push(bn);
-    }
-    const cloudL = [], tiltQ = [], delay = [];
+    const cloudL = [], cloudD = [], tiltQ = [], delay = [];
     const selX = [-7.2, 2, -3.6, 5.6, -5.4, 0, 7.4, -1.8, 3.8];
     for (let i = 0; i < N; i++) {
       const c = cards[i];
       if (c.sel >= 0) cloudL.push(new V(selX[c.sel], (r() - .5) * 4.4, 1 + r() * 3));
       else { const u = r() * 2 - 1, th = r() * Math.PI * 2, rad = 4.5 + r() * 6.5, s = Math.sqrt(1 - u * u); cloudL.push(new V(s * Math.cos(th) * rad, u * rad * .62, s * Math.sin(th) * rad)); }
+      cloudD.push(cloudL[i].length());
       tiltQ.push(new Q().setFromEuler(new T.Euler((r() - .5) * .8, (r() - .5) * .9, (r() - .5) * .5)));
       delay.push(r());
     }
-    const rowOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
     const deckSlot = [4, 0, 1, 2, 3, 5, 6, 7, 8];
 
     /* scratch objects */
     const P = new V(), Pa = new V(), Pb = new V(), S = new V(1, 1, 1), Qr = new Q(), Qa = new Q(), Qb = new Q(), Qt = new Q();
     const camPos = new V(), camTgt = new V(), fwd = new V();
     const rowP = [...Array(9)].map(() => new V()), deckP = [...Array(9)].map(() => new V()), deckQ = new Q();
+    const rowLab = [...Array(9)].map(() => ({ x: 0, y: 0 }));
     let rowScale = 1;
     const tiltX = new Q().setFromAxisAngle(new V(1, 0, 0), -1.25);
     const zAxis = new V(0, 0, 1);
 
     function camAt(p, time) {
       let roll = 0;
-      if (p < .26) {
-        const e = smooth(seg(p, 0, .26)), w = Math.sin(e * Math.PI);
+      if (p < TL.tunnel) {
+        const e = smooth(seg(p, 0, TL.tunnel)), w = Math.sin(e * Math.PI);
         camPos.set(Math.sin(e * 9) * .3 * w, Math.cos(e * 7) * .2 * w, lerp(6, -27, e));
         camTgt.set(camPos.x * .4, camPos.y * .4, camPos.z - 10);
-        roll = Math.sin(e * Math.PI) * .55;
-      } else if (p < .37) {
-        const u = ease(seg(p, .26, .37));
-        camPos.set(lerp(0, P2.x, u), lerp(0, P2.y, u), lerp(-27, P2.z, u));
-        camTgt.set(lerp(0, C.x, u), lerp(0, C.y, u), lerp(-37, C.z, u));
-      } else if (p < .535) {
-        const d = seg(p, .37, .41) * (1 - seg(p, .5, .535));
-        camPos.copy(P2); camPos.x += Math.sin(time * .25) * .35 * d; camPos.y += Math.cos(time * .21) * .22 * d;
-        camTgt.copy(C);
+        roll = Math.sin(e * Math.PI) * .45;
       } else {
-        const u = ease(seg(p, .535, .82)), a = lerp(A0, A0 - .85, u), R = lerp(R0, 14.5, u);
-        camPos.set(C.x + Math.sin(a) * R, C.y + lerp(3, .8, u), C.z + Math.cos(a) * R);
+        // the tunnel ends 16 units in front of the cloud: pull up and orbit it
+        const o = ease(seg(p, TL.tunnel, .8)), a = -.9 * o, R = lerp(R0, 15.5, o);
+        const y = lerp(0, 2.6, ease(seg(p, TL.tunnel, .46))) - lerp(0, 1.8, ease(seg(p, .6, .74)));
+        const d = seg(p, .4, .46) * (1 - seg(p, .6, .66));
+        camPos.set(C.x + Math.sin(a) * R + Math.sin(time * .25) * .3 * d, C.y + y + Math.cos(time * .21) * .2 * d, C.z + Math.cos(a) * R);
         camTgt.copy(C);
       }
       camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(camTgt); camera.rotateZ(roll);
@@ -582,18 +618,6 @@ button { font: inherit; color: inherit; }
       outP.copy(tunnelP[i]).addScaledVector(tunnelN[i], -(1 - ea) * 3.8);
       outQ.copy(tunnelQ[i]).multiply(Qt.setFromAxisAngle(zAxis, (1 - ea) * 2.2));
     }
-    function riverPose(i, time, outP, outQ) {
-      const t = i / (N - 1), ph = t * Math.PI * 10 + time * .55;
-      tmp.copy(rivN[i]).multiplyScalar(Math.cos(ph)).addScaledVector(rivBn[i], Math.sin(ph));      // radial
-      outP.copy(rivB[i]).addScaledVector(tmp, rivR[i]).add(rivJ[i]);
-      tmp2.copy(P2).sub(outP).normalize().addScaledVector(rivT[i], .3).addScaledVector(tmp, .3).normalize();
-      m.lookAt(fwd.copy(outP).add(tmp2), outP, tmp); outQ.setFromRotationMatrix(m);
-    }
-    function deckPose(i, sq, outP, outQ) {
-      const jr = (delay[i] - .5) * .5 * (1 - sq);
-      outP.set(C.x + jr, C.y - 1.2 + (i - N / 2) * .012 * (1 - sq * .97), C.z + (delay[(i * 7) % N] - .5) * .4 * (1 - sq));
-      m.lookAt(tmp.copy(outP).add(up), outP, tmp2.set(0, 0, -1)); outQ.setFromRotationMatrix(m);
-    }
     function cloudPose(i, time, spread, outP, outQ) {
       const spin = time * .03;
       const L = cloudL[i], cs = Math.cos(spin), sn = Math.sin(spin), k = 1 + spread;
@@ -602,16 +626,20 @@ button { font: inherit; color: inherit; }
     }
 
     function layoutRow() {
-      const fov = camera.fov * Math.PI / 180, d = 7, hh = 2 * Math.tan(fov / 2) * d, ww = hh * camera.aspect;
+      const fov = camera.fov * Math.PI / 180, d = 7, th = Math.tan(fov / 2), hh = 2 * th * d, ww = hh * camera.aspect;
       const landscape = camera.aspect >= 1.05;
       if (landscape) {
         rowScale = Math.min(.86 * ww / (9 * 1.5 + 8 * .14), .28 * hh);
         for (let k = 0; k < 9; k++) rowP[k].set((k - 4) * (1.5 + .14) * rowScale, -.04 * hh, -d);
       } else {
         rowScale = Math.min(.88 * ww / (3 * 1.5 + 2 * .14), .5 * hh / (3 + 2 * .14));
-        for (let k = 0; k < 9; k++) rowP[k].set(((k % 3) - 1) * (1.5 + .14) * rowScale, (1 - Math.floor(k / 3)) * (1 + .14) * rowScale - .05 * hh, -d);
+        for (let k = 0; k < 9; k++) rowP[k].set(((k % 3) - 1) * (1.5 + .14) * rowScale, (1 - Math.floor(k / 3)) * (1 + .14) * rowScale - .03 * hh, -d);
       }
       for (let k = 0; k < 9; k++) {
+        // label sits inside the card, on its bottom edge
+        const ly = rowP[k].y - .46 * rowScale;
+        rowLab[k].x = VW / 2 + rowP[k].x / (d * th * camera.aspect) * VW / 2;
+        rowLab[k].y = VH / 2 - ly / (d * th) * VH / 2;
         const pulled = deckSlot[k] === 4;
         deckP[k].set(pulled ? .42 * rowScale : 0, (4 - deckSlot[k]) * .22 * rowScale, -d);
         camera.localToWorld(rowP[k]); camera.localToWorld(deckP[k]);
@@ -621,77 +649,70 @@ button { font: inherit; color: inherit; }
     }
 
     const kept = { img: 0, txt: 0, act: 0, mem: 0 }, seen = { img: 0, txt: 0, act: 0, mem: 0 };
-    function frame(p, time, scanX) {
+    const out = { kept, seen, dimmed: 0, logoPx: 0, logoDx: 0, cx: 0, cy: 0, pxPerUnit: 1, rScan: 0, rowLab };
+    function frame(p, time) {
       camAt(p, time);
       const geo = layoutRow();
       for (const key in kept) { kept[key] = 0; seen[key] = 0; }
-      const fogFar = p < .26 ? 26 : lerp(26, 70, seg(p, .26, .37));
-      const fogNear = p < .26 ? 6 : lerp(6, 18, seg(p, .26, .37));
+      let dimmed = 0;
+      const fz = seg(p, TL.tunnel - .01, TL.tunnel + .08);
+      const fogNear = lerp(6, 18, fz), fogFar = lerp(26, 70, fz);
       uniforms.uFogNear.value = fogNear; uniforms.uFogFar.value = fogFar; scene.fog.near = fogNear; scene.fog.far = fogFar;
-      lineMat.opacity = .7 * (1 - seg(p, .25, .33));
+      lineMat.opacity = .7 * (1 - seg(p, TL.tunnel - .02, TL.tunnel + .06));
       tunnel.visible = lineMat.opacity > .01;
-      dustMat.opacity = .55 * (1 - seg(p, .78, .84));
+      dustMat.opacity = .55 * (1 - seg(p, .76, .82));
+      const rScan = lerp(0, 13, seg(p, TL.hold, TL.scan));
+      const push = ease(seg(p, TL.scan, TL.gather));
+      linkMat.opacity = .9 * seg(p, TL.hold, TL.hold + .015) * (1 - seg(p, TL.scan, TL.scan + .04));
 
       for (let i = 0; i < N; i++) {
         const c = cards[i], ts = TYPE_SCALE[c.type];
         let sx = ts, sy = -1, br = .9, sat = 1, glow = 0;
-        if (p < .26) {
+        if (p < TL.tunnel) {
           const ea = easeOut(clamp((13 - (camPos.z - tunnelP[i].z)) / 3.5));
           tunnelPose(i, ea, P, Qr); sx = ts * ea; br = .95 * ea;
           if (ea > .5) seen[c.type]++;
-        } else if (p < .37) {
-          const q = seg(p, .26, .37), k = ease(clamp(q * 1.6 - (i / N) * .6));
-          tunnelPose(i, 1, Pa, Qa); riverPose(i, time, Pb, Qb);
-          P.lerpVectors(Pa, Pb, k); P.y += Math.sin(k * Math.PI) * 1.6; Qr.copy(Qa).slerp(Qb, k);
-          seen[c.type]++;
-        } else if (p < .44) {
-          riverPose(i, time, P, Qr); seen[c.type]++;
-        } else if (p < .49) {
-          const q = seg(p, .44, .49), d = Math.abs(i / N - .5) * 2, k = ease(clamp(q * 1.7 - (1 - d) * .7));
-          riverPose(i, time, Pa, Qa); deckPose(i, 0, Pb, Qb);
-          P.lerpVectors(Pa, Pb, k); Qr.copy(Qa).slerp(Qb, k); sx = lerp(ts, 1, k); seen[c.type]++;
-        } else if (p < .535) {
-          const sq = ease(seg(p, .49, .535));
-          deckPose(i, sq, P, Qr); sat = 1 - sq; br = lerp(.9, .4, sq); seen[c.type]++;
-          sx = 1 + sq * 1.5; sy = 1 - sq * .965;
         } else {
           seen[c.type]++;
-          const push = c.sel < 0 ? ease(seg(p, .685, .78)) * .9 : 0;
-          cloudPose(i, time, push, Pb, Qb);
-          const k = ease(clamp((seg(p, .535, .605) - delay[i] * .4) / .6));
+          cloudPose(i, time, c.sel < 0 ? push * .9 : 0, Pb, Qb);
+          // burst: the cards ahead leave first, the ones behind stream past the camera
+          const k = ease(clamp(seg(p, TL.tunnel, TL.burst) * 1.6 - (1 - i / N) * .6));
           if (k < 1) {
-            deckPose(i, 1, Pa, Qa);
-            P.lerpVectors(Pa, Pb, k); tmp.copy(Pb).sub(C).normalize(); P.addScaledVector(tmp, Math.sin(k * Math.PI) * 2.5);
-            Qr.copy(Qa).slerp(Qb, k); sx = lerp(2.5, ts, k); sy = lerp(.035, ts, k); sat = k; br = lerp(.4, .62, k);
+            tunnelPose(i, 1, Pa, Qa);
+            P.lerpVectors(Pa, Pb, k);
+            tmp.set(Pa.x, Pa.y, 0).normalize(); P.addScaledVector(tmp, Math.sin(k * Math.PI) * 2.4);
+            Qr.copy(Qa).slerp(Qb, k); br = lerp(.95, .62, k);
           } else { P.copy(Pb); Qr.copy(Qb); br = .62; }
-          let passed = 0;
-          if (p >= .685) passed = 1;
-          else if (p > .6) { tmp.copy(P).project(camera); passed = clamp((scanX - tmp.x) / .08 + .5); }
+          const passed = p >= TL.scan ? 1 : clamp((rScan - cloudD[i]) / 1.2 + .5);
           if (c.sel < 0) {
-            if (push > 0) { fwd.copy(C).sub(camPos).normalize(); P.addScaledVector(fwd, push * 14); }
+            fwd.copy(C).sub(camPos).normalize(); P.addScaledVector(fwd, passed * 4 + push * 14);  // dimmed records recede behind the kept ones
             br = lerp(br, .13, passed) * (1 - push * .75); sat = lerp(sat, .25, passed);
-            if (p > .77) { const f = 1 - seg(p, .77, .8); br *= f; sx *= f; }
+            if (passed > .5) dimmed++;
+            if (p > TL.gather) { const f = 1 - seg(p, TL.gather, TL.deck0); br *= f; sx *= f; }
           } else {
             br = lerp(br, 1.25, passed); glow = passed;
             if (passed > .5) kept[c.type]++;
-            const kk = rowOrder[c.sel];
-            if (p > .685 && p < .77) {
-              const g = ease(clamp((seg(p, .685, .765) - kk * .035) / .7));
+            const kk = c.sel;
+            const reach = p >= TL.scan ? 1 : clamp(rScan / cloudD[i]);
+            if (p > TL.scan && p < TL.deck0) {
+              const g = ease(clamp((seg(p, TL.scan, TL.gather) - kk * .035) / .7));
               P.lerpVectors(Pb, rowP[kk], g); Qr.copy(Qb).slerp(camera.quaternion, g); sx = lerp(ts, rowScale, g);
-            } else if (p >= .77) {
-              const v1 = ease(seg(p, .77, .815)), v2 = seg(p, .81, .85), pulled = deckSlot[kk] === 4;
+            } else if (p >= TL.deck0) {
+              const v1 = ease(seg(p, TL.deck0, TL.deck1)), v2 = seg(p, TL.deck1 - .005, .825), pulled = deckSlot[kk] === 4;
               P.lerpVectors(rowP[kk], deckP[kk], v1); Qr.copy(camera.quaternion).slerp(deckQ, v1);
               sx = lerp(rowScale, rowScale * .62, v1);
               if (!pulled) { glow = 1 - v1; sat = lerp(1, .12, v1); br = lerp(1.25, .5, v1); }
               br *= 1 - v2;
             }
+            tmp.copy(C); tmp2.copy(C).lerp(P, reach);
+            linkArr.set([tmp.x, tmp.y, tmp.z, tmp2.x, tmp2.y, tmp2.z], kk * 6);
           }
         }
         S.set(sx, sy < 0 ? sx : sy, 1);
         m.compose(P, Qr, S); mesh.setMatrixAt(i, m);
         aLook[i * 4] = br; aLook[i * 4 + 1] = sat; aLook[i * 4 + 2] = glow;
         if (c.sel >= 0) {
-          const h = glow * br * .5 * (p > .535 ? 1 : 0);
+          const h = glow * br * .5 * (p > TL.tunnel ? 1 : 0);
           tmp.copy(camPos).sub(P).normalize();
           m.compose(fwd.copy(P).addScaledVector(tmp, -.04), camera.quaternion, tmp2.set(S.x, S.y, 1));
           halo.setMatrixAt(c.sel, m); halo.setColorAt(c.sel, black.setRGB(.35 * h, .27 * h, h));
@@ -699,14 +720,21 @@ button { font: inherit; color: inherit; }
       }
       mesh.instanceMatrix.needsUpdate = true; lookAttr.needsUpdate = true;
       halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
+      linkAttr.needsUpdate = true; links.visible = linkMat.opacity > .01;
       renderer.render(scene, camera);
-      const pxPerWorld = innerHeight / geo.hh;
-      return { kept, seen, logoPx: 1.35 * rowScale * pxPerWorld * 1.0, logoDx: .21 * rowScale * pxPerWorld };
+
+      const pxPerWorld = VH / geo.hh;
+      tmp.copy(C).project(camera);
+      out.cx = (tmp.x + 1) / 2 * VW; out.cy = (1 - tmp.y) / 2 * VH;
+      out.pxPerUnit = VH / 2 / (camPos.distanceTo(C) * Math.tan(camera.fov * Math.PI / 360));
+      out.rScan = rScan; out.dimmed = dimmed;
+      out.logoPx = 1.35 * rowScale * pxPerWorld; out.logoDx = .21 * rowScale * pxPerWorld;
+      return out;
     }
 
     function resize() {
-      const w = stage.clientWidth, h = stage.clientHeight;
-      renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = camera.aspect < .8 ? 68 : 50; camera.updateProjectionMatrix();
+      VW = stage.clientWidth; VH = stage.clientHeight;
+      renderer.setSize(VW, VH, false); camera.aspect = VW / VH; camera.fov = camera.aspect < .8 ? 68 : 50; camera.updateProjectionMatrix();
     }
     return { frame, resize, refreshAtlas: () => { const a = buildAtlas(); tex.image = a.cv; tex.needsUpdate = true; } };
   }
@@ -725,49 +753,89 @@ button { font: inherit; color: inherit; }
     return `polygon(${pts.join(',')})`;
   };
   const IRR = [0, .35, -.2, .15, 1, .78, 1.12, .86];
-  const fmt = (n) => String(n).padStart(3, ' ');
+  const KEEP = { img: 4, txt: 2, act: 2, mem: 1 };
+  const setText = (el, s) => { if (el.__s !== s) { el.__s = s; el.textContent = s; } };
+  const setHTML = (el, s) => { if (el.__h !== s) { el.__h = s; el.innerHTML = s; } };
 
-  function dom(p, stats) {
+  function dom(p, st) {
+    const w = stage.clientWidth, h = stage.clientHeight, cx = w / 2, cy = h / 2, rmax = Math.hypot(w, h) * .75;
     for (const c of captions) {
       const o = fade(p, c.a, c.b);
       c.el.style.opacity = o.toFixed(3);
-      c.el.style.transform = c.el.classList.contains('big') ? `scale(${(1.06 - o * .06).toFixed(4)})` : `translateY(${((1 - o) * 14).toFixed(1)}px)`;
+      c.el.style.transform = `translate(-50%, ${((1 - o) * 14).toFixed(1)}px)`;
     }
     for (const r of railItems) r.el.classList.toggle('on', p >= r.a && p < r.b);
     hint.style.opacity = (1 - seg(p, .005, .03)).toFixed(3);
-    boxline.style.opacity = fade(p, .505, .545, .01).toFixed(3);
-    const hudO = 1 - seg(p, .78, .8);
-    hud.style.opacity = hudO.toFixed(3);
-    const selecting = p > .6;
-    hudTitle.textContent = p > .69 ? 'SKIM context' : selecting ? 'Selecting' : p > .44 && p < .535 ? 'Compressing' : 'History buffer';
+
+    // side HUD: per-type counts
+    hud.style.opacity = (1 - seg(p, .74, .77)).toFixed(3);
+    const selecting = p >= TL.hold;
+    setText(hudTitle, p >= TL.scan ? 'SKIM context' : selecting ? 'Scoring' : 'History buffer');
     for (const key of ['img', 'txt', 'act', 'mem']) {
-      const n = stats ? stats.seen[key] : (p > .26 ? total[key] : 0);
-      const k = stats ? stats.kept[key] : (p > .685 ? [4, 2, 2, 1][['img', 'txt', 'act', 'mem'].indexOf(key)] : 0);
-      cEls[key].textContent = selecting ? `${k} / ${total[key]}` : String(Math.min(n, total[key]));
+      const n = st ? st.seen[key] : (p > TL.tunnel ? total[key] : 0);
+      const k = st ? st.kept[key] : (p >= TL.scan ? KEEP[key] : 0);
+      setText(cEls[key], selecting ? `${k} / ${total[key]}` : String(Math.min(n, total[key])));
       cEls[key].classList.toggle('kept', selecting);
     }
-    const all = stats ? Object.values(stats.seen).reduce((a, b) => a + b, 0) : (p > .26 ? N : 0);
-    const keptAll = stats ? Object.values(stats.kept).reduce((a, b) => a + b, 0) : (p > .685 ? 9 : 0);
-    cAll.textContent = selecting ? `${keptAll} / ${N}` : String(Math.min(all, N));
-    const scanVis = p > .6 && p < .685;
-    scanbar.style.opacity = scanVis ? '1' : '0';
-    const sx = lerp(-1.15, 1.15, seg(p, .6, .685));
-    scanbar.style.left = `${((sx + 1) / 2 * 100).toFixed(2)}%`;
 
-    const w = stage.clientWidth, h = stage.clientHeight, cx = w / 2, cy = h / 2, rmax = Math.hypot(w, h) * .75;
-    const soloIn = seg(p, .81, .85), soloOut = seg(p, .875, .885);
+    // the big readout: center of the tunnel, then up top
+    const mv = ease(seg(p, TL.tunnel, TL.tunnel + .07));
+    const big = clamp(w * .16, 84, 210), small = clamp(w * .07, 52, 96);
+    readout.style.top = `${lerp(50, w <= 760 ? 15 : 16, mv).toFixed(2)}%`;
+    rNum.style.fontSize = `${lerp(big, small, mv).toFixed(1)}px`;
+    readout.style.opacity = (1 - seg(p, .745, .77)).toFixed(3);
+    let n;
+    if (p < TL.tunnel) n = st ? Object.values(st.seen).reduce((a, b) => a + b, 0) : 0;
+    else if (p < TL.hold) n = N;
+    else if (p < TL.scan) n = st ? N - st.dimmed : N;
+    else n = 9;
+    setText(rNum, String(n));
+    if (p < TL.tunnel) {
+      setText(rEye, 'Records the robot re-reads');
+      setHTML(rSub, 'images · plans · actions · memories');
+    } else if (p < TL.hold) {
+      setText(rEye, 'Full history');
+      setHTML(rSub, p > .4 ? 'per run: <b>20.1M tokens</b> · <b>81.7 min</b> · <b>1 / 3</b> trials succeed' : 'images · plans · actions · memories');
+    } else if (p < TL.scan) {
+      setText(rEye, 'Scoring against the next action');
+      setHTML(rSub, 'image · text · action · memory scores');
+    } else {
+      setText(rEye, 'Kept by SKIM');
+      setHTML(rSub, 'per run: <b>4.3M tokens</b> · <b>20.2 min</b> · <b>3 / 3</b> trials succeed');
+    }
+
+    // query chip + scoring pulse, anchored to the center of the cloud
+    const qx = st ? st.cx : cx, qy = st ? st.cy : cy;
+    const qo = fade(p, TL.hold - .05, TL.scan + .015, .012);
+    query.style.opacity = qo.toFixed(3);
+    query.style.left = `${qx.toFixed(1)}px`; query.style.top = `${qy.toFixed(1)}px`;
+    const scanning = st && p > TL.hold && p < TL.scan;
+    const pr = scanning ? st.rScan * st.pxPerUnit * 2 : 0;
+    pulse.style.opacity = scanning ? (1 - .7 * seg(p, TL.hold, TL.scan)).toFixed(3) : '0';
+    pulse.style.left = `${qx.toFixed(1)}px`; pulse.style.top = `${qy.toFixed(1)}px`;
+    pulse.style.width = pulse.style.height = `${pr.toFixed(1)}px`;
+
+    // labels on the kept row
+    const lo = fade(p, .695, .752, .01);
+    rowlabs.forEach((el, k) => {
+      el.style.opacity = st ? lo.toFixed(3) : '0';
+      if (st) { el.style.left = `${st.rowLab[k].x.toFixed(1)}px`; el.style.top = `${(st.rowLab[k].y - 4).toFixed(1)}px`; }
+    });
+
+    // logo, flash, title
+    const soloIn = seg(p, .785, .82), soloOut = seg(p, .855, .865);
     solo.style.opacity = (soloIn * (1 - soloOut)).toFixed(3);
-    const lp = stats && stats.logoPx ? stats.logoPx : Math.min(w, h) * .16;
+    const lp = st && st.logoPx ? st.logoPx : Math.min(w, h) * .16;
     solo.style.width = `${lp.toFixed(1)}px`;
-    solo.style.transform = `translate(calc(-50% + ${(stats ? stats.logoDx : 0).toFixed(1)}px), -50%) scale(${(1 + seg(p, .85, .885) * .18).toFixed(4)})`;
+    solo.style.transform = `translate(calc(-50% + ${(st ? st.logoDx : 0).toFixed(1)}px), -50%) scale(${(1 + seg(p, .83, .865) * .18).toFixed(4)})`;
 
-    const fq = ease(seg(p, .855, .895));
+    const fq = ease(seg(p, .835, .875));
     flash.style.visibility = fq > 0 && p < .96 ? 'visible' : 'hidden';
     flash.style.clipPath = fq >= 1 ? 'none' : quad(cx, cy, fq * rmax, fq * Math.PI * .55);
-    const tq = ease(seg(p, .89, .945));
+    const tq = ease(seg(p, .87, .925));
     titlecard.style.visibility = tq > 0 ? 'visible' : 'hidden';
     titlecard.style.clipPath = tq >= 1 ? 'none' : quad(cx, cy, tq * rmax * 1.5, -1 + tq * 1, IRR);
-    const tin = ease(seg(p, .915, .985));
+    const tin = ease(seg(p, .895, .965));
     tTop.style.transform = `translateX(${((1 - tin) * -8).toFixed(2)}vw)`; tTop.style.opacity = tin.toFixed(3);
     tBottom.style.transform = `translateX(${((1 - tin) * 8).toFixed(2)}vw)`; tBottom.style.opacity = tin.toFixed(3);
     tLogo.style.transform = `translate(-50%, -50%) rotate(${((1 - tq) * -24).toFixed(2)}deg) scale(${(.7 + tq * .3).toFixed(4)})`;
@@ -778,13 +846,13 @@ button { font: inherit; color: inherit; }
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
     readScroll();
-    cur += (target - cur) * (1 - Math.exp(-dt * 5.5));
+    cur += (target - cur) * (1 - Math.exp(-dt * 6));
     if (Math.abs(target - cur) < .0002) cur = target;
     const visible = intro.getBoundingClientRect().bottom > 0;
-    let stats = null;
-    if (G && visible && cur < .9) stats = G.frame(cur, time, lerp(-1.15, 1.15, seg(cur, .6, .685)));
-    canvas.style.visibility = cur < .9 ? 'visible' : 'hidden';
-    if (visible) dom(cur, stats);
+    let st = null;
+    if (G && visible && cur < .88) st = G.frame(cur, time);
+    canvas.style.visibility = cur < .88 ? 'visible' : 'hidden';
+    if (visible) dom(cur, st);
     requestAnimationFrame(tick);
   }
 
@@ -799,5 +867,6 @@ button { font: inherit; color: inherit; }
   }
 })();
 </script>
+
 </body>
 </html>
