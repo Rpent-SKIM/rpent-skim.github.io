@@ -20,7 +20,7 @@ export function createDepthView(ctx: CanvasRenderingContext2D, width: number, he
 
   function begin() {
     depth.fill(-Infinity);
-    pixels.fill(0xff000000);
+    pixels.fill(0xff0b0505); // Opaque #05050b in the image buffer's packed ABGR format.
     edges.length = 0;
     labels.length = 0;
   }

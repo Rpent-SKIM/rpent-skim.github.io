@@ -6,10 +6,13 @@ export default defineConfig({
   plugins: [{
     name: 'skim-content-dev',
     apply: 'serve',
-    transformIndexHtml(html) {
-      return html
-        .replace('<link rel="stylesheet" href="./site-content/content.css">', '')
-        .replace('./site-content/content.js', '/src/main.ts');
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        return html
+          .replace('<link rel="stylesheet" href="./site-content/content.css">', '')
+          .replace('./site-content/content.js', '/src/main.ts');
+      },
     },
   }],
   build: {

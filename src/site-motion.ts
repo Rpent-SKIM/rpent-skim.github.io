@@ -1,8 +1,9 @@
 import './motion.css';
 import { createTabletopScene } from './tabletop';
-import { tabletopBeats } from './tabletop-beats';
 import { createStageLibrary } from './stage-library';
 import { createMemoryFlow } from './memory-flow';
+import { createRecordSelection } from './record-selection';
+import { createObservationStream } from './observation-stream';
 
 export type SceneImage = { full: string; thumbnail: string };
 type Draw = (time: number, delta: number) => void;
@@ -80,62 +81,9 @@ function createMotionRuntime(root: HTMLElement) {
   };
 }
 
-function createObservationStrip(root: HTMLElement, motion: MotionRuntime) {
-  const host = root.querySelector<HTMLElement>('.observation-strip')!;
-  const track = host.querySelector<HTMLElement>('.strip-track')!;
-  const cards = [2, 4, 5, 6, 7, 8].map(stage => {
-    const element = document.createElement('div');
-    element.className = 'observation-card';
-    element.innerHTML = `<canvas class="strip-live" width="410" height="210" aria-hidden="true"></canvas><canvas class="strip-snapshot" width="410" height="210" aria-hidden="true"></canvas><span class="observation-age"></span><strong>${tabletopBeats[stage].name}</strong>`;
-    track.append(element);
-    return {
-      element, stage, captured: -1, lastFrame: -1,
-      live: element.querySelector<HTMLCanvasElement>('.strip-live')!.getContext('2d')!,
-      snapshot: element.querySelector<HTMLCanvasElement>('.strip-snapshot')!.getContext('2d')!,
-      age: element.querySelector<HTMLElement>('.observation-age')!,
-    };
-  });
-  let offset = 0;
-  let lastScroll = scrollY;
-  let velocity = 0;
-  motion.watch(host, (time, delta) => {
-    const width = clamp(host.clientWidth * .27, 240, 420);
-    const gap = width * .055;
-    const length = cards.length * (width + gap);
-    velocity += (Math.min(80, Math.abs(scrollY - lastScroll)) * 5 - velocity) * (1 - Math.exp(-delta / .25));
-    lastScroll = scrollY;
-    offset = (offset + (34 + velocity) * delta) % length;
-    track.style.height = `${width * 420 / 820}px`;
-    cards.forEach((card, index) => {
-      const x = ((index * (width + gap) + offset) % length) - width - gap;
-      card.element.style.width = `${width}px`;
-      card.element.style.transform = `translate3d(${x}px,0,0)`;
-      if (x + width < 0 || x > host.clientWidth) return;
-      if (Math.floor(time * 8) !== card.lastFrame) {
-        card.live.drawImage(motion.frame(card.stage + (time % 3.6) / 3.6), 0, 0, 410, 210);
-        card.lastFrame = Math.floor(time * 8);
-      }
-      const crossed = x + width > host.clientWidth / 2;
-      if (!crossed) {
-        card.captured = -1;
-        card.age.textContent = '';
-        card.element.style.setProperty('--cut', '100%');
-        return;
-      }
-      if (card.captured < 0) {
-        card.captured = time;
-        card.snapshot.drawImage(card.live.canvas, 0, 0);
-      }
-      card.element.style.setProperty('--cut', `${clamp((host.clientWidth / 2 - x) / width) * 100}%`);
-      card.age.textContent = `observed ${(time - card.captured).toFixed(1)} s ago`;
-    });
-  });
-}
-
 function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
   const hash = (value: number) => { const wave = Math.sin(value * 127.1 + 311.7) * 43758.5453; return wave - Math.floor(wave); };
-  ['method', 'context', 'results'].forEach((id, index) => {
-    const icon = index + 1;
+  ['context', 'results'].forEach(id => {
     const header = root.querySelector<HTMLElement>(`#${id} .section-head`)!;
     const canvas = document.createElement('canvas');
     canvas.width = 360; canvas.height = 240;
@@ -147,16 +95,8 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
     template.width = 60; template.height = 40;
     const ink = template.getContext('2d')!;
     ink.strokeStyle = '#fff'; ink.fillStyle = '#fff'; ink.lineWidth = 2;
-    if (icon === 0) {
-      ink.beginPath(); ink.arc(30, 22, 13, 0, Math.PI * 2); ink.stroke();
-      ink.fillRect(26, 3, 8, 3); ink.fillRect(29, 6, 2, 4);
-    } else if (icon === 1) {
-      [[10, 15], [26, 8], [42, 18]].forEach(([x, y]) => { ink.strokeRect(x, y, 9, 12); });
-      ink.beginPath(); ink.moveTo(19, 21); ink.lineTo(26, 14); ink.moveTo(35, 14); ink.lineTo(42, 24); ink.stroke();
-    } else {
-      [10, 23, 36, 49].forEach((x, index) => ink.fillRect(x, 32 - (index + 1) * 6, 6, (index + 1) * 6));
-      ink.fillRect(7, 34, 50, 1);
-    }
+    [10, 23, 36, 49].forEach((x, index) => ink.fillRect(x, 32 - (index + 1) * 6, 6, (index + 1) * 6));
+    ink.fillRect(7, 34, 50, 1);
     const pixels = ink.getImageData(0, 0, 60, 40).data;
     const cells: { x: number; y: number; x0: number; y0: number; delay: number }[] = [];
     for (let y = 0; y < 40; y++) for (let x = 0; x < 60; x++) {
@@ -173,7 +113,7 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
       const goal = motion.reduced ? 1 : clamp((innerHeight * .95 - top) / Math.max(1, innerHeight * .6));
       progress += (goal - progress) * (delta ? 1 - Math.exp(-delta / .14) : 1);
       context.clearRect(0, 0, 360, 240);
-      context.fillStyle = '#f5f5f7';
+      context.fillStyle = '#eef0ff';
       for (let index = 0; index < 180; index++) {
         const flicker = hash(index + Math.floor(time * 2) * 53);
         if (flicker < .65) continue;
@@ -184,59 +124,17 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
         const p = smooth((progress - cell.delay) / (1 - cell.delay));
         const x = cell.x0 + (cell.x - cell.x0) * p;
         const y = cell.y0 + (cell.y - cell.y0) * p;
-        context.fillStyle = index % 11 === 0 ? '#ffb3a1' : '#f5f5f7';
+        context.fillStyle = index % 11 === 0 ? '#a59bff' : '#eef0ff';
         context.globalAlpha = .35 + p * .6;
         context.fillRect(x, y, 1.5 + p * 2, 1.5 + p * 2);
         if (p > 0 && p < .95) {
-          context.strokeStyle = '#3fd6c4'; context.globalAlpha = .1 * Math.sin(p * Math.PI);
+          context.strokeStyle = '#5a46ff'; context.globalAlpha = .1 * Math.sin(p * Math.PI);
           context.beginPath(); context.moveTo(cell.x0, cell.y0); context.lineTo(x, y); context.stroke();
         }
       });
-      if (icon === 0 && progress > .9) {
-        const angle = time / 6 * Math.PI * 2 - Math.PI / 2;
-        context.globalAlpha = progress;
-        context.strokeStyle = '#ffb3a1'; context.lineWidth = 3;
-        context.beginPath(); context.moveTo(180, 132); context.lineTo(180 + Math.cos(angle) * 55, 132 + Math.sin(angle) * 55); context.stroke();
-      }
       context.globalAlpha = 1;
       canvas.dataset.progress = progress.toFixed(2);
     });
-  });
-}
-
-function createComposition(root: HTMLElement, motion: MotionRuntime) {
-  const host = root.querySelector<HTMLElement>('.context-compose')!;
-  const first = host.querySelector<HTMLElement>('.compose-prefix')!;
-  const second = host.querySelector<HTMLElement>('.compose-history')!;
-  const output = host.querySelector<HTMLElement>('.compose-output')!;
-  const plus = host.querySelector<HTMLElement>('.compose-plus')!;
-  let elapsed = 0;
-  let started = false;
-  function replay() {
-    elapsed = motion.paused ? 2.6 : 0; started = true;
-    host.classList.remove('compose-hit');
-    motion.refresh();
-  }
-  root.querySelector('#compose-replay')!.addEventListener('click', replay);
-  motion.watch(host, (_time, delta) => {
-    if (!started && delta) { started = true; elapsed = 0; }
-    if (started) elapsed += delta;
-    const progress = motion.reduced || !started ? 1 : clamp(elapsed / 2.6);
-    const approach = Math.pow(clamp(progress / .4), 1.5);
-    const opening = smooth((progress - .4) / .2);
-    const vertical = host.clientWidth < 600;
-    const distance = (vertical ? host.clientHeight : host.clientWidth) * (.44 - approach * .22 + opening * .08);
-    [first, second].forEach((element, index) => {
-      const direction = index === 0 ? -1 : 1;
-      element.style.transform = `translate(-50%,-50%) translate${vertical ? 'Y' : 'X'}(${distance * direction}px) rotate(${direction * (1 - approach) * 6}deg) scale(${.8 + approach * .2})`;
-      element.style.opacity = String(1 - opening);
-    });
-    output.style.clipPath = vertical ? `inset(${(1 - opening) * 50}% 0 round 12px)` : `inset(0 ${(1 - opening) * 50}% round 12px)`;
-    output.style.visibility = opening ? 'visible' : 'hidden';
-    output.classList.toggle('is-composed', opening > .8);
-    plus.style.opacity = String((1 - approach) * .8);
-    if (progress >= .4 && progress < 1) host.classList.add('compose-hit');
-    host.dataset.phase = progress >= 1 ? 'complete' : progress < .4 ? 'approaching' : 'merging';
   });
 }
 
@@ -282,11 +180,10 @@ function createReveals(root: HTMLElement, motion: MotionRuntime) {
 }
 
 export function createSiteMotion(root: HTMLElement, images: SceneImage[]) {
-  root.querySelectorAll<HTMLImageElement>('[data-motion-image]').forEach(image => { image.src = images[Number(image.dataset.motionImage)].full; });
   const motion = createMotionRuntime(root);
-  createObservationStrip(root, motion);
+  createObservationStream(root, motion);
   createGlyphs(root, motion);
-  createComposition(root, motion);
+  createRecordSelection(root, motion);
   createReveals(root, motion);
   createStageLibrary(root, images, motion);
   const updateMemoryFlow = createMemoryFlow(root, images, motion);
@@ -323,7 +220,7 @@ export function createSiteMotion(root: HTMLElement, images: SceneImage[]) {
       for (let y = 0; y < 420; y += 14) {
         const shift = Math.sin(y * 3.1 + now * .07) * 22 * (1 - progress);
         context.drawImage(snapshot, 0, y, 820, Math.min(14, 420 - y), shift, y, 820, Math.min(14, 420 - y));
-        context.fillStyle = y % 28 === 0 ? '#ffb3a122' : '#3fd6c422';
+        context.fillStyle = y % 28 === 0 ? '#a59bff22' : '#5a46ff22';
         context.fillRect(shift, y, 820, 1);
       }
       if (progress < 1 && !motion.paused) glitchRequest = requestAnimationFrame(frame);

@@ -27,8 +27,8 @@ const objectEnd = {
 } satisfies Record<ObjectName, Point>;
 
 const color = {
-  line: '#b8b8bd', dim: '#6d6d73', grid: '#222225',
-  teal: '#3fd6c4', faintTeal: '#28685f', pale: '#f5f5f7', panel: '#111113',
+  line: '#bbc0df', dim: '#787d9d', grid: '#232438',
+  accent: '#a59bff', dimAccent: '#5e54a0', pale: '#eef0ff', panel: '#10101e',
 };
 
 const ease = (value: number) => {
@@ -122,7 +122,7 @@ export function createTabletopScene(canvas: HTMLCanvasElement, pixelRatio = wind
   function box(p: Point, w: number, d: number, h: number, tone: string, open = false) {
     const bottom = rect(p, w, d);
     const top = bottom.map(vertex => lift(vertex, h));
-    if (open) surface(bottom, tone, '#070708');
+    if (open) surface(bottom, tone, '#0b0b16');
     else surface(top, tone);
     for (let i = 0; i < 4; i++) {
       const next = (i + 1) % 4;
@@ -137,7 +137,7 @@ export function createTabletopScene(canvas: HTMLCanvasElement, pixelRatio = wind
     const hole = circle(p, .078);
     for (let i = 0; i < outer.length; i++) {
       const next = (i + 1) % outer.length;
-      view.surface([outer[i], outer[next], inner[next], inner[i]], '#1a2422');
+      view.surface([outer[i], outer[next], inner[next], inner[i]], '#1d1934');
       view.surface([bottom[i], bottom[next], outer[next], outer[i]], color.panel);
       view.surface([hole[i], hole[next], inner[next], inner[i]], color.panel);
     }
@@ -147,7 +147,7 @@ export function createTabletopScene(canvas: HTMLCanvasElement, pixelRatio = wind
   function drawCylinder(p: Point, tone: string) {
     const bottom = circle(p, .106);
     const top = circle(lift(p, cylinderHeight), .106);
-    surface(top, tone, '#1a2422');
+    surface(top, tone, '#1d1934');
     for (let i = 0; i < top.length; i++) {
       const next = (i + 1) % top.length;
       view.surface([bottom[i], bottom[next], top[next], top[i]], color.panel);
@@ -164,7 +164,7 @@ export function createTabletopScene(canvas: HTMLCanvasElement, pixelRatio = wind
 
   function joint(p: Point, radius: number) {
     const points = circle(p, radius);
-    surface(points, color.line, '#101012');
+    surface(points, color.line, '#11111f');
   }
 
   return (time: number) => {
@@ -178,13 +178,13 @@ export function createTabletopScene(canvas: HTMLCanvasElement, pixelRatio = wind
 
     for (const [name, center] of Object.entries(containers)) {
       const isTarget = activePart !== undefined && activePart === transfers[['A', 'B', 'C'].indexOf(name)]?.part;
-      box(center, foot.w, foot.d, foot.h, isTarget ? color.faintTeal : color.dim, true);
-      label(name, [center[0] + .40, .16, center[2]], isTarget ? color.teal : color.line);
+      box(center, foot.w, foot.d, foot.h, isTarget ? color.dimAccent : color.dim, true);
+      label(name, [center[0] + .40, .16, center[2]], isTarget ? color.accent : color.line);
     }
 
-    drawRing(objects.ring, activePart === 'ring' ? color.teal : color.pale);
-    box(objects.cube, cubeSize / 2, cubeSize / 2, cubeSize, activePart === 'cube' ? color.teal : color.pale);
-    drawCylinder(objects.cylinder, activePart === 'cylinder' ? color.teal : color.pale);
+    drawRing(objects.ring, activePart === 'ring' ? color.accent : color.pale);
+    box(objects.cube, cubeSize / 2, cubeSize / 2, cubeSize, activePart === 'cube' ? color.accent : color.pale);
+    drawCylinder(objects.cylinder, activePart === 'cylinder' ? color.accent : color.pale);
 
     const elbow: Point = [shoulder[0] + (tip[0] - shoulder[0]) * .47, 1.46 - .09 * tip[0], -.47];
     const wrist = lift(tip, .16);
@@ -202,7 +202,7 @@ export function createTabletopScene(canvas: HTMLCanvasElement, pixelRatio = wind
     const fingers: Point[] = [[tx - grip, ty, tz], [tx + grip, ty, tz]];
     stroke(fingers, color.pale, 1.4);
     for (const point of fingers) {
-      stroke([point, lift(point, -.12)], closed ? color.teal : color.line, 1.65);
+      stroke([point, lift(point, -.12)], closed ? color.accent : color.line, 1.65);
     }
     view.finish();
 

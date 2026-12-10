@@ -1,0 +1,45 @@
+:where(#app) .real-replay:not([data-comparing]) { max-width: 920px; }
+:where(#app) .real-replay-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+:where(#app) .real-replay-videos { display: grid; gap: 16px; }
+:where(#app) .real-replay[data-comparing] .real-replay-videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where(#app) .real-replay-videos figure { min-width: 0; margin: 0; }
+:where(#app) .real-replay-videos figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 0 0 8px;
+  color: var(--ink);
+  font: 500 12px/1.4 var(--mono);
+}
+:where(#app) .real-replay-videos figcaption span {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+:where(#app) .real-replay[data-comparing] figcaption { display: grid; justify-content: start; }
+:where(#app) .real-replay-videos video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--night);
+  object-fit: contain;
+}
+:where(#app) .real-replay .real-replay-cues {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 600px;
+  margin-top: 16px;
+}
+:where(#app) .real-replay-cues img { aspect-ratio: 16 / 9; object-fit: cover; }
+:where(#app) .real-replay .real-replay-note { margin-top: 14px; font-size: 13px; }
+:where(#app) .real-replay .real-replay-runs { display: none; }
+@media (max-width: 680px) {
+  :where(#app) .real-replay[data-comparing] .real-replay-videos { grid-template-columns: minmax(0, 1fr); }
+  :where(#app) .real-replay .real-replay-runs { display: flex; }
+  :where(#app) .real-replay [data-play-both],
+  :where(#app) .real-replay[data-run="0"] [data-run-panel="1"],
+  :where(#app) .real-replay[data-run="1"] [data-run-panel="0"] { display: none; }
+}

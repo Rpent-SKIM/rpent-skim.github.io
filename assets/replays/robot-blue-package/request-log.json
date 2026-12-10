@@ -1,0 +1,81 @@
+{
+  "source": "Task 7 continuous subtask recordings and request_time_tokens.csv",
+  "timing": "Estimated video minus log offsets. Requests appear at request completion. Cumulative totals include the earlier portion of the run.",
+  "runs": {
+    "nc": {
+      "duration": 36.733333,
+      "cuts": [],
+      "points": [
+        {
+          "time": 0,
+          "requests": 73,
+          "input": 2209428,
+          "cached": 1596032,
+          "latency": 671.039402
+        },
+        {
+          "time": 5.337935,
+          "requests": 74,
+          "input": 2241765,
+          "cached": 1618048,
+          "latency": 678.899857
+        },
+        {
+          "time": 15.303277,
+          "requests": 75,
+          "input": 2275252,
+          "cached": 1650304,
+          "latency": 688.674062
+        },
+        {
+          "time": 25.996066,
+          "requests": 76,
+          "input": 2308684,
+          "cached": 1672320,
+          "latency": 699.201807
+        }
+      ],
+      "sourceLog": "2026-11-03_22-40-37_task7_nc",
+      "sourceRange": [
+        870.0,
+        906.733333
+      ],
+      "videoMinusLogOffset": 4.4,
+      "missingUsageRequests": 0
+    },
+    "full": {
+      "duration": 40.0,
+      "cuts": [],
+      "points": [
+        {
+          "time": 0,
+          "requests": 72,
+          "input": 8153627,
+          "cached": 7604736,
+          "latency": 1929.737746
+        },
+        {
+          "time": 15.055944,
+          "requests": 73,
+          "input": 8232947,
+          "cached": 7683840,
+          "latency": 1945.518956
+        },
+        {
+          "time": 32.262981,
+          "requests": 74,
+          "input": 8320126,
+          "cached": 7762944,
+          "latency": 1962.675552
+        }
+      ],
+      "sourceLog": "2026-11-06_22-32-48_task7_full",
+      "sourceRange": [
+        2099.0,
+        2139.0
+      ],
+      "videoMinusLogOffset": 24.3,
+      "missingUsageRequests": 0
+    }
+  }
+}

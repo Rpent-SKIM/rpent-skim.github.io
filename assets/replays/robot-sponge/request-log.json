@@ -1,0 +1,26 @@
+{
+  "source": "Task 7 continuous subtask recordings and request_time_tokens.csv",
+  "timing": "Estimated video minus log offsets. Requests appear at request completion. Cumulative totals include the earlier portion of the run.",
+  "runs": {
+    "nc": {
+      "duration": 11.6,
+      "cuts": [],
+      "points": [
+        {
+          "time": 0,
+          "requests": 80,
+          "input": 2441531,
+          "cached": 1760384,
+          "latency": 732.505362
+        }
+      ],
+      "sourceLog": "2026-11-03_22-40-37_task7_nc",
+      "sourceRange": [
+        954.1,
+        965.7
+      ],
+      "videoMinusLogOffset": 4.4,
+      "missingUsageRequests": 0
+    }
+  }
+}

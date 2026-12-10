@@ -1,0 +1,108 @@
+{
+  "source": "Task 7 recorded request timing",
+  "timing": "Estimated original video offsets from subtask alignment. Request completion uses request start plus recorded latency.",
+  "runs": {
+    "nc": {
+      "duration": 41,
+      "cuts": [
+        14,
+        32
+      ],
+      "points": [
+        {
+          "time": 0,
+          "requests": 43,
+          "input": 1222327,
+          "cached": 935552,
+          "latency": 348.354
+        },
+        {
+          "time": 14,
+          "requests": 60,
+          "input": 1765878,
+          "cached": 1309824,
+          "latency": 515.31
+        },
+        {
+          "time": 16.92,
+          "requests": 61,
+          "input": 1798028,
+          "cached": 1331840,
+          "latency": 524.302
+        },
+        {
+          "time": 29.52,
+          "requests": 62,
+          "input": 1832115,
+          "cached": 1353856,
+          "latency": 535.219
+        },
+        {
+          "time": 32,
+          "requests": 68,
+          "input": 2033072,
+          "cached": 1485952,
+          "latency": 596.635
+        },
+        {
+          "time": 37.401,
+          "requests": 69,
+          "input": 2067458,
+          "cached": 1507968,
+          "latency": 606.933
+        }
+      ]
+    },
+    "full": {
+      "duration": 47,
+      "cuts": [
+        17,
+        35
+      ],
+      "points": [
+        {
+          "time": 0,
+          "requests": 33,
+          "input": 2574387,
+          "cached": 2425856,
+          "latency": 499.985
+        },
+        {
+          "time": 5.156,
+          "requests": 34,
+          "input": 2723771,
+          "cached": 2574336,
+          "latency": 529.945
+        },
+        {
+          "time": 17,
+          "requests": 55,
+          "input": 6786456,
+          "cached": 6557952,
+          "latency": 1542.451
+        },
+        {
+          "time": 22.096,
+          "requests": 56,
+          "input": 7019852,
+          "cached": 6786944,
+          "latency": 1606.003
+        },
+        {
+          "time": 35,
+          "requests": 66,
+          "input": 7763441,
+          "cached": 7247872,
+          "latency": 1848.213
+        },
+        {
+          "time": 43.497,
+          "requests": 67,
+          "input": 7814682,
+          "cached": 7293952,
+          "latency": 1858.06
+        }
+      ]
+    }
+  }
+}

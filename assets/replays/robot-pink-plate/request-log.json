@@ -1,0 +1,88 @@
+{
+  "source": "Task 7 continuous subtask recordings and request_time_tokens.csv",
+  "timing": "Estimated video minus log offsets. Requests appear at request completion. Cumulative totals include the earlier portion of the run.",
+  "runs": {
+    "nc": {
+      "duration": 27.6,
+      "cuts": [],
+      "points": [
+        {
+          "time": 0,
+          "requests": 80,
+          "input": 2441531,
+          "cached": 1760384,
+          "latency": 732.505362
+        },
+        {
+          "time": 0.905084,
+          "requests": 81,
+          "input": 2475135,
+          "cached": 1782400,
+          "latency": 738.017532
+        },
+        {
+          "time": 10.482189,
+          "requests": 82,
+          "input": 2508781,
+          "cached": 1804416,
+          "latency": 747.390775
+        }
+      ],
+      "sourceLog": "2026-11-03_22-40-37_task7_nc",
+      "sourceRange": [
+        965.7,
+        993.3
+      ],
+      "videoMinusLogOffset": 4.4,
+      "missingUsageRequests": 0
+    },
+    "full": {
+      "duration": 99.9,
+      "cuts": [],
+      "points": [
+        {
+          "time": 0,
+          "requests": 100,
+          "input": 10965748,
+          "cached": 10348416,
+          "latency": 2606.983886
+        },
+        {
+          "time": 17.065192,
+          "requests": 101,
+          "input": 11125485,
+          "cached": 10507904,
+          "latency": 2627.945989
+        },
+        {
+          "time": 41.486826,
+          "requests": 102,
+          "input": 11293086,
+          "cached": 10667520,
+          "latency": 2652.340334
+        },
+        {
+          "time": 72.793091,
+          "requests": 103,
+          "input": 11460875,
+          "cached": 10835200,
+          "latency": 2673.248464
+        },
+        {
+          "time": 96.459897,
+          "requests": 104,
+          "input": 11636580,
+          "cached": 11002880,
+          "latency": 2696.835089
+        }
+      ],
+      "sourceLog": "2026-11-06_22-32-48_task7_full",
+      "sourceRange": [
+        2887.0,
+        2986.9
+      ],
+      "videoMinusLogOffset": 24.3,
+      "missingUsageRequests": 5
+    }
+  }
+}

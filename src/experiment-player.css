@@ -1,0 +1,196 @@
+:where(#app) .experiment-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); }
+:where(#app) .experiment-stage { min-width: 0; container-type: inline-size; }
+:where(#app) .experiment-playlist { min-width: 0; }
+:where(#app) .experiment-playlist-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 3px 9px; }
+:where(#app) .experiment-playlist-tools output { color: var(--muted); font: 500 11px/1.4 var(--mono); }
+:where(#app) .experiment-scroll-controls { display: flex; gap: 6px; }
+:where(#app) .experiment-scroll-controls button {
+  display: grid; place-items: center; width: 32px; height: 30px; padding: 0;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--deep); color: var(--ink);
+}
+:where(#app) .experiment-scroll-controls button:hover:enabled { border-color: var(--signal-soft); color: var(--signal-soft); }
+:where(#app) .experiment-scroll-controls button:disabled { opacity: .3; cursor: default; }
+:where(#app) .experiment-scroll-controls span { display: block; transform: rotate(-90deg); }
+:where(#app) .experiment-tabs {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 8px) / 2); gap: 8px;
+  overflow-x: auto; overflow-y: hidden; padding: 3px; scroll-padding: 3px;
+  overscroll-behavior: contain; scroll-snap-type: x proximity;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+:where(#app) .experiment-tab {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  padding: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--deep);
+  color: var(--ink);
+  text-align: left;
+  scroll-snap-align: start;
+  transition: border-color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+:where(#app) .experiment-tabs .experiment-tab { scroll-margin: 0; }
+:where(#app) .experiment-tab img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 56%;
+  transition: transform .32s var(--ease);
+}
+:where(#app) .experiment-tab-copy {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 9px clamp(7px, 1.3vw, 14px) 10px;
+}
+:where(#app) .experiment-tab-copy small {
+  color: var(--muted);
+  font: 500 clamp(8px, 1.1vw, 10px)/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+:where(#app) .experiment-tab-copy strong { font: 650 clamp(12px, 2vw, 18px)/1.1 var(--display); }
+:where(#app) .experiment-tab-icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  color: white;
+  background: #10101ac9;
+}
+:where(#app) .experiment-tab-icon::before {
+  width: 8px;
+  height: 10px;
+  margin-left: 2px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  content: '';
+}
+:where(#app) .experiment-tab:hover { border-color: var(--signal-soft); }
+:where(#app) .experiment-tab[aria-selected="true"] {
+  border-color: var(--signal-soft);
+  background: color-mix(in srgb, var(--signal) 14%, var(--deep));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal-soft) 48%, transparent), 0 8px 30px color-mix(in srgb, var(--signal) 17%, transparent);
+}
+:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon { color: var(--signal-soft); border-color: currentColor; }
+:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon::before { width: 7px; height: 7px; margin: 0; border-radius: 50%; clip-path: none; }
+:where(#app) .experiment-tab[aria-selected="true"] small { color: var(--signal-soft); }
+@media (min-width: 820px) {
+  :where(#app) .experiment-workspace { grid-template-columns: minmax(0, 1fr) clamp(168px, 18vw, 246px); align-items: start; }
+  :where(#app) .experiment-playlist {
+    position: sticky;
+    top: 70px;
+    grid-area: 1 / 2;
+  }
+  :where(#app) .experiment-scroll-controls span { transform: none; }
+  :where(#app) .experiment-tabs {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 12px;
+    max-height: min(var(--playlist-height, 660px), calc(100svh - 138px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+  }
+  :where(#app) .experiment-stage { grid-area: 1 / 1; }
+  :where(#app) .experiment-tab { grid-template-rows: 1fr; aspect-ratio: 16 / 10; align-items: end; }
+  :where(#app) .experiment-tab img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  :where(#app) .experiment-tab::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, #0b0b1600 27%, #0b0b168a 62%, #0b0b16fa 100%);
+    content: '';
+  }
+  :where(#app) .experiment-tab-copy, :where(#app) .experiment-tab-icon { z-index: 2; }
+  :where(#app) .experiment-tab-copy { padding: 12px 14px; }
+  :where(#app) .experiment-tab-copy strong { text-wrap: balance; }
+}
+@media (min-width: 820px) and (prefers-reduced-motion: no-preference) {
+  :where(#app) .experiment-tab:hover img { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(#app) .experiment-tab, :where(#app) .experiment-tab img { transition: none; }
+}
+:where(#app) .experiment-case-heading { margin: 0 0 18px; }
+:where(#app) .experiment-case-heading .eyebrow { margin-bottom: 8px; color: var(--signal-soft); }
+:where(#app) .experiment-case-heading p:last-child { margin: 8px 0 0; font-size: 14px; }
+:where(#app) .experiment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+:where(#app) .replay-sim-pair .pixel-vessel figcaption { min-height: 0; margin-bottom: 8px; }
+:where(#app) .replay-log-chart {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+:where(#app) .replay-log-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+:where(#app) .replay-log-head h4 { margin: 0; font: 650 20px/1.25 var(--display); }
+:where(#app) .replay-log-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 14px 0 10px;
+  font: 500 12px/1.4 var(--mono);
+}
+:where(#app) .replay-log-legend > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 8px; }
+:where(#app) .replay-log-legend span { color: var(--run-color); }
+:where(#app) .replay-log-legend small { grid-column: 2; color: var(--muted); font-size: 10px; }
+:where(#app) .replay-log-chart canvas {
+  display: block;
+  width: 100%;
+  height: 232px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--night);
+}
+:where(#app) .experiment-panel .replay-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+:where(#app) .replay-video-retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+:where(#app) .experiment-panel .replay-video-retry .replay-note { margin: 0; }
+:where(#app) .experiment-panel .replay-options { margin-top: 16px; }
+:where(#app) .experiment-panel .replay-options > details + details { margin-top: 8px; }
+:where(#app) .experiment-panel .replay-options .cost-scroll { margin-top: 10px; }
+@container (min-width: 875px) {
+  :where(#app) .experiment-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(18px, 2vw, 28px);
+    align-items: start;
+  }
+  :where(#app) .experiment-log { padding-left: clamp(16px, 1.5vw, 26px); border-left: 1px solid var(--line); }
+  :where(#app) .experiment-log .replay-log-chart { margin: 0; padding: 0; border: 0; }
+}
+@media (max-width: 560px) {
+  :where(#app) .experiment-tabs { gap: 5px; }
+  :where(#app) .experiment-tab-icon { top: 5px; right: 5px; width: 19px; height: 19px; }
+  :where(#app) .experiment-tab-icon::before { width: 6px; height: 8px; }
+  :where(#app) .experiment-panel .panel { padding: 14px; }
+  :where(#app) .replay-log-chart canvas { height: 204px; }
+  :where(#app) .replay-log-head .controls button { padding-inline: 8px; }
+}

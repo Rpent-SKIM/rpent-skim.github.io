@@ -1,7 +1,10 @@
 import { mountRequestDemo, requestDemoMarkup } from './request-demo';
+import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
+import { simulationResultsMarkup } from './simulation-results';
 import { createPixelStack } from './pixel-stack';
 import './styles.css';
 import { createSiteMotion } from './site-motion';
+import { observationStreamMarkup } from './observation-stream';
 import { createTabletopScene } from './tabletop';
 import { keyframes, memoryState, recallStep, strategies } from './tabletop-memory';
 import { placedCount, tabletopBeats, tabletopHeight, tabletopWidth } from './tabletop-beats';
@@ -29,15 +32,11 @@ type Metric = keyof typeof comparisons;
 root.innerHTML = `
   <header class="content-nav"><div class="shell header">
     <nav aria-label="Project sections">
-      <a href="#glance">At a Glance</a><a href="#method">Method</a><a href="#experiments">Performance</a><a href="#results">Results</a>
+      <a href="#glance">At a Glance</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#results">Results</a>
     </nav>
     <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
   </div></header>
-  <section class="observation-strip" aria-label="Live scene and remembered observation">
-    <div class="shell strip-labels"><span>Live scene</span><p>The task moves on. An observation stays in the past.</p><span>Remembered frame</span></div>
-    <div class="strip-track"><div class="observation-line"><span>Observe</span></div></div>
-    <p class="shell motion-note">Illustrative scenes from the tabletop replay.</p>
-  </section>
+  ${observationStreamMarkup}
   <section class="shell section" id="glance" aria-labelledby="glance-title">
     <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">Recent does not always mean useful. Follow the same history as a fixed window and a score-based selector decide what to send.</p></header>
     ${requestDemoMarkup}
@@ -133,21 +132,22 @@ root.innerHTML = `
     </details>
   </section>
   <section class="shell section" id="method">
-    <header class="section-head">
-      <p class="eyebrow">Method</p><h2>Select the useful records. Keep the prefix stable.</h2>
-      <p class="section-intro">SKIM scores a mixed history, preserves the order of the selected records, and adjusts how much to keep as the task changes.</p>
-    </header>
-    <figure class="panel context-figure">
-      <figcaption>How SKIM builds the next context</figcaption>
-      <div class="context-compose">
-        <div class="compose-input compose-prefix"><img data-motion-image="0" alt=""><small>Fixed</small><strong>Static prefix</strong></div>
-        <div class="compose-input compose-history"><img data-motion-image="3" alt=""><small>Selected</small><strong>Key history</strong></div>
-        <div class="compose-plus" aria-hidden="true">+</div>
-        <div class="compose-output"><img data-motion-image="6" alt=""><div><small>Next model context</small><strong>Static prefix + key history + current observation</strong><p>Selected records retain their chronological order.</p></div></div>
-        <div class="compose-flash" aria-hidden="true"></div>
-        <div class="compose-ring" aria-hidden="true"></div>
+    <div class="method-scroll">
+      <div class="method-sticky">
+        <header class="section-head method-heading">
+          <p class="eyebrow">Method</p><h2>Select the useful records. Keep the prefix stable.</h2>
+          <p class="section-intro">SKIM scores a mixed history, preserves the order of the selected records, and adjusts how much to keep as the task changes.</p>
+        </header>
+        <figure class="record-selection" role="img" aria-label="Twenty screenshots from one LIBERO task appear in pixel frames. As you scroll, some dissolve and the retained pixels regroup around three larger screenshots.">
+          <canvas width="960" height="720" aria-hidden="true"></canvas>
+        </figure>
       </div>
-      <button class="text-control" id="compose-replay" type="button">↻ Replay composition</button>
+    </div>
+    <figure class="paper-teaser">
+      <a href="./assets/figure1-overview.png" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size paper teaser">
+        <img src="./assets/figure1-overview.png" width="1320" height="707" loading="lazy" decoding="async" alt="SKIM overview. As a tabletop task progresses, selective key information management retains relevant images, text, actions and memories. A stable prefix, selected history and current observation form the next agent context. The example uses 20.1M versus 4.3M input tokens and 81.7 versus 20.2 minutes.">
+      </a>
+      <figcaption>Figure 1. Selective Key Information Management across a long-horizon tabletop task.</figcaption>
     </figure>
     <div class="grid four">
       <article class="panel"><h3>Mixed History</h3><p>Collect visual history, plans, action feedback and experience as the task progresses.</p></article>
@@ -162,17 +162,11 @@ root.innerHTML = `
     <div id="stage-stacks"></div>
     <div id="stage-ring" hidden><div class="stage-ring-camera"><div class="stage-ring"></div></div><div class="ring-tools"><button type="button" class="button" data-ring-turn="-1" aria-label="Turn stage library left">←</button><p>Drag to spin · select a stage to play</p><button type="button" class="button" data-ring-turn="1" aria-label="Turn stage library right">→</button></div></div>
   </section>
-  <section class="shell section" id="experiments">
-    <header class="section-head"><p class="eyebrow">Policy Performance</p><h2>Fewer tokens. Lower latency.</h2></header>
-    <div class="grid two">
-      <article class="panel"><h3>Real-world policy</h3><p>Organize Tabletop is a long-horizon task that requires the robot to arrange 12 objects. The paper reports the task-level token and latency comparison below.</p><p class="status">Task recordings and synchronized camera views pending.</p><a href="#context">See the tabletop totals ↓</a></article>
-      <article class="panel"><h3>Simulation baselines</h3><p>The Sliding Window comparison above illustrates how a fixed window selects history.</p><a href="#results">See the reported simulation results ↓</a></article>
-    </div>
-  </section>
+  ${experimentPlayerMarkup}
   <section class="shell section" id="context">
     <header class="section-head">
       <p class="eyebrow">Context Consumption</p><h2>Real-robot context consumption</h2>
-      <p class="section-intro">Organize Tabletop / 12-Object Arrangement. Approximate totals for a single example reported in the paper (§IV-C). Real-robot rollout footage is pending.</p>
+      <p class="section-intro">Organize Tabletop / 12-Object Arrangement. Approximate totals for a single example reported in the paper (§IV-C).</p>
     </header>
     <div class="panel chart-panel">
       <div class="controls metric-controls" role="group" aria-label="Comparison metric">
@@ -185,30 +179,14 @@ root.innerHTML = `
   <section class="shell section" id="results">
     <header class="section-head">
       <p class="eyebrow">Results</p><h2>Less context, higher task success.</h2>
-      <p class="section-intro">Paper §IV: long-horizon LIBERO-10 simulation and the real-world evaluation. Simulation success rates use all valid episodes; efficiency uses matched successful episodes (Table I).</p>
+      <p class="section-intro">Long-horizon LIBERO-10 simulation and real-world evaluation from Section IV of the paper.</p>
     </header>
     <div class="grid two">${groups.map(group => `
       <article class="panel results"><h3>${group.title}</h3>
         <dl>${group.numbers.map(([value, label]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
       </article>`).join('')}
     </div>
-    <details class="paper-results"><summary>Simulation breakdown · Paper Table I</summary>
-      <div class="cost-scroll" role="region" aria-label="Simulation results" tabindex="0"><table class="cost-table">
-        <thead><tr><th scope="col">Suite / paradigm</th><th scope="col">Success (%)</th><th scope="col">Input tokens (k)</th><th scope="col">Latency (s)</th></tr></thead><tbody>
-          ${[
-            ['LIBERO Object · Policy Orch.', '100 → 98.33', '398.28 → 229.90', '164.63 → 139.66'],
-            ['LIBERO Object · Agent-as-Policy', '100 → 100', '389.67 → 234.01', '115.77 → 99.94'],
-            ['LIBERO Object · Code-as-Policy', '100 → 100', '182.67 → 137.14', '153.86 → 135.40'],
-            ['LIBERO-10 · Policy Orch.', '61.67 → 73.33', '820.41 → 369.21', '299.06 → 218.07'],
-            ['LIBERO-10 · Agent-as-Policy', '80 → 80', '1257.68 → 467.32', '252.34 → 178.16'],
-            ['LIBERO-10 · Code-as-Policy', '51.67 → 65', '407.09 → 247.14', '271.01 → 225.51'],
-            ['RoboCasa Atomic · Policy Orch.', '73.89 → 72.22', '128.56 → 108.81', '103.82 → 95.90'],
-            ['RoboCasa Atomic · Agent-as-Policy', '20 → 22.22', '586.86 → 416.86', '210.45 → 185.08'],
-            ['RoboCasa Composite-Seen · Policy Orch.', '21.25 → 21.25', '299.48 → 226.22', '226.17 → 189.11'],
-            ['RoboCasa Composite-Seen · Agent-as-Policy', '6.25 → 6.25', '1058.19 → 721.64', '371.42 → 353.58'],
-          ].map(([task, ...values]) => `<tr><th scope="row">${task}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`).join('')}
-        </tbody></table></div><p>Each cell reads Full History → SKIM-Zero.</p>
-    </details>
+    ${simulationResultsMarkup}
     <details class="paper-results"><summary>Adaptive retention · Paper Table II</summary>
       <p>On in-distribution LIBERO-10 tasks, SKIM-Adapt matches the high-coverage preset’s 100% success (331.57k → 277.54k input tokens; 234.13 → 174.34 s). Out of distribution, the corresponding comparison is 66.67% → 62.96% success, 287.96k → 255.54k input tokens, and 250.25 → 241.91 s.</p>
     </details>
@@ -244,10 +222,10 @@ const snapshotContext = snapshot.getContext('2d');
 const images = keyframes.map((frame, index) => {
   renderSnapshot(index);
   if (index === 0 && snapshotContext) {
-    snapshotContext.fillStyle = '#111113';
+    snapshotContext.fillStyle = '#10101e';
     snapshotContext.fillRect(42, 36, 327, 56);
     snapshotContext.font = '600 15px monospace';
-    snapshotContext.fillStyle = '#3fd6c4';
+    snapshotContext.fillStyle = '#a59bff';
     snapshotContext.fillText('Ring → A · Cube → B · Cylinder → C', 54, 70);
   }
   const full = snapshot.toDataURL();
@@ -444,12 +422,15 @@ root.querySelector<HTMLInputElement>('#window-size')!.addEventListener('input', 
 });
 
 mountRequestDemo(root);
+const revealExperiment = mountExperimentPlayer(root, revealContentFragment);
 showPosition(0);
 renderComparison('tokens');
 
 // The static page can receive a fragment before the interactive sections mount.
 function revealContentFragment() {
-  const target = document.getElementById(location.hash.slice(1));
+  const fragment = location.hash.slice(1);
+  revealExperiment(fragment);
+  const target = document.getElementById(fragment);
   if (!target || !root?.contains(target)) return;
   for (let parent = target.parentElement; parent && parent !== root; parent = parent.parentElement) {
     if (parent instanceof HTMLDetailsElement) parent.open = true;
