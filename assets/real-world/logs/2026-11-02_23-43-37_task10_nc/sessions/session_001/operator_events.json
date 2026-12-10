@@ -1,0 +1,43 @@
+[
+  {
+    "kind": "reset_requested",
+    "attempt": 0,
+    "step": 1,
+    "timestamp": 1793634246.1504867,
+    "reason": "Required session-entry scene confirmation before any task motion.",
+    "expected_scene_state": "Breakfast setup for tabletop_boxing_12_items: both grippers empty and clear, empty white open-top box stable near upper center. Twelve packages in the specified initial positions: right items 1 white-blue bottom-right, 2 cream-orange lower center-right, 3 red-brown upright right of box, 4 yellow middle-right, 5 black upper-right, 6 orange-green far upper-right; left items 7 brown lower center-left, 8 yellow lower-left, 9 brown middle-left, 10 white-blue far left, 11 blue upper-left, 12 orange-green upper-left beside box. Confirm scene before robot posture reset."
+  },
+  {
+    "kind": "reset_response",
+    "attempt": 0,
+    "step": 1,
+    "timestamp": 1793634246.7136521,
+    "response": "done"
+  },
+  {
+    "kind": "reset_completed",
+    "attempt": 1,
+    "step": 2,
+    "timestamp": 1793634248.6615217
+  },
+  {
+    "kind": "verdict",
+    "attempt": 1,
+    "step": 112,
+    "timestamp": 1793635536.3463225,
+    "verdict": "success",
+    "source": "interactive_command",
+    "notes": "Operator entered /success in the interactive terminal."
+  },
+  {
+    "kind": "finish",
+    "attempt": 1,
+    "step": 112,
+    "timestamp": 1793635536.373698,
+    "status": "success",
+    "operator_verdict": "success",
+    "operator_finished": true,
+    "verdict_source": "interactive_command",
+    "operator_aborted": false
+  }
+]

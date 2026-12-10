@@ -1,0 +1,24 @@
+{
+  "run": "2026-11-02_23-43-37_task10_nc",
+  "source_host": "sigs-left",
+  "source_directory": "/home/jiaji/rpent-context-nc-new/code/demo/视频/2026-11-02_23-43-37_task10_nc",
+  "environment_success": true,
+  "transcript_elapsed_s": 1315.2,
+  "request_count": 130,
+  "requests_missing_usage": [],
+  "first_request_unix_s": 1793634224.2649705,
+  "recorded_usage_totals": {
+    "input_tokens": 4347556,
+    "cached_input_tokens": 3353088,
+    "output_tokens": 17346,
+    "total_tokens": 4364902
+  },
+  "definitions": {
+    "request_latency_s": "proxy timing.json latency_s; measured model request duration, not robot task duration",
+    "input_tokens": "actual response.completed usage.input_tokens, including cached input",
+    "cumulative_recorded_input_tokens": "sum of available per-request input_tokens; excludes unknown usage on transport failures and is only a lower bound when cumulative_usage_complete is false; not a single context window length",
+    "step_time": "tool completion callback associated with returned step_idx; no synchronized external-video timestamp",
+    "action_elapsed_s": "raw states.json elapsed_s; not wall-clock trajectory time",
+    "no_image_logs": "image/video/depth-array files excluded; embedded data:image and PNG/JPEG/WebP base64 payloads replaced with [IMAGE_DATA_REMOVED]; text, usage, timing and image file references retained"
+  }
+}

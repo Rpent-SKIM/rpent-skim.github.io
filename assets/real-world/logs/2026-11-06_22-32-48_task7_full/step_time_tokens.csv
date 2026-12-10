@@ -1,0 +1,68 @@
+﻿step_idx,action,arm,action_elapsed_s,tool_completed_at_unix_s,tool_completed_elapsed_from_first_request_s,tool_duration_s,completed_model_requests,cumulative_recorded_input_tokens_before_tool_completion,completed_requests_missing_usage,time_basis
+0,,,,,,,,,,unavailable
+1,view_env_state,,0.0,1793975598.23,20.25535011291504,0.353,3,63297,0,tool completion callback; not synchronized camera timestamp
+2,request_scene_reset,,20.0,1793975625.713,47.73835015296936,20.374,5,115994,0,tool completion callback; not synchronized camera timestamp
+3,move_delta,left,2.6,1793975649.653,71.67835021018982,2.965,8,210964,0,tool completion callback; not synchronized camera timestamp
+4,move_delta,left,1.15,1793975660.089,82.11435008049011,1.488,9,248907,0,tool completion callback; not synchronized camera timestamp
+5,move_delta,left,5.18,1793975676.371,98.39635014533997,5.536,10,291990,0,tool completion callback; not synchronized camera timestamp
+6,close_gripper,left,1.82,1793975687.501,109.5263500213623,2.177,11,340225,0,tool completion callback; not synchronized camera timestamp
+7,move_delta,left,1.39,1793975697.818,119.84335017204285,1.75,12,395468,0,tool completion callback; not synchronized camera timestamp
+8,move_delta,left,2.76,1793975722.745,144.77034997940063,3.098,14,517473,0,tool completion callback; not synchronized camera timestamp
+9,move_delta,left,1.41,1793975737.958,159.98335003852844,1.741,15,584209,0,tool completion callback; not synchronized camera timestamp
+10,open_gripper,left,1.8,1793975756.405,178.43035006523132,2.15,16,656103,0,tool completion callback; not synchronized camera timestamp
+11,move_delta,left,1.58,1793975774.524,196.54935002326965,1.927,17,735043,0,tool completion callback; not synchronized camera timestamp
+12,move_delta,left,5.15,1793975808.583,230.60835003852844,5.518,19,904441,0,tool completion callback; not synchronized camera timestamp
+13,move_delta,left,1.56,1793975827.792,249.81735014915466,1.912,20,994895,0,tool completion callback; not synchronized camera timestamp
+14,move_delta,left,5.31,1793975863.305,285.33035016059875,5.674,22,1187386,0,tool completion callback; not synchronized camera timestamp
+15,view_env_state,,0.0,1793975888.758,310.7833499908447,0.361,22,1187386,0,tool completion callback; not synchronized camera timestamp
+16,close_gripper,left,1.83,1793975916.352,338.3773500919342,2.196,24,1395831,0,tool completion callback; not synchronized camera timestamp
+17,move_delta,left,1.47,1793975937.822,359.84735012054443,1.859,25,1509304,0,tool completion callback; not synchronized camera timestamp
+18,move_delta,left,5.19,1793975988.954,410.97935009002686,5.533,27,1747742,0,tool completion callback; not synchronized camera timestamp
+19,move_delta,left,1.72,1793976013.265,435.2903501987457,2.09,28,1872734,0,tool completion callback; not synchronized camera timestamp
+20,open_gripper,left,1.8,1793976037.023,459.0483500957489,2.155,29,2002861,0,tool completion callback; not synchronized camera timestamp
+21,move_delta,left,1.74,1793976064.691,486.71635007858276,2.06,30,2140016,0,tool completion callback; not synchronized camera timestamp
+22,move_delta,right,2.08,1793976119.79,541.8153500556946,2.406,32,2425791,0,tool completion callback; not synchronized camera timestamp
+23,vla_right_grasp,,5.01,1793976185.508,607.5333499908447,5.36,34,2723771,0,tool completion callback; not synchronized camera timestamp
+24,move_delta,right,1.42,1793976220.906,642.9313499927521,1.766,35,2881243,0,tool completion callback; not synchronized camera timestamp
+25,move_delta,right,3.06,1793976294.814,716.8393499851227,3.376,37,3207697,0,tool completion callback; not synchronized camera timestamp
+26,move_delta,right,0.57,1793976328.722,750.7473499774933,0.895,38,3376701,0,tool completion callback; not synchronized camera timestamp
+27,rotate_delta,right,10.15,1793976380.291,802.3163499832153,10.455,39,3550807,0,tool completion callback; not synchronized camera timestamp
+28,view_env_state,,0.0,1793976413.659,835.6843500137329,0.349,39,3550807,0,tool completion callback; not synchronized camera timestamp
+29,move_delta,left,2.14,1793976504.593,926.6183500289917,2.446,42,4098160,0,tool completion callback; not synchronized camera timestamp
+30,move_delta,left,5.22,1793976560.546,982.5713500976562,5.559,43,4288111,0,tool completion callback; not synchronized camera timestamp
+31,observe_for_verdict,,0.0,1793976621.1611264,1043.18647646904,,44,4483155,0,operator_events.json:verdict
+32,move_delta,left,1.17,1793976659.848,1081.8733501434326,1.516,45,4678498,0,tool completion callback; not synchronized camera timestamp
+33,rotate_delta,left,15.61,1793976818.134,1240.159350156784,15.969,48,5282951,0,tool completion callback; not synchronized camera timestamp
+34,move_delta,left,0.6,1793976983.232,1405.2573502063751,0.937,51,5901101,0,tool completion callback; not synchronized camera timestamp
+35,move_delta,left,0.63,1793977044.221,1466.2463500499725,0.956,51,5901101,0,tool completion callback; not synchronized camera timestamp
+36,move_delta,left,0.59,1793977109.066,1531.0913500785828,0.923,53,6333565,0,tool completion callback; not synchronized camera timestamp
+37,move_delta,left,0.59,1793977180.927,1602.952350139618,0.927,54,6557471,0,tool completion callback; not synchronized camera timestamp
+38,view_env_state,,0.0,1793977234.825,1656.8503501415253,0.333,54,6557471,0,tool completion callback; not synchronized camera timestamp
+39,vla_handoff,,2.61,1793977300.678,1722.7033500671387,2.958,56,7019852,0,tool completion callback; not synchronized camera timestamp
+40,move_delta,right,1.22,1793977356.878,1778.9033501148224,1.556,57,7261342,0,tool completion callback; not synchronized camera timestamp
+41,view_env_state,,0.0,1793977473.903,1895.9283502101898,0.354,58,7502182,0,tool completion callback; not synchronized camera timestamp
+42,move_delta,left,1.0,1793977512.542,1934.5673501491547,1.341,63,7640268,0,tool completion callback; not synchronized camera timestamp
+43,move_delta,left,2.71,1793977525.946,1947.9713501930237,3.056,64,7676235,0,tool completion callback; not synchronized camera timestamp
+44,move_delta,left,0.97,1793977539.624,1961.6493501663208,1.298,65,7717290,0,tool completion callback; not synchronized camera timestamp
+45,move_delta,left,0.57,1793977549.107,1971.1323502063751,0.917,66,7763441,0,tool completion callback; not synchronized camera timestamp
+46,open_gripper,left,1.78,1793977560.267,1982.2923500537872,2.116,67,7814682,0,tool completion callback; not synchronized camera timestamp
+47,move_delta,left,1.01,1793977574.651,1996.6763501167297,1.35,68,7872856,0,tool completion callback; not synchronized camera timestamp
+48,joint_reset,,8.05,1793977606.508,2028.5333499908447,8.423,70,7999765,0,tool completion callback; not synchronized camera timestamp
+49,view_env_state,,0.0,1793977621.035,2043.0603501796722,0.354,70,7999765,0,tool completion callback; not synchronized camera timestamp
+50,vla_storage_step,,16.51,1793977657.781,2079.806349992752,16.869,72,8153627,0,tool completion callback; not synchronized camera timestamp
+51,vla_storage_step,,16.57,1793977701.407,2123.4323501586914,16.885,74,8320126,0,tool completion callback; not synchronized camera timestamp
+52,vla_storage_step,,16.24,1793977751.072,2173.0973501205444,16.581,76,8502678,0,tool completion callback; not synchronized camera timestamp
+53,vla_storage_step,,16.28,1793977808.645,2230.670350074768,16.639,78,8701257,0,tool completion callback; not synchronized camera timestamp
+54,vla_storage_step,,17.15,1793977872.881,2294.906350135803,17.53,80,8915898,0,tool completion callback; not synchronized camera timestamp
+55,observe_for_verdict,,0.0,1793977938.2757683,2360.301118373871,,82,9146591,0,operator_events.json:verdict
+56,vla_storage_step,,17.31,1793977995.88,2417.9053502082825,17.685,84,9385674,0,tool completion callback; not synchronized camera timestamp
+57,open_gripper,right,1.79,1793978105.887,2527.912350177765,2.183,89,9762046,2,tool completion callback; not synchronized camera timestamp
+58,move_delta,right,0.35,1793978131.751,2553.7763500213623,0.711,90,9897905,2,tool completion callback; not synchronized camera timestamp
+59,move_delta,right,5.22,1793978188.541,2610.5663499832153,5.595,92,10038854,3,tool completion callback; not synchronized camera timestamp
+60,move_delta,right,5.29,1793978240.959,2662.984350204468,5.665,94,10184938,4,tool completion callback; not synchronized camera timestamp
+61,vla_storage_step,,16.55,1793978284.617,2706.6423501968384,16.913,95,10336121,4,tool completion callback; not synchronized camera timestamp
+62,observe_for_verdict,,0.0,1793978373.0681674,2795.0935175418854,,98,10646735,5,operator_events.json:verdict
+63,vla_storage_step,,16.4,1793978442.484,2864.5093500614166,16.768,100,10965748,5,tool completion callback; not synchronized camera timestamp
+64,vla_storage_step,,16.73,1793978498.604,2920.6293501853943,17.109,102,11293086,5,tool completion callback; not synchronized camera timestamp
+65,observe_for_verdict,,0.0,,,,,,,unavailable
+66,observe_for_verdict,,0.0,1793978538.9570513,2960.982401371002,,104,11636580,5,operator_events.json:verdict

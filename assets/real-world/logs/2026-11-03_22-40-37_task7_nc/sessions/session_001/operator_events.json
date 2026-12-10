@@ -1,0 +1,43 @@
+[
+  {
+    "kind": "reset_requested",
+    "attempt": 0,
+    "step": 1,
+    "timestamp": 1793716886.5229373,
+    "reason": "Required initial operator-confirmed setup before the first motion of this Stage 1\u20132 attempt.",
+    "expected_scene_state": "Both grippers empty/open. Present narrow pink Palmi carton, exposed steel-wool scrubber, and pale-green bowl, with metal tray at base-image lower-left. Preserve remaining tabletop objects and provide accessible white storage box for Stage 2, including bottle, pink plate, sponge, bowls and packages. No reset at the Stage 1\u20132 transition."
+  },
+  {
+    "kind": "reset_response",
+    "attempt": 0,
+    "step": 1,
+    "timestamp": 1793716887.2751374,
+    "response": "done"
+  },
+  {
+    "kind": "reset_completed",
+    "attempt": 1,
+    "step": 2,
+    "timestamp": 1793716888.913724
+  },
+  {
+    "kind": "verdict",
+    "attempt": 1,
+    "step": 63,
+    "timestamp": 1793717860.1415234,
+    "verdict": "success",
+    "source": "interactive_command",
+    "notes": "Operator entered /success in the interactive terminal."
+  },
+  {
+    "kind": "finish",
+    "attempt": 1,
+    "step": 63,
+    "timestamp": 1793717860.1573775,
+    "status": "success",
+    "operator_verdict": "success",
+    "operator_finished": true,
+    "verdict_source": "interactive_command",
+    "operator_aborted": false
+  }
+]
