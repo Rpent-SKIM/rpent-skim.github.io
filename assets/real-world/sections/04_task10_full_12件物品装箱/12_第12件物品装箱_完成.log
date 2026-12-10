@@ -1,0 +1,149 @@
+﻿[视频与原始日志对应信息]
+原视频 IMG_7801.MOV
+视频片段 12_第12件物品装箱_完成.mov
+子任务 第12件物品装箱，箱左上方橙绿长包装，左臂
+对应运行 2026-11-02_22-07-03_task10_full
+对应运行记录 ../../logs/2026-11-02_22-07-03_task10_full/
+原始日志文本 codex_dual_franka_t10.txt
+原始文本 SHA256 cef235c9177ac529b72aebd6ce988ca43c27db017d6ba85d3264dd1f161960aa
+原视频区间 01:16:04.035 至 01:21:48.747，起点包含，终点作为下一段起点
+对应原始步骤 step 125 至 139，含两端
+对应原始对话 turn 149 至 163，含两端
+原始文本行 596 至 655，含两端
+成功释放 step 136，turn 161，open_gripper left
+释放工具完成 elapsed 4882.460599 秒，估计原视频时间 01:20:47.161
+视频秒数约等于日志 elapsed 秒数减去35.3秒，偏移按画面与动作时段估计。
+原始步骤与对话轮次通过 stream.jsonl 工具结果中的 step_idx 逐项对应，并与 states.json 的 command 核对。
+段首包含上一件物品释放后的空手退出过程。
+step 138–139 的 observe_for_verdict 来自运行状态记录。末尾附操作员判定原文。
+
+[原始步骤索引]
+step_idx	turn	action	arm	工具完成elapsed秒	估计原视频秒	stream原始行号
+125	149	move_delta	left	4612.263599	4576.963599	4982
+126	151	move_delta	left	4643.696599	4608.396599	5053
+127	152	move_delta	left	4661.300599	4626.000599	5084
+128	153	move_delta	left	4689.767599	4654.467599	5137
+129	154	move_delta	left	4710.104599	4674.804599	5182
+130	155	move_delta	left	4732.639599	4697.339599	5225
+131	156	close_gripper	left	4750.218599	4714.918599	5260
+132	157	move_delta	left	4770.786599	4735.486599	5294
+133	158	move_delta	left	4798.464599	4763.164599	5329
+134	159	move_delta	left	4832.906599	4797.606599	5370
+135	160	move_delta	left	4857.657599	4822.357599	5409
+136	161	open_gripper	left	4882.460599	4847.160599	5444
+137	162	move_delta	left	4906.912599	4871.612599	5489
+138		observe_for_verdict				
+139		observe_for_verdict		4936.160737	4900.860737	
+
+[装箱完成确认原文]
+原始 turn 162
+[codex] Stage: 12/12件均已按序释放入箱，第12件由箱内堆叠承托；Next: 左手空夹爪退出箱沿区域。
+
+[原始日志正文]
+[agent] === turn 149/200 ===
+[codex] Stage: 已完成11/12件，蓝色包装稳定落在箱内，双手为空；Next: 左手退出箱沿区域。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 150/200 ===
+[codex] Stage: 左手已空手离箱，剩余第12件；Next: 从base相机投影橙绿长包装中部。
+[tool<-] back_project: {"status": "completed", "result_size": 393508}
+
+[agent] === turn 151/200 ===
+[codex] Stage: 第12件中部定位有效；Next: 左手移动至橙绿包装上方预抓取位置。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 152/200 ===
+[codex] Stage: 第12件预抓取到位；Next: 左手下降至长包装中部抓取高度。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 153/200 ===
+[codex] Stage: 第12件下降欠行程107毫米，右侧指垫接近箱壁；Next: 左手先垂直退高8厘米，准备向箱外侧调整，恢复尝试1。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 154/200 ===
+[codex] Stage: 第12件恢复尝试1，左手已抬离箱壁；Next: 左手向箱外侧横移5厘米以增加指垫净空。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 155/200 ===
+[codex] Stage: 第12件恢复尝试1，指垫已向箱外侧让开；Next: 左手沿调整后的路径下降夹取包装中部。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 156/200 ===
+[codex] Stage: 第12件恢复尝试1，包装中部已进入两指之间；Next: 闭合左夹爪。
+[tool<-] close_gripper: {"status": "completed", "result_size": 1047996}
+
+[agent] === turn 157/200 ===
+[codex] Stage: 第12件恢复尝试1，已闭爪；Next: 左手垂直试提8厘米验证承托。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 158/200 ===
+[codex] Stage: 第12件试提稳定，恢复成功；Next: 左手继续垂直抬高23厘米 확보箱沿净空。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 159/200 ===
+[codex] Stage: 第12件夹持稳定，实际抬升高度已满足箱沿净空；Next: 保持高度移动至箱口内部上方。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 160/200 ===
+[codex] Stage: 第12件运输欠行程42毫米，夹持稳定；Next: 按实际TCP修正箱口释放位置，恢复尝试1。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 161/200 ===
+[codex] Stage: 第12件已到箱口上方，修正成功；Next: 保持高度直接张开左夹爪释放。
+[tool<-] open_gripper: {"status": "completed", "result_size": 1047996}
+
+[agent] === turn 162/200 ===
+[codex] Stage: 12/12件均已按序释放入箱，第12件由箱内堆叠承托；Next: 左手空夹爪退出箱沿区域。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 163/200 ===
+[codex] Stage: 12件转移记录完整，所有源位置已空，双夹爪空且离箱；Next: 请求操作员最终判定。
+[codex-result] interrupted duration=4936.3s
+[usage] in=20218689 cached=18659200 out=27918 reasoning=1956 tool_calls=161
+
+
+[运行状态补充]
+来源 sessions/session_001/states.json
+[
+  {
+    "step_idx": 138,
+    "command": {
+      "action": "observe_for_verdict"
+    },
+    "result": {},
+    "elapsed_s": 0.0
+  },
+  {
+    "step_idx": 139,
+    "command": {
+      "action": "observe_for_verdict"
+    },
+    "result": {},
+    "elapsed_s": 0.0
+  }
+]
+
+[操作员判定原文]
+来源 sessions/session_001/operator_events.json
+[
+  {
+    "kind": "verdict",
+    "attempt": 1,
+    "step": 139,
+    "timestamp": 1793633369.184138,
+    "verdict": "success",
+    "source": "interactive_command",
+    "notes": "Operator entered /success in the interactive terminal."
+  },
+  {
+    "kind": "finish",
+    "attempt": 1,
+    "step": 139,
+    "timestamp": 1793633369.218283,
+    "status": "success",
+    "operator_verdict": "success",
+    "operator_finished": true,
+    "verdict_source": "interactive_command",
+    "operator_aborted": false
+  }
+]
