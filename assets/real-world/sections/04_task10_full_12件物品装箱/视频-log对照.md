@@ -26,7 +26,7 @@
 ## 原始记录
 
 对话原文、状态记录和操作员事件位于 [对应运行目录](../../logs/2026-11-02_22-07-03_task10_full/)。
-对话原文为 `codex_dual_franka_t10.txt`，`sessions/session_001/states.json` 和 `sessions/session_001/operator_events.json` 保存动作状态和最终判定。逐段 log 的 stream 行号来自本地原始流事件记录。
+对话原文为 [codex_dual_franka_t10.txt](../../logs/2026-11-02_22-07-03_task10_full/codex_dual_franka_t10.txt)，工具调用与步骤对应记录为 [codex_dual_franka_t10.txt.stream.jsonl](../../logs/2026-11-02_22-07-03_task10_full/codex_dual_franka_t10.txt.stream.jsonl)，`sessions/session_001/states.json` 和 `sessions/session_001/operator_events.json` 保存动作状态和最终判定。
 工具完成时间取自 [step_time_tokens.csv](../../logs/2026-11-02_22-07-03_task10_full/step_time_tokens.csv)。
 
 原始文本 SHA256 为 `cef235c9177ac529b72aebd6ce988ca43c27db017d6ba85d3264dd1f161960aa`。
