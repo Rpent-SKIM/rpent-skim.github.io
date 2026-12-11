@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SKIM Heading Fonts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@500&family=Sora:wght@500;600&family=Space+Grotesk:wght@500;600&family=Funnel+Display:wght@500;600&family=Manrope:wght@600;700&family=Inter:wght@400;500&display=swap">
+<style>
+:root { --paper: #f5f3ee; --ink: #16161e; --muted: #565869; --line: #e0ddd5; --accent: #b4441d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 Inter, system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 64px 16px 120px; }
+header p { margin: 0; color: var(--muted); }
+.label { font: 500 13px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+section { padding: 56px 0; border-top: 1px solid var(--line); display: grid; gap: 22px; }
+section:first-of-type { margin-top: 40px; }
+.title { margin: 0; font-size: clamp(44px, 7vw, 108px); line-height: 1; text-align: center; }
+.h2 { margin: 0; font-size: clamp(30px, 4vw, 60px); line-height: 1.05; }
+.nums { display: flex; flex-wrap: wrap; gap: 12px 48px; font-size: clamp(36px, 4.6vw, 72px); line-height: 1; }
+.nums span:last-child { color: var(--accent); }
+.f-geist { font-family: 'Geist', sans-serif; font-weight: 600; letter-spacing: -.045em; }
+.f-sora { font-family: 'Sora', sans-serif; font-weight: 600; letter-spacing: -.04em; }
+.f-space { font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -.035em; }
+.f-funnel { font-family: 'Funnel Display', sans-serif; font-weight: 600; letter-spacing: -.03em; }
+.f-manrope { font-family: 'Manrope', sans-serif; font-weight: 700; letter-spacing: -.045em; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="label">Heading font candidates</p>
+    <p>Same title, section heading and figures in each typeface. The site currently uses A (Geist).</p>
+  </header>
+
+  <section class="f-geist">
+    <p class="label">A · Geist (in use)</p>
+    <h1 class="title">Selection,<br>Not Compression</h1>
+    <h2 class="h2">What belongs in the next request?</h2>
+    <div class="nums"><span>−52.4%</span><span>−24.4%</span><span>69.7% → 85.0%</span></div>
+  </section>
+
+  <section class="f-sora">
+    <p class="label">B · Sora</p>
+    <h1 class="title">Selection,<br>Not Compression</h1>
+    <h2 class="h2">What belongs in the next request?</h2>
+    <div class="nums"><span>−52.4%</span><span>−24.4%</span><span>69.7% → 85.0%</span></div>
+  </section>
+
+  <section class="f-space">
+    <p class="label">C · Space Grotesk</p>
+    <h1 class="title">Selection,<br>Not Compression</h1>
+    <h2 class="h2">What belongs in the next request?</h2>
+    <div class="nums"><span>−52.4%</span><span>−24.4%</span><span>69.7% → 85.0%</span></div>
+  </section>
+
+  <section class="f-funnel">
+    <p class="label">D · Funnel Display</p>
+    <h1 class="title">Selection,<br>Not Compression</h1>
+    <h2 class="h2">What belongs in the next request?</h2>
+    <div class="nums"><span>−52.4%</span><span>−24.4%</span><span>69.7% → 85.0%</span></div>
+  </section>
+
+  <section class="f-manrope">
+    <p class="label">E · Manrope</p>
+    <h1 class="title">Selection,<br>Not Compression</h1>
+    <h2 class="h2">What belongs in the next request?</h2>
+    <div class="nums"><span>−52.4%</span><span>−24.4%</span><span>69.7% → 85.0%</span></div>
+  </section>
+</main>
+</body>
+</html>

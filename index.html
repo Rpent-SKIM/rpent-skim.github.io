@@ -7,7 +7,7 @@
 <title>SKIM Opening Sequence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
@@ -84,7 +84,7 @@ button { font: inherit; color: inherit; }
 .hero .wrap { padding-block: calc(46vh + clamp(20px, 4vh, 60px)) clamp(80px, 12vh, 140px); display: grid; justify-items: center; gap: 30px; text-align: center; }
 .eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: #b4441d; text-transform: uppercase; }
 .hero h1 { margin: 0; display: grid; gap: 24px; justify-items: center; }
-.hero .h-main { font: 520 clamp(50px, 7.8vw, 124px)/1.04 'Fraunces', Georgia, serif; font-variation-settings: 'opsz' 72; letter-spacing: -.012em; word-spacing: .06em; color: #16161e; }
+.hero .h-main { font: 600 clamp(48px, 7.6vw, 120px)/1 'Geist', 'Inter Tight', system-ui, sans-serif; letter-spacing: -.045em; color: #16161e; }
 .hero .h-sub { max-width: 30ch; font: 400 clamp(19px, 2.1vw, 28px)/1.35 var(--body); letter-spacing: -.01em; color: #4a4c5c; text-wrap: balance; }
 .authors { margin: 0; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--body); color: #16161e; }
 .affil { margin: -14px 0 0; font: 400 14px/1.6 var(--body); color: #6a6c7a; }
@@ -98,9 +98,6 @@ button { font: inherit; color: inherit; }
 .links a:hover { background: #b4441d; border-color: #b4441d; }
 .links span { color: #6a6c7a; }
 .links small { font-size: 11px; color: #9a9ca8; letter-spacing: .08em; }
-.tldr { margin: 8px 0 0; max-width: 60ch; font: 400 clamp(17px, 1.4vw, 20px)/1.65 var(--body); color: #3a3c4a; text-wrap: pretty; }
-.tldr b { color: #b4441d; font-weight: 600; letter-spacing: .02em; }
-.note { margin: 0; font: 400 13px/1.7 var(--body); color: #85879a; max-width: 72ch; }
 /* the fixed mark turns dark once the light page is under it */
 .mark { transition: color .3s; }
 .topbar { transition: opacity .3s; }
@@ -179,8 +176,6 @@ button { font: inherit; color: inherit; }
         <span>Video <small>soon</small></span>
         <a href="#citation">BibTeX</a>
       </div>
-      <p class="tldr"><b>TL;DR</b> Long-horizon robot agents re-read their entire history at every step. SKIM scores each image, text, action and memory record, keeps the few the next step needs, and holds the prompt prefix steady so the cache keeps working. No retraining, three agent paradigms, fewer tokens, lower latency, higher success.</p>
-      <p class="note">The opening sequence replays one real SKIM decision from LIBERO-PRO (libero_10 swap, task 4: “put the white mug on the left plate and put the yellow and white mug on the right plate”), just before the final release.</p>
     </div>
   </section>
 
