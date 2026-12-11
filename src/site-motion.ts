@@ -3,7 +3,7 @@ import { createTabletopScene } from './tabletop';
 import { createStageLibrary } from './stage-library';
 import { createMemoryFlow } from './memory-flow';
 import { createRecordSelection } from './record-selection';
-import { createObservationStream } from './observation-stream';
+import { mountRequestDemo } from './request-demo';
 
 export type SceneImage = { full: string; thumbnail: string };
 type Draw = (time: number, delta: number) => void;
@@ -181,7 +181,7 @@ function createReveals(root: HTMLElement, motion: MotionRuntime) {
 
 export function createSiteMotion(root: HTMLElement, images: SceneImage[]) {
   const motion = createMotionRuntime(root);
-  createObservationStream(root, motion);
+  mountRequestDemo(root, motion);
   createGlyphs(root, motion);
   createRecordSelection(root, motion);
   createReveals(root, motion);

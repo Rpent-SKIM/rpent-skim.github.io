@@ -1,10 +1,9 @@
-import { mountRequestDemo, requestDemoMarkup } from './request-demo';
+import { requestDemoMarkup } from './request-demo';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
 import { simulationResultsMarkup } from './simulation-results';
 import { createPixelStack } from './pixel-stack';
 import './styles.css';
 import { createSiteMotion } from './site-motion';
-import { observationStreamMarkup } from './observation-stream';
 import { createTabletopScene } from './tabletop';
 import { keyframes, memoryState, recallStep, strategies } from './tabletop-memory';
 import { placedCount, tabletopBeats, tabletopHeight, tabletopWidth } from './tabletop-beats';
@@ -36,9 +35,8 @@ root.innerHTML = `
     </nav>
     <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
   </div></header>
-  ${observationStreamMarkup}
   <section class="shell section" id="glance" aria-labelledby="glance-title">
-    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">Recent does not always mean useful. Follow the same history as a fixed window and a score-based selector decide what to send.</p></header>
+    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">Watch memory blocks collect, then follow the same history through Full, Sliding Window and NC as each request takes shape.</p></header>
     ${requestDemoMarkup}
     <details class="glance-details"><summary>Optional: tabletop action walkthrough</summary>
     <div class="timeline panel">
@@ -421,7 +419,6 @@ root.querySelector<HTMLInputElement>('#window-size')!.addEventListener('input', 
   siteMotion.syncReplay(currentStage, retentionWindow, position === endOfTimeline);
 });
 
-mountRequestDemo(root);
 const revealExperiment = mountExperimentPlayer(root, revealContentFragment);
 showPosition(0);
 renderComparison('tokens');
