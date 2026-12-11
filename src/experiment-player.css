@@ -2,7 +2,7 @@
 :where(#app) .experiment-stage { min-width: 0; container-type: inline-size; }
 :where(#app) .experiment-playlist { min-width: 0; }
 :where(#app) .experiment-playlist-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 3px 9px; }
-:where(#app) .experiment-playlist-tools output { color: var(--muted); font: 500 11px/1.4 var(--mono); }
+:where(#app) .experiment-playlist-tools output { color: var(--muted); font: 500 12.5px/1.4 var(--mono); }
 :where(#app) .experiment-scroll-controls { display: flex; gap: 6px; }
 :where(#app) .experiment-scroll-controls button {
   display: grid; place-items: center; width: 32px; height: 30px; padding: 0;
@@ -128,7 +128,7 @@
 }
 :where(#app) .experiment-case-heading { margin: 0 0 18px; }
 :where(#app) .experiment-case-heading .eyebrow { margin-bottom: 8px; color: var(--signal-soft); }
-:where(#app) .experiment-case-heading p:last-child { margin: 8px 0 0; font-size: 14px; }
+:where(#app) .experiment-case-heading p:last-child { margin: 8px 0 0; font-size: 15.5px; }
 :where(#app) .experiment-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -152,11 +152,11 @@
   flex-wrap: wrap;
   gap: 8px 24px;
   margin: 14px 0 10px;
-  font: 500 12px/1.4 var(--mono);
+  font: 500 13.5px/1.4 var(--mono);
 }
 :where(#app) .replay-log-legend > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 8px; }
 :where(#app) .replay-log-legend span { color: var(--run-color); }
-:where(#app) .replay-log-legend small { grid-column: 2; color: var(--muted); font-size: 10px; }
+:where(#app) .replay-log-legend small { grid-column: 2; color: var(--muted); font-size: 12px; }
 :where(#app) .replay-log-chart canvas {
   display: block;
   width: 100%;
@@ -165,7 +165,7 @@
   border-radius: 10px;
   background: var(--night);
 }
-:where(#app) .experiment-panel .replay-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+:where(#app) .experiment-panel .replay-note { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
 :where(#app) .replay-video-retry {
   display: flex;
   flex-wrap: wrap;

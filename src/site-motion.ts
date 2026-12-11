@@ -3,7 +3,7 @@ import { createTabletopScene } from './tabletop';
 import { createStageLibrary } from './stage-library';
 import { createMemoryFlow } from './memory-flow';
 import { createRecordSelection } from './record-selection';
-import { createObservationStream } from './observation-stream';
+import { mountRequestDemo } from './request-demo';
 
 export type SceneImage = { full: string; thumbnail: string };
 type Draw = (time: number, delta: number) => void;
@@ -107,13 +107,14 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
       cells.push({ x: x * 6, y: y * 6, x0: 180 + Math.cos(angle) * radius, y0: 120 + Math.sin(angle) * radius, delay: hash(index + 3) * .24 });
     }
     const context = canvas.getContext('2d')!;
+    const dotInk = getComputedStyle(header).getPropertyValue('--ink').trim() || '#eef0ff';
     let progress = 0;
     motion.watch(header, (time, delta) => {
       const top = canvas.getBoundingClientRect().top;
       const goal = motion.reduced ? 1 : clamp((innerHeight * .95 - top) / Math.max(1, innerHeight * .6));
       progress += (goal - progress) * (delta ? 1 - Math.exp(-delta / .14) : 1);
       context.clearRect(0, 0, 360, 240);
-      context.fillStyle = '#eef0ff';
+      context.fillStyle = dotInk;
       for (let index = 0; index < 180; index++) {
         const flicker = hash(index + Math.floor(time * 2) * 53);
         if (flicker < .65) continue;
@@ -124,7 +125,7 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
         const p = smooth((progress - cell.delay) / (1 - cell.delay));
         const x = cell.x0 + (cell.x - cell.x0) * p;
         const y = cell.y0 + (cell.y - cell.y0) * p;
-        context.fillStyle = index % 11 === 0 ? '#a59bff' : '#eef0ff';
+        context.fillStyle = index % 11 === 0 ? '#5a46ff' : dotInk;
         context.globalAlpha = .35 + p * .6;
         context.fillRect(x, y, 1.5 + p * 2, 1.5 + p * 2);
         if (p > 0 && p < .95) {
@@ -181,7 +182,7 @@ function createReveals(root: HTMLElement, motion: MotionRuntime) {
 
 export function createSiteMotion(root: HTMLElement, images: SceneImage[]) {
   const motion = createMotionRuntime(root);
-  createObservationStream(root, motion);
+  mountRequestDemo(root, motion);
   createGlyphs(root, motion);
   createRecordSelection(root, motion);
   createReveals(root, motion);

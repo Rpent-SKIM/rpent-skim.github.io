@@ -3,7 +3,7 @@
   max-width: 720px;
   margin: 10px 0 16px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 :where(#app) .simulation-results .simulation-scroll-hint { display: none; }
 :where(#app) .simulation-table-scroll {
@@ -25,7 +25,7 @@
 }
 :where(#app) .simulation-table thead th {
   background: var(--deep);
-  font: 500 12px/1.3 var(--mono);
+  font: 500 13.5px/1.3 var(--mono);
   white-space: nowrap;
 }
 :where(#app) .simulation-table thead th[scope="colgroup"] { border-left: 1px solid var(--line); }
@@ -41,13 +41,13 @@
 }
 :where(#app) .simulation-table th[scope="row"] {
   background: var(--night);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 500;
 }
 :where(#app) .simulation-table .simulation-suite th {
   background: var(--panel-raised);
   color: var(--ink);
-  font: 500 12px/1.4 var(--mono);
+  font: 500 13.5px/1.4 var(--mono);
   text-align: left;
 }
 :where(#app) .simulation-suite-label {
@@ -58,7 +58,7 @@
 :where(#app) .simulation-suite-label strong { color: var(--signal-soft); font-weight: inherit; }
 :where(#app) .simulation-table td {
   color: var(--muted);
-  font: 400 14px/1.35 var(--mono);
+  font: 400 15.5px/1.35 var(--mono);
   font-variant-numeric: tabular-nums;
   text-align: right;
   vertical-align: top;
@@ -72,7 +72,7 @@
   display: block;
   margin-top: 3px;
   color: var(--signal-soft);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 :where(#app) .simulation-change.is-decrease { color: #f2a5a9; }
@@ -82,8 +82,8 @@
   display: inline-block;
   margin-bottom: 14px;
   color: var(--signal-soft);
-  font-size: 13px;
+  font-size: 14.5px;
 }
 @media (max-width: 900px) {
-  :where(#app) .simulation-results .simulation-scroll-hint { display: block; font-size: 12px; }
+  :where(#app) .simulation-results .simulation-scroll-hint { display: block; font-size: 13.5px; }
 }

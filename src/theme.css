@@ -1,0 +1,91 @@
+/* Light "paper" theme for the content after the opening sequence.
+   The page reads on warm ivory; interactive instruments (.panel, .experiment-panel) stay as dark
+   screens in the intro's navy so the opening's look carries through. Loaded last; `body #app`
+   outranks the `#app` defaults in styles.css. */
+
+body #app {
+  color-scheme: light;
+  --paper: #f5f3ee;
+  --night: var(--paper);
+  --deep: #ece9e2;
+  --tile: #ffffff;
+  --panel-raised: #ffffff;
+  --ink: #16161e;
+  --dim: #565869;
+  --muted: #565869;
+  --faint: #868896;
+  --time: #4434d6;
+  --signal: #5a46ff;
+  --signal-soft: #4434d6;
+  --ok: #4434d6;
+  --miss: #868896;
+  --line: #e0ddd5;
+  --line-strong: #c9c5bb;
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --display: 'Inter Tight', Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 17px;
+}
+
+/* dark instrument screens */
+body #app .panel,
+body #app .experiment-panel {
+  color-scheme: dark;
+  --night: #0b0b16;
+  --deep: #0b0b16;
+  --tile: #13131f;
+  --panel-raised: #1b1b30;
+  --ink: #eef0ff;
+  --dim: #9c9fba;
+  --muted: #9c9fba;
+  --faint: #80839f;
+  --time: #a59bff;
+  --signal-soft: #a59bff;
+  --ok: #a59bff;
+  --miss: #9c9fba;
+  --line: #2b2d44;
+  --line-strong: #4a4d6a;
+  color: var(--ink);
+  border-color: #1d1e33;
+  box-shadow: 0 40px 90px -50px rgba(22, 20, 60, .55), 0 2px 6px rgba(22, 20, 60, .08);
+}
+
+/* type: serif display for headings, larger and calmer */
+body #app h1,
+body #app h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -.012em;
+  line-height: 1.02;
+}
+body #app h2 { font-size: clamp(42px, 5.4vw, 92px); }
+body #app h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02em; }
+body #app .eyebrow { font-size: 13px; letter-spacing: .18em; }
+body #app .section-intro,
+body #app .section-head p { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.65; }
+body #app nav a { font-size: 12.5px; }
+
+/* the nav sticks on paper */
+body #app .content-nav {
+  position: sticky; top: 0; z-index: 15;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: blur(14px);
+}
+body #app .button { background: transparent; }
+body #app .button.primary { color: #fff; }
+body #app .button.primary:hover { color: #fff; }
+body #app ::selection { color: #fff; background: var(--signal); }
+
+/* text-only "panels" (method steps, result figures) read on paper, not as screens */
+body #app #method .grid .panel,
+body #app .panel.results {
+  color-scheme: light;
+  --ink: #16161e; --dim: #565869; --muted: #565869; --faint: #868896;
+  --time: #4434d6; --signal-soft: #4434d6; --ok: #4434d6;
+  --line: #e0ddd5; --line-strong: #c9c5bb;
+  box-shadow: none;
+}
+body #app .results dd { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; font-size: clamp(48px, 5.6vw, 88px); }
+body #app .results dl > div:last-child dd { font-size: clamp(40px, 4.4vw, 68px); }
+body #app .content-nav .wordmark { color: var(--ink); }
