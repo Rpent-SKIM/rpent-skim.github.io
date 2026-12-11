@@ -1,106 +1,122 @@
 <!doctype html>
-<html lang="en" class="op-in-intro">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="SKIM: adaptive context management for embodied agents in long-horizon manipulation.">
-<title>SKIM — Selection, Not Compression</title>
+<title>SKIM Opening Sequence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a sticky full-bleed stage driven by scroll (history → compression vs selection → title); the project page mounts after it in #app.
-   Everything here is prefixed op- so it cannot collide with the project page styles.
+/* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
 :root {
-  --op-void: #05050b;
-  --op-ink: #eef0ff;
-  --op-dim: #8b8ea8;
-  --op-faint: #2b2d44;
-  --op-signal: #5a46ff;
-  --op-signal-soft: #a59bff;
-  --op-display: 'Anton', 'Arial Narrow', Impact, sans-serif;
-  --op-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --op-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+  --void: #05050b;
+  --ink: #eef0ff;
+  --dim: #8b8ea8;
+  --faint: #2b2d44;
+  --signal: #5a46ff;
+  --signal-soft: #a59bff;
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-body { margin: 0; }
-.op-topbar, .op-intro { color: var(--op-ink); font-family: var(--op-body); }
-.op-topbar *, .op-intro * { box-sizing: border-box; }
-.op-skip { color: inherit; }
-.op-topbar :focus-visible { outline: 2px solid var(--op-signal-soft); outline-offset: 3px; }
+html { background: var(--void); }
+body { background: var(--void); color: var(--ink); font-family: var(--body); margin: 0; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--signal-soft); outline-offset: 3px; }
 
-.op-topbar {
+.topbar {
   position: fixed; inset: 0 0 auto; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 14px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   pointer-events: none;
 }
-.op-topbar > * { pointer-events: auto; }
-.op-mark { display: flex; align-items: center; gap: 10px; color: var(--op-ink); text-decoration: none; font: 400 22px/1 var(--op-display); letter-spacing: .04em; }
-.op-mark:hover { color: var(--op-ink); }
-.op-mark svg { width: 16px; height: auto; }
-.op-skip {
-  background: rgba(5,5,11,.55); border: 1px solid var(--op-faint); padding: 9px 14px;
-  font: 500 11px/1 var(--op-mono); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+.topbar > * { pointer-events: auto; }
+.mark { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 400 22px/1 var(--display); letter-spacing: .04em; }
+.mark svg { width: 16px; height: auto; }
+.skip {
+  background: rgba(5,5,11,.55); border: 1px solid var(--faint); padding: 9px 14px;
+  font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
   backdrop-filter: blur(6px); transition: border-color .2s, opacity .4s;
 }
-.op-skip:hover { border-color: var(--op-signal-soft); }
+.skip:hover { border-color: var(--signal-soft); }
 
-.op-intro { position: relative; height: 540vh; }
-.op-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--op-void); }
-#op-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro { position: relative; height: 540vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--void); }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-.op-caption {
+.caption {
   position: absolute; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh);
   margin: 0; width: max-content; max-width: min(30ch, calc(100vw - 32px)); text-align: center;
-  font: 500 clamp(20px, 2.4vw, 32px)/1.2 var(--op-body); letter-spacing: -.015em; text-wrap: balance;
+  font: 500 clamp(20px, 2.4vw, 32px)/1.2 var(--body); letter-spacing: -.015em; text-wrap: balance;
   opacity: 0; transform: translate(-50%, 14px); will-change: opacity, transform;
   text-shadow: 0 2px 22px rgba(5,5,11,.95), 0 0 4px rgba(5,5,11,.8);
 }
-.op-hint {
+.hint {
   position: absolute; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%);
-  display: grid; justify-items: center; gap: 10px; font: 500 10px/1 var(--op-mono); letter-spacing: .24em; color: var(--op-dim); text-transform: uppercase;
+  display: grid; justify-items: center; gap: 10px; font: 500 10px/1 var(--mono); letter-spacing: .24em; color: var(--dim); text-transform: uppercase;
 }
-.op-hint i { width: 1px; height: 38px; background: linear-gradient(var(--op-dim), transparent); animation: drip 1.8s cubic-bezier(.16,1,.3,1) infinite; transform-origin: top; }
+.hint i { width: 1px; height: 38px; background: linear-gradient(var(--dim), transparent); animation: drip 1.8s cubic-bezier(.16,1,.3,1) infinite; transform-origin: top; }
 @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
-.op-solo { position: absolute; z-index: 4; left: 50%; top: 50%; opacity: 0; transform: translate(-50%, -50%); }
-.op-solo svg { width: 100%; height: auto; display: block; }
-.op-flash { position: absolute; inset: 0; z-index: 5; background: var(--op-signal); visibility: hidden; }
-.op-titlecard { position: absolute; inset: 0; z-index: 6; background: var(--op-void); visibility: hidden; }
-.op-t-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + clamp(70px, 11vh, 130px)); left: max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 18px; }
-.op-t-sel { margin: 0; max-width: none; font: 400 clamp(76px, 16.5vw, 330px)/.8 var(--op-display); text-transform: uppercase; letter-spacing: -.005em; }
-.op-t-blurb { margin: 0; max-width: 36ch; font: 400 12px/1.6 var(--op-mono); color: var(--op-dim); letter-spacing: .02em; }
-.op-t-blurb strong { color: var(--op-ink); font-weight: 500; letter-spacing: .12em; }
-.op-t-bottom { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(40px, 8vh, 96px)); display: grid; justify-items: end; gap: 12px; text-align: right; }
-.op-t-not { margin: 0; letter-spacing: normal; max-width: none; font: 400 clamp(42px, 8.6vw, 176px)/.84 var(--op-display); text-transform: uppercase; color: var(--op-ink); }
-.op-t-venue { margin: 0; font: 500 11px/1 var(--op-mono); letter-spacing: .2em; color: var(--op-dim); text-transform: uppercase; }
-.op-t-logo { position: absolute; left: 50%; top: 50%; width: clamp(92px, 13vw, 190px); transform: translate(-50%, -50%); }
-.op-t-logo svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 28px rgba(90,70,255,.35)); }
+.solo { position: absolute; z-index: 4; left: 50%; top: 50%; opacity: 0; transform: translate(-50%, -50%); }
+.solo svg { width: 100%; height: auto; display: block; }
+.flash { position: absolute; inset: 0; z-index: 5; background: var(--signal); visibility: hidden; }
+.titlecard { position: absolute; inset: 0; z-index: 6; background: var(--void); visibility: hidden; }
+.t-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + clamp(70px, 11vh, 130px)); left: max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 18px; }
+.t-sel { margin: 0; font: 400 clamp(76px, 16.5vw, 330px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.005em; }
+.t-blurb { margin: 0; max-width: 36ch; font: 400 12px/1.6 var(--mono); color: var(--dim); letter-spacing: .02em; }
+.t-blurb strong { color: var(--ink); font-weight: 500; letter-spacing: .12em; }
+.t-bottom { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(40px, 8vh, 96px)); display: grid; justify-items: end; gap: 12px; text-align: right; }
+.t-not { margin: 0; font: 400 clamp(42px, 8.6vw, 176px)/.84 var(--display); text-transform: uppercase; color: var(--ink); }
+.t-venue { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .2em; color: var(--dim); text-transform: uppercase; }
+.t-logo { position: absolute; left: 50%; top: 50%; width: clamp(92px, 13vw, 190px); transform: translate(-50%, -50%); }
+.t-logo svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 28px rgba(90,70,255,.35)); }
+
+/* the paper block after the intro */
+.hero { position: relative; z-index: 2; background: var(--void); border-top: 1px solid var(--faint); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.hero .wrap { padding-block: clamp(80px, 14vh, 150px) clamp(60px, 10vh, 110px); display: grid; gap: 28px; }
+.eyebrow { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .2em; color: var(--signal-soft); text-transform: uppercase; }
+.hero h1 { margin: 0; font: 600 clamp(32px, 4.6vw, 62px)/1.04 var(--body); letter-spacing: -.03em; text-wrap: balance; max-width: 20ch; }
+.hero h1 span { color: var(--dim); font-weight: 500; }
+.authors { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font: 500 17px/1.4 var(--body); }
+.authors a { color: var(--ink); text-decoration: none; border-bottom: 1px dashed #4a4d6a; }
+.authors sup { color: var(--dim); font-size: .62em; margin-left: 2px; }
+.affil { margin: 0; font: 400 13px/1.6 var(--mono); color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.links a, .links span {
+  display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid var(--faint);
+  font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none;
+}
+.links a:hover { border-color: var(--signal-soft); }
+.links span { color: #5d6080; }
+.links small { font-size: 10px; color: #5d6080; letter-spacing: .08em; }
+.tldr { margin: 0; max-width: 62ch; font: 400 18px/1.6 var(--body); color: #c4c7e0; }
+.tldr b { color: var(--ink); font-weight: 600; }
+.note { margin: 0; font: 400 11px/1.6 var(--mono); color: #5d6080; letter-spacing: .04em; max-width: 90ch; }
+.next { border-top: 1px solid var(--faint); }
+.next .wrap { padding-block: 72px 120px; display: grid; gap: 14px; }
+.next h2 { margin: 0; font: 600 clamp(26px, 3.4vw, 44px)/1.1 var(--body); letter-spacing: -.025em; max-width: 22ch; text-wrap: balance; }
 
 @media (max-width: 760px) {
-  .op-caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 10vh); }
+  .caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 10vh); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .op-intro { height: 100vh; height: 100svh; }
-  .op-hint i { animation: none; }
+  .intro { height: 100vh; height: 100svh; }
+  .hint i { animation: none; }
 }
-
-/* while the opening plays, only its own bar shows; afterwards only the project page header */
-.op-topbar { transition: opacity .3s; }
-html:not(.op-in-intro) .op-topbar { opacity: 0; pointer-events: none; }
-#app .top { transition: transform .45s cubic-bezier(.16,1,.3,1), opacity .3s; }
-.op-in-intro #app .top { transform: translateY(-110%); opacity: 0; pointer-events: none; }
 </style>
-<script type="module" crossorigin src="./assets/index-aPN-W94N.js"></script>
-<link rel="stylesheet" crossorigin href="./assets/index-DIS5Ugng.css">
 </head>
 <body>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="op-logo" viewBox="0 0 135 196">
+  <symbol id="logo" viewBox="0 0 135 196">
     <rect x="0" y="0" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
     <rect x="0" y="22" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
     <rect x="0" y="44" width="93" height="19.5" rx="2.5" fill="#3b3e5e"/>
@@ -113,43 +129,71 @@ html:not(.op-in-intro) .op-topbar { opacity: 0; pointer-events: none; }
   </symbol>
 </svg>
 
-<header class="op-topbar">
-  <a class="op-mark" href="#op-top" aria-label="SKIM, back to start"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#op-logo"/></svg>SKIM</a>
-  <button class="op-skip" id="op-skip" type="button">Skip intro ↓</button>
+<header class="topbar">
+  <a class="mark" href="#top" aria-label="SKIM, back to start"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg>SKIM</a>
+  <button class="skip" id="skip" type="button">Skip intro ↓</button>
 </header>
 
-<div class="op-root" id="op-top">
-  <section class="op-intro" id="op-intro" aria-label="Opening sequence">
-    <div class="op-stage" id="op-stage">
-      <canvas id="op-gl" aria-hidden="true"></canvas>
+<main id="top">
+  <section class="intro" id="intro" aria-label="Opening sequence">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-hidden="true"></canvas>
 
-      <p class="op-caption" data-a="0" data-b="0.12">At every step, the agent re‑reads its whole history.</p>
-      <p class="op-caption" data-a="0.14" data-b="0.27">Images, text, actions, memory. It only grows.</p>
-      <p class="op-caption" data-a="0.365" data-b="0.5">Compression rewrites it all into a summary, and the details blur away.</p>
-      <p class="op-caption" data-a="0.515" data-b="0.635">SKIM doesn’t rewrite the history.</p>
-      <p class="op-caption" data-a="0.645" data-b="0.755">It selects the original records the next step needs.</p>
+      <p class="caption" data-a="0" data-b="0.12">At every step, the agent re‑reads its whole history.</p>
+      <p class="caption" data-a="0.14" data-b="0.27">Images, text, actions, memory. It only grows.</p>
+      <p class="caption" data-a="0.365" data-b="0.5">Compression rewrites it all into a summary, and the details blur away.</p>
+      <p class="caption" data-a="0.515" data-b="0.635">SKIM doesn’t rewrite the history.</p>
+      <p class="caption" data-a="0.645" data-b="0.755">It selects the original records the next step needs.</p>
 
-      <div class="op-hint" id="op-hint"><span>Scroll</span><i></i></div>
+      <div class="hint" id="hint"><span>Scroll</span><i></i></div>
 
-      <div class="op-solo" id="op-solo"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#op-logo"/></svg></div>
-      <div class="op-flash" id="op-flash"></div>
-      <div class="op-titlecard" id="op-titlecard">
-        <div class="op-t-top" id="op-t-top">
-          <h2 class="op-t-sel">Selection,</h2>
-          <p class="op-t-blurb"><strong>SKIM</strong> · Selective Key Information Management<br>Adaptive context management for embodied agents in long-horizon manipulation.</p>
+      <div class="solo" id="solo"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg></div>
+      <div class="flash" id="flash"></div>
+      <div class="titlecard" id="titlecard">
+        <div class="t-top" id="t-top">
+          <h2 class="t-sel">Selection,</h2>
+          <p class="t-blurb"><strong>SKIM</strong> · Selective Key Information Management<br>Adaptive context management for embodied agents in long-horizon manipulation.</p>
         </div>
-        <div class="op-t-logo" id="op-t-logo"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#op-logo"/></svg></div>
-        <div class="op-t-bottom" id="op-t-bottom">
-          <p class="op-t-venue">RSS 2027</p>
-          <h2 class="op-t-not">Not Compression.</h2>
+        <div class="t-logo" id="t-logo"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg></div>
+        <div class="t-bottom" id="t-bottom">
+          <p class="t-venue">RSS 2027</p>
+          <h2 class="t-not">Not Compression.</h2>
         </div>
       </div>
     </div>
   </section>
 
-</div>
+  <section class="hero" id="paper">
+    <div class="wrap">
+      <p class="eyebrow">RSS 2027 · Under review</p>
+      <h1>Selection, Not Compression <span>Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation</span></h1>
+      <p class="authors">
+        <a href="#paper">Author Name<sup>1*</sup></a>
+        <a href="#paper">Author Name<sup>1*</sup></a>
+        <a href="#paper">Author Name<sup>1</sup></a>
+        <a href="#paper">Author Name<sup>2</sup></a>
+        <a href="#paper">Author Name<sup>1†</sup></a>
+      </p>
+      <p class="affil">¹ Affiliation · ² Affiliation · * equal contribution · † corresponding author</p>
+      <div class="links">
+        <a href="#paper">Paper <small>arXiv</small></a>
+        <span>Code <small>soon</small></span>
+        <span>Video <small>soon</small></span>
+        <a href="#paper">BibTeX</a>
+      </div>
+      <p class="tldr"><b>TL;DR</b> Long-horizon robot agents re-read their entire history at every step. SKIM scores each image, text, action and memory record, keeps the few the next step needs, and holds the prompt prefix steady so the cache keeps working. No retraining, three agent paradigms, fewer tokens, lower latency, higher success.</p>
+      <p class="note">Prototype. Author names, affiliations and links are placeholders; the logo is temporary. The opening sequence replays one real SKIM decision from LIBERO-PRO (libero_10 swap, task 4, “put the white mug on the left plate and put the yellow and white mug on the right plate”), just before the final release.</p>
+    </div>
+  </section>
 
-<div id="app"></div>
+  <section class="next">
+    <div class="wrap">
+      <p class="eyebrow">01 / Why</p>
+      <h2>A robot doesn’t need its whole past. It needs the right frame.</h2>
+      <p class="note">Sections 01 to 06 continue here, following the site plan.</p>
+    </div>
+  </section>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -157,7 +201,7 @@ html:not(.op-in-intro) .op-topbar { opacity: 0; pointer-events: none; }
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s) => document.querySelector(s);
-  const intro = $('#op-intro'), stage = $('#op-stage'), canvas = $('#op-gl');
+  const intro = $('#intro'), stage = $('#stage'), canvas = $('#gl');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -169,10 +213,10 @@ html:not(.op-in-intro) .op-topbar { opacity: 0; pointer-events: none; }
   /* timeline, as fractions of the intro's scroll length */
   const TL = { tunnel: .28, burst: .36, comp0: .37, comp1: .46, decomp0: .5, decomp1: .565, hold: .565, scan: .64, gather: .715, bars0: .76, bars1: .8 };
 
-  const captions = [...document.querySelectorAll('.op-caption')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
-  const hint = $('#op-hint'), solo = $('#op-solo'), flash = $('#op-flash'), titlecard = $('#op-titlecard');
-  const tTop = $('#op-t-top'), tBottom = $('#op-t-bottom'), tLogo = $('#op-t-logo'), skip = $('#op-skip');
-  skip.addEventListener('click', () => { (document.getElementById('top') || document.getElementById('app')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+  const captions = [...document.querySelectorAll('.caption')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
+  const hint = $('#hint'), solo = $('#solo'), flash = $('#flash'), titlecard = $('#titlecard');
+  const tTop = $('#t-top'), tBottom = $('#t-bottom'), tLogo = $('#t-logo'), skip = $('#skip');
+  skip.addEventListener('click', () => { document.getElementById('paper').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
 
   let G = null;
 
@@ -538,10 +582,6 @@ html:not(.op-in-intro) .op-topbar { opacity: 0; pointer-events: none; }
     skip.style.pointerEvents = target >= .999 ? 'none' : 'auto';
   }
 
-  const root = document.documentElement;
-  const syncChrome = () => root.classList.toggle('op-in-intro', intro.getBoundingClientRect().bottom > innerHeight * .5);
-  addEventListener('scroll', syncChrome, { passive: true }); syncChrome();
-
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
     readScroll();
@@ -576,5 +616,6 @@ html:not(.op-in-intro) .op-topbar { opacity: 0; pointer-events: none; }
   }
 })();
 </script>
+
 </body>
 </html>
