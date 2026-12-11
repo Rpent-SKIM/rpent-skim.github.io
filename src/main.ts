@@ -7,6 +7,7 @@ import { createSiteMotion } from './site-motion';
 import { createTabletopScene } from './tabletop';
 import { keyframes, memoryState, recallStep, strategies } from './tabletop-memory';
 import { placedCount, tabletopBeats, tabletopHeight, tabletopWidth } from './tabletop-beats';
+import './theme.css';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Missing #app root element.');
@@ -30,6 +31,7 @@ type Metric = keyof typeof comparisons;
 
 root.innerHTML = `
   <header class="content-nav"><div class="shell header">
+    <a class="wordmark" href="#top">SKIM<span>.</span></a>
     <nav aria-label="Project sections">
       <a href="#glance">At a Glance</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#results">Results</a>
     </nav>

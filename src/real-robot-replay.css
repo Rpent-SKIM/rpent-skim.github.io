@@ -11,11 +11,11 @@
   gap: 4px 12px;
   padding: 0 0 8px;
   color: var(--ink);
-  font: 500 12px/1.4 var(--mono);
+  font: 500 13.5px/1.4 var(--mono);
 }
 :where(#app) .real-replay-videos figcaption span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 :where(#app) .real-replay[data-comparing] figcaption { display: grid; justify-content: start; }
@@ -34,7 +34,7 @@
   margin-top: 16px;
 }
 :where(#app) .real-replay-cues img { aspect-ratio: 16 / 9; object-fit: cover; }
-:where(#app) .real-replay .real-replay-note { margin-top: 14px; font-size: 13px; }
+:where(#app) .real-replay .real-replay-note { margin-top: 14px; font-size: 14.5px; }
 :where(#app) .real-replay .real-replay-runs { display: none; }
 @media (max-width: 680px) {
   :where(#app) .real-replay[data-comparing] .real-replay-videos { grid-template-columns: minmax(0, 1fr); }

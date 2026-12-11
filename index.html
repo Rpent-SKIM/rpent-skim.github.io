@@ -7,7 +7,7 @@
 <title>SKIM Opening Sequence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
@@ -78,31 +78,33 @@ button { font: inherit; color: inherit; }
 .t-logo { position: absolute; left: 50%; top: 50%; width: clamp(92px, 13vw, 190px); transform: translate(-50%, -50%); }
 .t-logo svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 28px rgba(90,70,255,.35)); }
 
-/* the paper block after the intro */
-.hero { position: relative; z-index: 2; background: var(--void); border-top: 1px solid var(--faint); }
+/* the paper block after the intro: stays on the intro's dark ground, centered, then fades into the light page */
+.hero { position: relative; z-index: 2; color: var(--ink); background: linear-gradient(180deg, var(--void) 0%, var(--void) 64%, #15141f 70%, #3a3846 78%, #8d8a91 86%, #d6d3cc 93%, #f5f3ee 100%); }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.hero .wrap { padding-block: clamp(80px, 14vh, 150px) clamp(60px, 10vh, 110px); display: grid; gap: 28px; }
-.eyebrow { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: .2em; color: var(--signal-soft); text-transform: uppercase; }
-.hero h1 { margin: 0; font: 600 clamp(32px, 4.6vw, 62px)/1.04 var(--body); letter-spacing: -.03em; text-wrap: balance; max-width: 20ch; }
-.hero h1 span { color: var(--dim); font-weight: 500; }
-.authors { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font: 500 17px/1.4 var(--body); }
-.authors a { color: var(--ink); text-decoration: none; border-bottom: 1px dashed #4a4d6a; }
-.authors sup { color: var(--dim); font-size: .62em; margin-left: 2px; }
-.affil { margin: 0; font: 400 13px/1.6 var(--mono); color: var(--dim); }
-.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero .wrap { padding-block: clamp(110px, 18vh, 200px) clamp(220px, 40vh, 460px); display: grid; justify-items: center; gap: 30px; text-align: center; }
+.eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: var(--signal-soft); text-transform: uppercase; }
+.hero h1 { margin: 0; display: grid; gap: 22px; justify-items: center; }
+.hero .h-main { font: 400 clamp(52px, 8.4vw, 132px)/.98 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; }
+.hero .h-sub { max-width: 30ch; font: 400 clamp(19px, 2.1vw, 28px)/1.35 var(--body); letter-spacing: -.01em; color: #c9cbe4; text-wrap: balance; }
+.authors { margin: 0; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--body); color: var(--ink); }
+.affil { margin: -14px 0 0; font: 400 14px/1.6 var(--body); color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .links a, .links span {
-  display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid var(--faint);
-  font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #3a3c58; border-radius: 99px;
+  font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none;
+  transition: border-color .2s, background .2s;
 }
-.links a:hover { border-color: var(--signal-soft); }
-.links span { color: #5d6080; }
-.links small { font-size: 10px; color: #5d6080; letter-spacing: .08em; }
-.tldr { margin: 0; max-width: 62ch; font: 400 18px/1.6 var(--body); color: #c4c7e0; }
-.tldr b { color: var(--ink); font-weight: 600; }
-.note { margin: 0; font: 400 11px/1.6 var(--mono); color: #5d6080; letter-spacing: .04em; max-width: 90ch; }
-.next { border-top: 1px solid var(--faint); }
-.next .wrap { padding-block: 72px 120px; display: grid; gap: 14px; }
-.next h2 { margin: 0; font: 600 clamp(26px, 3.4vw, 44px)/1.1 var(--body); letter-spacing: -.025em; max-width: 22ch; text-wrap: balance; }
+.links a:hover { border-color: var(--signal-soft); background: rgba(90,70,255,.14); }
+.links span { color: #7d80a0; }
+.links small { font-size: 11px; color: #7d80a0; letter-spacing: .08em; }
+.tldr { margin: 8px 0 0; max-width: 60ch; font: 400 clamp(17px, 1.4vw, 20px)/1.65 var(--body); color: #c4c7e0; text-wrap: pretty; }
+.tldr b { color: var(--ink); font-weight: 600; letter-spacing: .02em; }
+.note { margin: 0; font: 400 12.5px/1.7 var(--body); color: #7d80a0; max-width: 72ch; }
+/* the fixed mark turns dark once the light page is under it */
+.mark { transition: color .3s; }
+.topbar { transition: opacity .3s; }
+.on-light .topbar { opacity: 0; pointer-events: none; }
+.past-intro .skip { opacity: 0 !important; pointer-events: none !important; }
 
 @media (max-width: 760px) {
   .caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 10vh); }
@@ -167,23 +169,17 @@ button { font: inherit; color: inherit; }
   <section class="hero" id="paper">
     <div class="wrap">
       <p class="eyebrow">RSS 2027 · Under review</p>
-      <h1>Selection, Not Compression <span>Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation</span></h1>
-      <p class="authors">
-        <a href="#paper">Author Name<sup>1*</sup></a>
-        <a href="#paper">Author Name<sup>1*</sup></a>
-        <a href="#paper">Author Name<sup>1</sup></a>
-        <a href="#paper">Author Name<sup>2</sup></a>
-        <a href="#paper">Author Name<sup>1†</sup></a>
-      </p>
-      <p class="affil">¹ Affiliation · ² Affiliation · * equal contribution · † corresponding author</p>
+      <h1><span class="h-main">Selection,<br> Not Compression</span><span class="h-sub">Adaptive Context Management for Long-Horizon Robotic Manipulation</span></h1>
+      <p class="authors">Anonymous Authors</p>
+      <p class="affil">Author names and affiliations are omitted for anonymous review.</p>
       <div class="links">
-        <a href="#paper">Paper <small>arXiv</small></a>
+        <span>Paper <small>under review</small></span>
         <span>Code <small>soon</small></span>
         <span>Video <small>soon</small></span>
-        <a href="#paper">BibTeX</a>
+        <a href="#citation">BibTeX</a>
       </div>
       <p class="tldr"><b>TL;DR</b> Long-horizon robot agents re-read their entire history at every step. SKIM scores each image, text, action and memory record, keeps the few the next step needs, and holds the prompt prefix steady so the cache keeps working. No retraining, three agent paradigms, fewer tokens, lower latency, higher success.</p>
-      <p class="note">Prototype. Author names, affiliations and links are placeholders; the logo is temporary. The opening sequence replays one real SKIM decision from LIBERO-PRO (libero_10 swap, task 4, “put the white mug on the left plate and put the yellow and white mug on the right plate”), just before the final release.</p>
+      <p class="note">The opening sequence replays one real SKIM decision from LIBERO-PRO (libero_10 swap, task 4: “put the white mug on the left plate and put the yellow and white mug on the right plate”), just before the final release.</p>
     </div>
   </section>
 
@@ -576,6 +572,14 @@ button { font: inherit; color: inherit; }
     skip.style.opacity = target >= .999 ? '0' : '1';
     skip.style.pointerEvents = target >= .999 ? 'none' : 'auto';
   }
+
+  const app = document.getElementById('app');
+  const syncTone = () => {
+    const html = document.documentElement;
+    html.classList.toggle('past-intro', intro.getBoundingClientRect().bottom < innerHeight * .5);
+    if (app) html.classList.toggle('on-light', app.getBoundingClientRect().top < 40);
+  };
+  addEventListener('scroll', syncTone, { passive: true }); syncTone();
 
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
