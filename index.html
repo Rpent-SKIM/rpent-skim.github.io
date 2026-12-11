@@ -46,8 +46,12 @@ button { font: inherit; color: inherit; }
 }
 .skip:hover { border-color: var(--signal-soft); }
 
-.intro { position: relative; height: 440vh; }
-.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--void); }
+.intro { position: relative; height: 520vh; }
+/* the stage is paper; the dark "screen" fills it, then shrinks at the end so the opening sits like a monitor on the page */
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #f5f3ee; }
+.screen { position: absolute; inset: 0; overflow: hidden; background: var(--void); transform-origin: 50% 50%; will-change: transform; }
+.screen::after { content: ''; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; opacity: var(--ring, 0);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* narration: words arrive with the scroll, on a soft scrim so they stay readable over the scene */
@@ -82,10 +86,10 @@ button { font: inherit; color: inherit; }
 .t-not { margin: 0; font: 700 clamp(32px, 6.4vw, 132px)/.88 var(--display); text-transform: uppercase; letter-spacing: -.045em; color: var(--ink); }
 .t-venue { margin: 0; font: 500 12px/1 var(--mono); letter-spacing: .22em; color: var(--dim); text-transform: uppercase; }
 
-/* the paper block after the intro: the dark ground fades to paper as soon as the animation ends; the title sits on paper */
-.hero { position: relative; z-index: 2; color: #16161e; background: linear-gradient(180deg, var(--void) 0, #1d1b24 8vh, #4a4650 18vh, #9a969b 28vh, #d9d5ce 37vh, #f5f3ee 46vh, #f5f3ee 100%); }
+/* the paper block after the intro: it continues the paper the screen shrank onto */
+.hero { position: relative; z-index: 2; color: #16161e; background: #f5f3ee; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.hero .wrap { padding-block: calc(46vh + clamp(20px, 4vh, 60px)) clamp(80px, 12vh, 140px); display: grid; justify-items: center; gap: 30px; text-align: center; }
+.hero .wrap { padding-block: clamp(36px, 7vh, 90px) clamp(80px, 12vh, 140px); display: grid; justify-items: center; gap: 30px; text-align: center; }
 .eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: #0b7a69; text-transform: uppercase; }
 .hero h1 { margin: 0; display: grid; gap: 24px; justify-items: center; }
 .hero .h-main { font: 600 clamp(48px, 7.6vw, 120px)/1.02 'Space Grotesk', 'Inter Tight', system-ui, sans-serif; letter-spacing: -.035em; color: #16161e; }
@@ -105,7 +109,7 @@ button { font: inherit; color: inherit; }
 /* the fixed mark turns dark once the light page is under it */
 .mark { transition: color .3s; }
 .topbar { transition: opacity .3s; }
-.on-light .topbar { opacity: 0; pointer-events: none; }
+.on-light .topbar, .shrinking .topbar { opacity: 0; pointer-events: none; }
 .past-intro .skip { opacity: 0 !important; pointer-events: none !important; }
 
 @media (max-width: 760px) {
@@ -114,6 +118,7 @@ button { font: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro { height: 100vh; height: 100svh; }
+  .hint { display: none; }
   .hint i { animation: none; }
 }
 </style>
@@ -143,6 +148,7 @@ button { font: inherit; color: inherit; }
 <main id="top">
   <section class="intro" id="intro" aria-label="Opening sequence">
     <div class="stage" id="stage">
+      <div class="screen" id="screen">
       <canvas id="gl" aria-hidden="true"></canvas>
 
       <div class="scrim" id="scrim"></div>
@@ -163,6 +169,7 @@ button { font: inherit; color: inherit; }
           <p class="t-venue">RSS 2027</p>
           <h2 class="t-not">Not Compression.</h2>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -218,7 +225,9 @@ button { font: inherit; color: inherit; }
     return { el, a: +el.dataset.a, b: +el.dataset.b, words: [...el.querySelectorAll('.w')] };
   });
   const hint = $('#hint'), solo = $('#solo'), titlecard = $('#titlecard'), scrim = $('#scrim');
-  const tTop = $('#t-top'), tBottom = $('#t-bottom'), skip = $('#skip');
+  const tTop = $('#t-top'), tBottom = $('#t-bottom'), skip = $('#skip'), screen = $('#screen');
+  /* the scene's own timeline (TL, caption data-a/b) runs over the first SCENE of the scroll; the rest shrinks the screen onto the paper */
+  const SCENE = .8, SHRINK0 = .84, SHRINK1 = .97;
   skip.addEventListener('click', () => { document.getElementById('paper').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
 
   let G = null;
@@ -541,6 +550,19 @@ button { font: inherit; color: inherit; }
     target = span > 0 ? clamp(-rect.top / span) : 1;
   };
 
+  function shrinkScreen(raw) {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const k = ease(seg(raw, SHRINK0, SHRINK1));
+    const sMin = w / h < .8 ? .8 : Math.min(.66, Math.max(.5, 1 - 260 / h));
+    const s = lerp(1, sMin, k), r = 22 * k;
+    screen.style.transform = k > 0 ? `scale(${s.toFixed(4)})` : 'none';
+    screen.style.borderRadius = `${(r / s).toFixed(2)}px`;
+    screen.style.boxShadow = k > 0 ? `0 ${(60 * k / s).toFixed(1)}px ${(140 * k / s).toFixed(1)}px ${(-40 * k / s).toFixed(1)}px rgba(8,26,24,${(.5 * k).toFixed(3)}), 0 ${(2 / s).toFixed(2)}px ${(6 / s).toFixed(2)}px rgba(8,26,24,${(.12 * k).toFixed(3)})` : 'none';
+    screen.style.setProperty('--ring', k.toFixed(3));
+    document.documentElement.classList.toggle('shrinking', k > .08);
+    return k;
+  }
+
   function dom(p, st) {
     const w = stage.clientWidth, h = stage.clientHeight;
     // narration: words arrive in order as the scroll advances, then the line lifts away
@@ -576,8 +598,8 @@ button { font: inherit; color: inherit; }
     titlecard.style.visibility = tin > 0 ? 'visible' : 'hidden';
     tTop.style.transform = `translateX(${((1 - tin) * -9).toFixed(2)}vw)`; tTop.style.opacity = tin.toFixed(3);
     tBottom.style.transform = `translateX(${((1 - tin) * 9).toFixed(2)}vw)`; tBottom.style.opacity = tin.toFixed(3);
-    skip.style.opacity = target >= .999 ? '0' : '1';
-    skip.style.pointerEvents = target >= .999 ? 'none' : 'auto';
+    skip.style.opacity = target >= SHRINK0 ? '0' : '1';
+    skip.style.pointerEvents = target >= SHRINK0 ? 'none' : 'auto';
   }
 
   const syncTone = () => {
@@ -594,10 +616,10 @@ button { font: inherit; color: inherit; }
     if (Math.abs(target - cur) < .0002) cur = target;
     const visible = intro.getBoundingClientRect().bottom > 0;
     let st = null;
-    const live = cur < TL.title1;
-    if (G && visible && live) st = G.frame(cur, time);
+    const sp = Math.min(1, cur / SCENE), live = sp < TL.title1;
+    if (G && visible && live) st = G.frame(sp, time);
     canvas.style.visibility = G && live ? 'visible' : 'hidden';
-    if (visible) dom(cur, st || lastSt);
+    if (visible) { dom(sp, st || lastSt); shrinkScreen(cur); }
     if (st) lastSt = st;
     requestAnimationFrame(tick);
   }
@@ -615,8 +637,8 @@ button { font: inherit; color: inherit; }
 
   if (reduce) {
     canvas.hidden = true;
-    time = 10; dom(1, null);
-    addEventListener('resize', () => dom(1, null));
+    time = 10; dom(1, null); shrinkScreen(1);
+    addEventListener('resize', () => { dom(1, null); shrinkScreen(1); });
   } else {
     readScroll(); cur = target;
     requestAnimationFrame(tick);
