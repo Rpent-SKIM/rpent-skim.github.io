@@ -12,7 +12,7 @@
 :where(#app) .replay-frames img { width: 100%; height: auto; border-radius: 5px; }
 :where(#app) .replay-frames span { padding: 1px 4px 4px; }
 :where(#app) .replay-frames b { display: block; color: var(--muted); }
-:where(#app) .recorded-replay { --replay-full: var(--muted); --replay-selected: #ad73ff; }
+:where(#app) .recorded-replay { --replay-full: var(--muted); --replay-selected: var(--signal-soft); }
 :where(#app) .replay-scrub { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 12px; }
 :where(#app) .replay-scrub input { flex: 1; min-width: 100px; accent-color: var(--time); }
 :where(#app) .replay-memory .memory-flow-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -7,7 +7,7 @@
 <title>SKIM Opening Sequence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
@@ -78,28 +78,29 @@ button { font: inherit; color: inherit; }
 .t-logo { position: absolute; left: 50%; top: 50%; width: clamp(92px, 13vw, 190px); transform: translate(-50%, -50%); }
 .t-logo svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 28px rgba(90,70,255,.35)); }
 
-/* the paper block after the intro: stays on the intro's dark ground, centered, then fades into the light page */
-.hero { position: relative; z-index: 2; color: var(--ink); background: linear-gradient(180deg, var(--void) 0%, var(--void) 64%, #15141f 70%, #3a3846 78%, #8d8a91 86%, #d6d3cc 93%, #f5f3ee 100%); }
+/* the paper block after the intro: the dark ground fades to paper as soon as the animation ends; the title sits on paper */
+.hero { position: relative; z-index: 2; color: #16161e; background: linear-gradient(180deg, var(--void) 0, #1d1b24 8vh, #4a4650 18vh, #9a969b 28vh, #d9d5ce 37vh, #f5f3ee 46vh, #f5f3ee 100%); }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.hero .wrap { padding-block: clamp(110px, 18vh, 200px) clamp(220px, 40vh, 460px); display: grid; justify-items: center; gap: 30px; text-align: center; }
-.eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: var(--signal-soft); text-transform: uppercase; }
-.hero h1 { margin: 0; display: grid; gap: 22px; justify-items: center; }
-.hero .h-main { font: 400 clamp(52px, 8.4vw, 132px)/.98 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; }
-.hero .h-sub { max-width: 30ch; font: 400 clamp(19px, 2.1vw, 28px)/1.35 var(--body); letter-spacing: -.01em; color: #c9cbe4; text-wrap: balance; }
-.authors { margin: 0; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--body); color: var(--ink); }
-.affil { margin: -14px 0 0; font: 400 14px/1.6 var(--body); color: var(--dim); }
+.hero .wrap { padding-block: calc(46vh + clamp(20px, 4vh, 60px)) clamp(80px, 12vh, 140px); display: grid; justify-items: center; gap: 30px; text-align: center; }
+.eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: #b4441d; text-transform: uppercase; }
+.hero h1 { margin: 0; display: grid; gap: 24px; justify-items: center; }
+.hero .h-main { font: 520 clamp(50px, 7.8vw, 124px)/1.04 'Fraunces', Georgia, serif; font-variation-settings: 'opsz' 72; letter-spacing: -.012em; word-spacing: .06em; color: #16161e; }
+.hero .h-sub { max-width: 30ch; font: 400 clamp(19px, 2.1vw, 28px)/1.35 var(--body); letter-spacing: -.01em; color: #4a4c5c; text-wrap: balance; }
+.authors { margin: 0; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--body); color: #16161e; }
+.affil { margin: -14px 0 0; font: 400 14px/1.6 var(--body); color: #6a6c7a; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .links a, .links span {
-  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #3a3c58; border-radius: 99px;
-  font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none;
-  transition: border-color .2s, background .2s;
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #c9c5bb; border-radius: 99px;
+  font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #16161e; text-decoration: none; background: #fbfaf7;
+  transition: border-color .2s, background .2s, color .2s;
 }
-.links a:hover { border-color: var(--signal-soft); background: rgba(90,70,255,.14); }
-.links span { color: #7d80a0; }
-.links small { font-size: 11px; color: #7d80a0; letter-spacing: .08em; }
-.tldr { margin: 8px 0 0; max-width: 60ch; font: 400 clamp(17px, 1.4vw, 20px)/1.65 var(--body); color: #c4c7e0; text-wrap: pretty; }
-.tldr b { color: var(--ink); font-weight: 600; letter-spacing: .02em; }
-.note { margin: 0; font: 400 12.5px/1.7 var(--body); color: #7d80a0; max-width: 72ch; }
+.links a { background: #16161e; border-color: #16161e; color: #f5f3ee; }
+.links a:hover { background: #b4441d; border-color: #b4441d; }
+.links span { color: #6a6c7a; }
+.links small { font-size: 11px; color: #9a9ca8; letter-spacing: .08em; }
+.tldr { margin: 8px 0 0; max-width: 60ch; font: 400 clamp(17px, 1.4vw, 20px)/1.65 var(--body); color: #3a3c4a; text-wrap: pretty; }
+.tldr b { color: #b4441d; font-weight: 600; letter-spacing: .02em; }
+.note { margin: 0; font: 400 13px/1.7 var(--body); color: #85879a; max-width: 72ch; }
 /* the fixed mark turns dark once the light page is under it */
 .mark { transition: color .3s; }
 .topbar { transition: opacity .3s; }
@@ -577,7 +578,7 @@ button { font: inherit; color: inherit; }
   const syncTone = () => {
     const html = document.documentElement;
     html.classList.toggle('past-intro', intro.getBoundingClientRect().bottom < innerHeight * .5);
-    if (app) html.classList.toggle('on-light', app.getBoundingClientRect().top < 40);
+    html.classList.toggle('on-light', intro.getBoundingClientRect().bottom < innerHeight * .25);
   };
   addEventListener('scroll', syncTone, { passive: true }); syncTone();
 

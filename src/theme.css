@@ -14,14 +14,14 @@ body #app {
   --dim: #565869;
   --muted: #565869;
   --faint: #868896;
-  --time: #4434d6;
-  --signal: #5a46ff;
-  --signal-soft: #4434d6;
-  --ok: #4434d6;
+  --time: #b4441d;
+  --signal: #b4441d;
+  --signal-soft: #b4441d;
+  --ok: #b4441d;
   --miss: #868896;
   --line: #e0ddd5;
   --line-strong: #c9c5bb;
-  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --display: 'Inter Tight', Inter, system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -40,9 +40,10 @@ body #app .experiment-panel {
   --dim: #9c9fba;
   --muted: #9c9fba;
   --faint: #80839f;
-  --time: #a59bff;
-  --signal-soft: #a59bff;
-  --ok: #a59bff;
+  --time: #ff9b78;
+  --signal: #e8643a;
+  --signal-soft: #ff9b78;
+  --ok: #ff9b78;
   --miss: #9c9fba;
   --line: #2b2d44;
   --line-strong: #4a4d6a;
@@ -55,9 +56,11 @@ body #app .experiment-panel {
 body #app h1,
 body #app h2 {
   font-family: var(--serif);
-  font-weight: 400;
+  font-weight: 520;
+  font-variation-settings: 'opsz' 72;
   letter-spacing: -.012em;
-  line-height: 1.02;
+  word-spacing: .05em;
+  line-height: 1.06;
 }
 body #app h2 { font-size: clamp(42px, 5.4vw, 92px); }
 body #app h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02em; }
@@ -82,10 +85,10 @@ body #app #method .grid .panel,
 body #app .panel.results {
   color-scheme: light;
   --ink: #16161e; --dim: #565869; --muted: #565869; --faint: #868896;
-  --time: #4434d6; --signal-soft: #4434d6; --ok: #4434d6;
+  --time: #b4441d; --signal: #b4441d; --signal-soft: #b4441d; --ok: #b4441d;
   --line: #e0ddd5; --line-strong: #c9c5bb;
   box-shadow: none;
 }
-body #app .results dd { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; font-size: clamp(48px, 5.6vw, 88px); }
+body #app .results dd { font-family: var(--serif); font-weight: 520; font-variation-settings: 'opsz' 72; letter-spacing: -.01em; font-size: clamp(48px, 5.6vw, 88px); }
 body #app .results dl > div:last-child dd { font-size: clamp(40px, 4.4vw, 68px); }
 body #app .content-nav .wordmark { color: var(--ink); }
