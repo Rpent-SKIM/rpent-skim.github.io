@@ -1,0 +1,80 @@
+﻿[视频与原始日志对应信息]
+原视频 IMG_7801.MOV
+视频片段 09_第09件物品装箱_完成.mov
+子任务 第09件物品装箱，左侧中部棕色包装，左臂
+对应运行 2026-11-02_22-07-03_task10_full
+对应运行记录 ../../logs/2026-11-02_22-07-03_task10_full/
+原始日志文本 codex_dual_franka_t10.txt
+原始文本 SHA256 cef235c9177ac529b72aebd6ce988ca43c27db017d6ba85d3264dd1f161960aa
+原视频区间 00:58:02.785 至 01:04:37.750，起点包含，终点作为下一段起点
+对应原始步骤 step 95 至 104，含两端
+对应原始对话 turn 116 至 126，含两端
+原始文本行 464 至 507，含两端
+成功释放 step 104，turn 126，open_gripper left
+释放工具完成 elapsed 3910.936599 秒，估计原视频时间 01:04:35.637
+视频秒数约等于日志 elapsed 秒数减去35.3秒，偏移按画面与动作时段估计。
+原始步骤与对话轮次通过 stream.jsonl 工具结果中的 step_idx 逐项对应，并与 states.json 的 command 核对。
+段首包含上一件物品释放后的空手退出过程。
+
+[原始步骤索引]
+step_idx	turn	action	arm	工具完成elapsed秒	估计原视频秒	stream原始行号
+95	116	move_delta	left	3559.240599	3523.940599	3830
+96	118	move_delta	left	3613.195599	3577.895599	3902
+97	119	move_delta	left	3644.657599	3609.357599	3931
+98	120	close_gripper	left	3692.938599	3657.638599	3961
+99	121	move_delta	left	3733.531599	3698.231599	3990
+100	122	move_delta	left	3758.716599	3723.416599	4025
+101	123	move_delta	left	3800.566599	3765.266599	4056
+102	124	move_delta	left	3835.628599	3800.328599	4090
+103	125	move_delta	left	3876.423599	3841.123599	4124
+104	126	open_gripper	left	3910.936599	3875.636599	4153
+
+[装箱完成确认原文]
+原始 turn 127
+[codex] Stage: Item 9 verified inside, nine placements complete; Next: withdraw the open left gripper clear of the box.
+
+[原始日志正文]
+[agent] === turn 116/200 ===
+[codex] Stage: Item 8 verified inside the box, eight placements complete; Next: withdraw the empty left gripper clear of the rim.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 117/200 ===
+[codex] Stage: Both grippers empty and clear despite withdrawal undertravel; Next: localize item 9’s upper brown material in the base view.
+[tool<-] back_project: {"status": "completed", "result_size": 407624}
+
+[agent] === turn 118/200 ===
+[codex] Stage: Item 9 localized on valid brown material; Next: position the open left gripper above a grasp farther onto its body.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 119/200 ===
+[codex] Stage: Item 9 approach reached and packet remains stationary; Next: descend onto the selected body grasp.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 120/200 ===
+[codex] Stage: Item 9 body lies between the left pads; Next: close the left gripper on the brown packet.
+[tool<-] close_gripper: {"status": "completed", "result_size": 1047996}
+
+[agent] === turn 121/200 ===
+[codex] Stage: Item 9 closure complete; Next: verify support with an 8 cm vertical lift over the source.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 122/200 ===
+[codex] Stage: Item 9 follows the left gripper with maintained contact; Next: raise it 23 cm to clear the box rim.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 123/200 ===
+[codex] Stage: Item 9 raised with stable support and rim clearance; Next: carry it above the box opening at unchanged height.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 124/200 ===
+[codex] Stage: Item 9 transport undertraveled while support remains stable; Next: correct the above-opening position from the actual TCP.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 125/200 ===
+[codex] Stage: Item 9 placement recovery 1 leaves a 32 mm residual; Next: correct the remaining offset above the opening.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 126/200 ===
+[codex] Stage: Item 9 positioned above the usable opening with clearance; Next: release the brown packet directly without descending.
+[tool<-] open_gripper: {"status": "completed", "result_size": 1047996}
+

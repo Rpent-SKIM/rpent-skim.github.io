@@ -1,0 +1,80 @@
+﻿[视频与原始日志对应信息]
+原视频 IMG_7801.MOV
+视频片段 11_第11件物品装箱_完成.mov
+子任务 第11件物品装箱，左上方蓝色包装，左臂
+对应运行 2026-11-02_22-07-03_task10_full
+对应运行记录 ../../logs/2026-11-02_22-07-03_task10_full/
+原始日志文本 codex_dual_franka_t10.txt
+原始文本 SHA256 cef235c9177ac529b72aebd6ce988ca43c27db017d6ba85d3264dd1f161960aa
+原视频区间 01:11:48.195 至 01:16:04.035，起点包含，终点作为下一段起点
+对应原始步骤 step 115 至 124，含两端
+对应原始对话 turn 138 至 148，含两端
+原始文本行 552 至 595，含两端
+成功释放 step 124，turn 148，open_gripper left
+释放工具完成 elapsed 4596.563599 秒，估计原视频时间 01:16:01.264
+视频秒数约等于日志 elapsed 秒数减去35.3秒，偏移按画面与动作时段估计。
+原始步骤与对话轮次通过 stream.jsonl 工具结果中的 step_idx 逐项对应，并与 states.json 的 command 核对。
+段首包含上一件物品释放后的空手退出过程。
+
+[原始步骤索引]
+step_idx	turn	action	arm	工具完成elapsed秒	估计原视频秒	stream原始行号
+115	138	move_delta	left	4390.943599	4355.643599	4564
+116	139	view_env_state		4480.351599	4445.051599	4606
+117	141	move_delta	left	4495.378599	4460.078599	4676
+118	142	move_delta	left	4507.586599	4472.286599	4710
+119	143	close_gripper	left	4523.633599	4488.333599	4750
+120	144	move_delta	left	4535.111599	4499.811599	4784
+121	145	move_delta	left	4548.602599	4513.302599	4821
+122	146	move_delta	left	4570.941599	4535.641599	4864
+123	147	move_delta	left	4582.869599	4547.569599	4908
+124	148	open_gripper	left	4596.563599	4561.263599	4945
+
+[装箱完成确认原文]
+原始 turn 149
+[codex] Stage: 已完成11/12件，蓝色包装稳定落在箱内，双手为空；Next: 左手退出箱沿区域。
+
+[原始日志正文]
+[agent] === turn 138/200 ===
+[codex] Stage: Item 10 verified inside, ten placements complete; Next: withdraw the empty left gripper clear of the rim.
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 139/200 ===
+[codex] Stage: 已完成10/12件；Next: 查看当前状态，确认第11件蓝色包装的中部抓取位置。
+[tool<-] view_env_state: {"status": "completed", "result_size": 1048208}
+
+[agent] === turn 140/200 ===
+[codex] Stage: 第11件定位，双手空且已离箱；Next: 从base相机投影蓝色包装中部。
+[tool<-] back_project: {"status": "completed", "result_size": 395130}
+
+[agent] === turn 141/200 ===
+[codex] Stage: 第11件中部深度有效；Next: 左手移动至蓝色包装上方预抓取位置。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 142/200 ===
+[codex] Stage: 第11件预抓取到位；Next: 左手下降至蓝色包装中部抓取高度。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 143/200 ===
+[codex] Stage: 第11件下降欠行程约32毫米，包装位于两指垫之间；Next: 闭合左夹爪夹持包装中部。
+[tool<-] close_gripper: {"status": "completed", "result_size": 1047996}
+
+[agent] === turn 144/200 ===
+[codex] Stage: 第11件已闭爪，承托待验证；Next: 左手在源位置垂直试提8厘米。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 145/200 ===
+[codex] Stage: 第11件随手抬起且夹持稳定；Next: 左手继续垂直抬高22厘米以越过箱沿。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 146/200 ===
+[codex] Stage: 第11件抬升超时但实际高度与夹持已满足箱沿净空；Next: 保持高度移至箱口内部上方。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 147/200 ===
+[codex] Stage: 第11件运输欠行程约35毫米，夹持稳定；Next: 按实际TCP修正至已验证的箱口释放点，恢复尝试1。
+[tool<-] move_delta: {"status": "completed", "result_size": 1048150}
+
+[agent] === turn 148/200 ===
+[codex] Stage: 第11件已到箱口上方，修正成功；Next: 保持高度直接张开左夹爪释放。
+[tool<-] open_gripper: {"status": "completed", "result_size": 1047996}
+

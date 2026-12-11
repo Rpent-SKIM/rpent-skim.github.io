@@ -1,0 +1,43 @@
+[
+  {
+    "kind": "reset_requested",
+    "attempt": 0,
+    "step": 1,
+    "timestamp": 1793628462.2674606,
+    "reason": "Required session-entry confirmation before the first motion for tabletop_boxing_12_items.",
+    "expected_scene_state": "Breakfast setup: stable empty white open-top box upper center; twelve packages in the specified initial positions, six on each side. Right items 1-6: bottom-right white/blue, lower center-right cream/orange, red/brown upright bag, middle-right yellow, upper-right black biscuit, far upper-right orange/green. Left items 7-12: lower center-left brown, lower-left yellow, middle-left brown, far-left white/blue, upper-left blue, upper-left orange/green beside box. Both grippers empty and clear. Confirm ready."
+  },
+  {
+    "kind": "reset_response",
+    "attempt": 0,
+    "step": 1,
+    "timestamp": 1793628464.0148568,
+    "response": "done"
+  },
+  {
+    "kind": "reset_completed",
+    "attempt": 1,
+    "step": 2,
+    "timestamp": 1793628466.8198621
+  },
+  {
+    "kind": "verdict",
+    "attempt": 1,
+    "step": 139,
+    "timestamp": 1793633369.184138,
+    "verdict": "success",
+    "source": "interactive_command",
+    "notes": "Operator entered /success in the interactive terminal."
+  },
+  {
+    "kind": "finish",
+    "attempt": 1,
+    "step": 139,
+    "timestamp": 1793633369.218283,
+    "status": "success",
+    "operator_verdict": "success",
+    "operator_finished": true,
+    "verdict_source": "interactive_command",
+    "operator_aborted": false
+  }
+]

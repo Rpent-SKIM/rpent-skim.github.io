@@ -1,0 +1,2 @@
+assets/real-world/sections/**/*.mov filter=lfs diff=lfs merge=lfs -text
+assets/real-world/logs/** -text

@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+
+const html = readFileSync('index.html', 'utf8');
+assert.match(html, /<section class="intro" id="intro"/);
+assert.match(html, /<div id="app"><\/div>/);
+assert.doesNotMatch(html, /<section class="next"/);
+assert.deepEqual(readdirSync('site-content').sort(), ['content.css', 'content.js']);
+for (const file of ['content.css', 'content.js']) {
+  assert.ok(html.includes('./site-content/' + file), `Missing entry for ${file}`);
+  assert.doesNotMatch(readFileSync('site-content/' + file, 'utf8'), /private-replay|data-wall-record/);
+}
+for (const asset of ['history.json', 'history_images.jpg', 'history_kept.jpg']) {
+  assert.ok(existsSync('assets/' + asset), `Missing intro asset ${asset}`);
+}
+assert.ok(existsSync('assets/figure1-overview.png'), 'Missing paper teaser');
+const script = readFileSync('site-content/content.js', 'utf8');
+assert.doesNotMatch(script, /Paired replay logs|Ten selected successful|simulation-log-cards/i);
+const simulations = ['libero', 'libero-mug', 'libero-bowl', 'libero-stove', 'libero-basket',
+  'robocasa-fridge', 'robocasa-egg', 'robocasa-scrub', 'robocasa-toast', 'robocasa'];
+let simulationRequests = 0;
+for (const replay of simulations) {
+  const base = `assets/replays/${replay}/`;
+  for (const file of ['episode.json', 'frame-map.json', 'memory.json', 'full.mp4', 'nc_new.mp4', 'cover.webp', 'nc-cover.webp']) {
+    assert.ok(existsSync(base + file), `Missing ${replay} replay asset ${file}`);
+  }
+  const episode = JSON.parse(readFileSync(base + 'episode.json', 'utf8'));
+  const maps = JSON.parse(readFileSync(base + 'frame-map.json', 'utf8'));
+  const memories = JSON.parse(readFileSync(base + 'memory.json', 'utf8'));
+  assert.deepEqual(episode.runs.map(run => run.mode), ['full', 'nc_new']);
+  for (const run of episode.runs) {
+    const map = maps[run.mode];
+    const memory = memories[run.mode];
+    assert.equal(run.success, true);
+    assert.ok(run.duration > 0 && run.elapsed > 0);
+    assert.equal(map.endFrames.length, run.steps + 1);
+    assert.equal(map.endFrames[0], 0);
+    assert.ok(map.fps > 0 && map.endFrames.at(-1) > 0);
+    assert.ok(['action-frames', 'estimated'].includes(map.alignment));
+    assert.ok(map.method.length > 0);
+    map.endFrames.forEach((frame, index) => {
+      assert.ok(Number.isInteger(frame) && frame >= 0);
+      if (index) assert.ok(frame >= map.endFrames[index - 1]);
+    });
+    assert.ok(memory.steps.length > 0 && memory.steps.length <= 12);
+    for (const step of memory.steps) {
+      assert.ok(step >= 0 && step <= run.steps);
+      assert.ok(existsSync(`${base}${run.mode}-obs-${step}.jpg`));
+    }
+    assert.equal(memory.requests.length, run.requests.length);
+    memory.requests.forEach(row => {
+      assert.equal(row.states.length, memory.steps.length);
+      assert.ok(row.states.every(state => ['pending', 'kept', 'dropped'].includes(state)));
+      assert.ok(row.images >= 0 && row.images <= row.candidates);
+    });
+    run.requests.forEach((request, index) => {
+      assert.ok(request.step === null || Number.isInteger(request.step) && request.step >= 0 && request.step <= run.steps);
+      assert.ok((request.step ?? 0) >= (run.requests[index - 1]?.step ?? 0));
+      for (const key of ['input', 'cached', 'output', 'latency']) {
+        assert.ok(Number.isFinite(request[key]) && request[key] >= 0, `${replay} ${key} usage`);
+      }
+      assert.ok(request.cached <= request.input);
+    });
+    simulationRequests += run.requests.length;
+  }
+}
+assert.equal(simulationRequests, 663);
+assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
+assert.match(script, /class="record-selection"/);
+assert.ok(existsSync('assets/replays/libero/selection-frames.jpg'), 'Missing LIBERO screenshots for the Method animation');
+assert.match(script, /assets\/figure1-overview\.png/);
+assert.doesNotMatch(script, /context-compose|compose-replay/);
+for (const asset of ['nc.mp4', 'full.mp4', 'nc.jpg', 'full-cover.webp', 'grasp.jpg', 'place.jpg', 'request-log.json']) {
+  assert.ok(existsSync(`assets/replays/real-robot/${asset}`), `Missing real-robot replay asset ${asset}`);
+}
+for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 'robot-bottle', 'robot-sponge', 'robot-pink-plate']) {
+  const base = `assets/replays/${replay}/`;
+  const log = JSON.parse(readFileSync(base + 'request-log.json', 'utf8'));
+  assert.ok(existsSync(base + 'cover.webp'), `Missing first-frame cover for ${replay}`);
+  for (const [mode, run] of Object.entries(log.runs)) {
+    assert.ok(existsSync(base + mode + '.mp4'), `Missing ${replay} ${mode} video`);
+    if (mode === 'full') assert.ok(existsSync(base + 'full-cover.webp'));
+    assert.ok(run.duration > 0);
+    assert.deepEqual(run.cuts, []);
+    assert.equal(run.points[0].time, 0);
+    assert.ok(Math.abs(run.sourceRange[1] - run.sourceRange[0] - run.duration) < 0.04);
+    run.points.forEach((point, index) => {
+      assert.ok(point.time >= 0 && point.time <= run.duration);
+      if (index) {
+        for (const key of ['time', 'requests', 'input', 'cached', 'latency']) {
+          assert.ok(point[key] >= run.points[index - 1][key], `Non-monotonic ${replay} ${mode} ${key}`);
+        }
+      }
+    });
+  }
+}
+assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
+assert.match(script, /role="tabpanel"/);
+for (const section of ['glance', 'memory-flow', 'method', 'task-library', 'experiments', 'context', 'results', 'conclusion']) {
+  assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);
+}
+console.log('Verified the static intro, content assets and migrated sections.');
