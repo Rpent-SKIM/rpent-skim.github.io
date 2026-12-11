@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; }
 }
 .skip:hover { border-color: var(--signal-soft); }
 
-.intro { position: relative; height: 520vh; }
+.intro { position: relative; height: 430vh; }
 /* the stage is paper; the dark "screen" fills it, then shrinks at the end so the opening sits like a monitor on the page */
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #f5f3ee; }
 .screen { position: absolute; inset: 0; overflow: hidden; background: var(--void); transform-origin: 50% 50%; will-change: transform; }
@@ -227,7 +227,7 @@ button { font: inherit; color: inherit; }
   const hint = $('#hint'), solo = $('#solo'), titlecard = $('#titlecard'), scrim = $('#scrim');
   const tTop = $('#t-top'), tBottom = $('#t-bottom'), skip = $('#skip'), screen = $('#screen');
   /* the scene's own timeline (TL, caption data-a/b) runs over the first SCENE of the scroll; the rest shrinks the screen onto the paper */
-  const SCENE = .8, SHRINK0 = .84, SHRINK1 = .97;
+  const SCENE = 1.02, SHRINK0 = .845, SHRINK1 = .97;
   skip.addEventListener('click', () => { document.getElementById('paper').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
 
   let G = null;
