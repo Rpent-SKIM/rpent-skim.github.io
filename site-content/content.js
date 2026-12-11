@@ -171,7 +171,7 @@ const wt = 208, $t = 122, Aa = 65, Ra = 48, Se = 8, La = Array.from(
 ).flat();
 function Ye(e, t, a) {
   const n = e.getContext("2d");
-  n.clearRect(0, 0, e.width, e.height), n.fillStyle = "#a59bff";
+  n.clearRect(0, 0, e.width, e.height), n.fillStyle = "#ff9b78";
   const s = (t instanceof HTMLImageElement ? t.naturalWidth : t.width) / wt, i = (t instanceof HTMLImageElement ? t.naturalHeight : t.height) / $t;
   for (const c of La) {
     const p = Math.max(0, (a - c.delay) / (1 - c.delay)), u = p * (0.55 + p * 0.45), $ = Math.round(Aa + c.x + c.driftX * u), d = Math.round(Ra + c.y + c.driftY * u), f = 1 - 0.7 * p;
@@ -947,8 +947,8 @@ const de = [-1.84, 0.56, -0.41], pt = [-1.14, 0.7, 0.39], we = {
   line: "#bbc0df",
   dim: "#787d9d",
   grid: "#232438",
-  accent: "#a59bff",
-  dimAccent: "#5e54a0",
+  accent: "#ff9b78",
+  dimAccent: "#9a4f3a",
   pale: "#eef0ff",
   panel: "#10101e"
 }, qe = (e) => {
@@ -1476,7 +1476,7 @@ function us(e, t) {
       }
       $.forEach((o, b) => {
         const r = cs((S - o.delay) / (1 - o.delay)), l = o.x0 + (o.x - o.x0) * r, h = o.y0 + (o.y - o.y0) * r;
-        d.fillStyle = b % 11 === 0 ? "#5a46ff" : f, d.globalAlpha = 0.35 + r * 0.6, d.fillRect(l, h, 1.5 + r * 2, 1.5 + r * 2), r > 0 && r < 0.95 && (d.strokeStyle = "#5a46ff", d.globalAlpha = 0.1 * Math.sin(r * Math.PI), d.beginPath(), d.moveTo(o.x0, o.y0), d.lineTo(l, h), d.stroke());
+        d.fillStyle = b % 11 === 0 ? "#d4572c" : f, d.globalAlpha = 0.35 + r * 0.6, d.fillRect(l, h, 1.5 + r * 2, 1.5 + r * 2), r > 0 && r < 0.95 && (d.strokeStyle = "#d4572c", d.globalAlpha = 0.1 * Math.sin(r * Math.PI), d.beginPath(), d.moveTo(o.x0, o.y0), d.lineTo(l, h), d.stroke());
       }), d.globalAlpha = 1, i.dataset.progress = S.toFixed(2);
     });
   });
@@ -1535,7 +1535,7 @@ function hs(e, t) {
       c.clearRect(0, 0, 820, 420), c.globalAlpha = 1 - x;
       for (let o = 0; o < 420; o += 14) {
         const b = Math.sin(o * 3.1 + v * 0.07) * 22 * (1 - x);
-        c.drawImage($, 0, o, 820, Math.min(14, 420 - o), b, o, 820, Math.min(14, 420 - o)), c.fillStyle = o % 28 === 0 ? "#a59bff22" : "#5a46ff22", c.fillRect(b, o, 820, 1);
+        c.drawImage($, 0, o, 820, Math.min(14, 420 - o), b, o, 820, Math.min(14, 420 - o)), c.fillStyle = o % 28 === 0 ? "#ff9b7822" : "#e8643a22", c.fillRect(b, o, 820, 1);
       }
       x < 1 && !a.paused ? p = requestAnimationFrame(g) : (i.hidden = !0, c.globalAlpha = 1);
     }
@@ -1734,7 +1734,7 @@ W.innerHTML = `
 `;
 const ys = W.querySelector("#tabletop-canvas"), bs = At(ys), Ut = W.querySelector("#robot-action"), Yt = W.querySelector("#robot-memory"), _t = W.querySelector("#sort-count"), vs = W.querySelector("#memory-stage"), yt = W.querySelector("#memory-image"), bt = W.querySelector("#frame-focus"), ws = W.querySelector("#frame-time"), $s = W.querySelector("#frame-title"), Ss = W.querySelector("#frame-detail"), ks = W.querySelector("#memory-status"), Rt = W.querySelectorAll("[data-frame]"), qs = W.querySelectorAll("[data-lane]"), he = document.createElement("canvas"), xs = At(he, 1), Ce = he.getContext("2d"), Qe = xe.map((e, t) => {
   var u;
-  xs(t), t === 0 && Ce && (Ce.fillStyle = "#10101e", Ce.fillRect(42, 36, 327, 56), Ce.font = "600 15px monospace", Ce.fillStyle = "#a59bff", Ce.fillText("Ring → A · Cube → B · Cylinder → C", 54, 70));
+  xs(t), t === 0 && Ce && (Ce.fillStyle = "#10101e", Ce.fillRect(42, 36, 327, 56), Ce.font = "600 15px monospace", Ce.fillStyle = "#ff9b78", Ce.fillText("Ring → A · Cube → B · Cylinder → C", 54, 70));
   const a = he.toDataURL(), n = document.createElement("canvas");
   n.width = 208, n.height = 122;
   const s = Math.round(he.width * 0.46), i = Math.round(s * n.height / n.width), c = Math.max(0, Math.min(he.width - s, he.width * e.focus[0] / 100 - s / 2)), p = Math.max(0, Math.min(he.height - i, he.height * e.focus[1] / 100 - i / 2));

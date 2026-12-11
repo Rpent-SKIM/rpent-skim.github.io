@@ -225,7 +225,7 @@ const images = keyframes.map((frame, index) => {
     snapshotContext.fillStyle = '#10101e';
     snapshotContext.fillRect(42, 36, 327, 56);
     snapshotContext.font = '600 15px monospace';
-    snapshotContext.fillStyle = '#a59bff';
+    snapshotContext.fillStyle = '#ff9b78';
     snapshotContext.fillText('Ring → A · Cube → B · Cylinder → C', 54, 70);
   }
   const full = snapshot.toDataURL();

@@ -125,11 +125,11 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
         const p = smooth((progress - cell.delay) / (1 - cell.delay));
         const x = cell.x0 + (cell.x - cell.x0) * p;
         const y = cell.y0 + (cell.y - cell.y0) * p;
-        context.fillStyle = index % 11 === 0 ? '#5a46ff' : dotInk;
+        context.fillStyle = index % 11 === 0 ? '#d4572c' : dotInk;
         context.globalAlpha = .35 + p * .6;
         context.fillRect(x, y, 1.5 + p * 2, 1.5 + p * 2);
         if (p > 0 && p < .95) {
-          context.strokeStyle = '#5a46ff'; context.globalAlpha = .1 * Math.sin(p * Math.PI);
+          context.strokeStyle = '#d4572c'; context.globalAlpha = .1 * Math.sin(p * Math.PI);
           context.beginPath(); context.moveTo(cell.x0, cell.y0); context.lineTo(x, y); context.stroke();
         }
       });
@@ -221,7 +221,7 @@ export function createSiteMotion(root: HTMLElement, images: SceneImage[]) {
       for (let y = 0; y < 420; y += 14) {
         const shift = Math.sin(y * 3.1 + now * .07) * 22 * (1 - progress);
         context.drawImage(snapshot, 0, y, 820, Math.min(14, 420 - y), shift, y, 820, Math.min(14, 420 - y));
-        context.fillStyle = y % 28 === 0 ? '#a59bff22' : '#5a46ff22';
+        context.fillStyle = y % 28 === 0 ? '#ff9b7822' : '#e8643a22';
         context.fillRect(shift, y, 820, 1);
       }
       if (progress < 1 && !motion.paused) glitchRequest = requestAnimationFrame(frame);
