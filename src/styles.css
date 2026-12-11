@@ -283,7 +283,7 @@
 :where(#app) .demo-vessels .pixel-vessel { padding: clamp(6px, 1.5vw, 16px); }
 :where(#app) .demo-vessels .pixel-total { font-size: clamp(12px, 2.4vw, 29px); }
 :where(#app) .demo-vessels .pixel-grid { height: clamp(75px, 12vw, 130px); }
-:where(#app) .demo-vessel-1 { --grain: #b0705c; }
+:where(#app) .demo-vessel-1 { --grain: #5f9c93; }
 :where(#app) .demo-vessel-2 { --grain: var(--signal-soft); }
 :where(#app) .demo-vessel-1 .pixel-grain { background: repeating-linear-gradient(135deg, var(--grain) 0 3px, var(--deep) 3px 4px); }
 :where(#app) .demo-vessel-2 .pixel-grain { border: 1px solid var(--grain); background: transparent; }

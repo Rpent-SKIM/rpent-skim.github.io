@@ -14,10 +14,10 @@ body #app {
   --dim: #565869;
   --muted: #565869;
   --faint: #868896;
-  --time: #b4441d;
-  --signal: #b4441d;
-  --signal-soft: #b4441d;
-  --ok: #b4441d;
+  --time: #0b7a69;
+  --signal: #0b7a69;
+  --signal-soft: #0b7a69;
+  --ok: #0b7a69;
   --miss: #868896;
   --line: #e0ddd5;
   --line-strong: #c9c5bb;
@@ -40,10 +40,10 @@ body #app .experiment-panel {
   --dim: #9c9fba;
   --muted: #9c9fba;
   --faint: #80839f;
-  --time: #ff9b78;
-  --signal: #e8643a;
-  --signal-soft: #ff9b78;
-  --ok: #ff9b78;
+  --time: #7fe9d6;
+  --signal: #14c9a8;
+  --signal-soft: #7fe9d6;
+  --ok: #7fe9d6;
   --miss: #9c9fba;
   --line: #2b2d44;
   --line-strong: #4a4d6a;
@@ -83,7 +83,7 @@ body #app #method .grid .panel,
 body #app .panel.results {
   color-scheme: light;
   --ink: #16161e; --dim: #565869; --muted: #565869; --faint: #868896;
-  --time: #b4441d; --signal: #b4441d; --signal-soft: #b4441d; --ok: #b4441d;
+  --time: #0b7a69; --signal: #0b7a69; --signal-soft: #0b7a69; --ok: #0b7a69;
   --line: #e0ddd5; --line-strong: #c9c5bb;
   box-shadow: none;
 }

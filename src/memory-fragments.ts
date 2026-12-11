@@ -21,7 +21,7 @@ const fragments = Array.from({ length: Math.ceil(imageHeight / fragmentSize) }, 
 export function paintFragments(canvas: HTMLCanvasElement, image: HTMLImageElement | HTMLCanvasElement, elapsed: number) {
   const context = canvas.getContext('2d')!;
   context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = '#ff9b78';
+  context.fillStyle = '#7fe9d6';
   const sx = (image instanceof HTMLImageElement ? image.naturalWidth : image.width) / imageWidth;
   const sy = (image instanceof HTMLImageElement ? image.naturalHeight : image.height) / imageHeight;
   for (const tile of fragments) {

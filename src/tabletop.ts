@@ -28,7 +28,7 @@ const objectEnd = {
 
 const color = {
   line: '#bbc0df', dim: '#787d9d', grid: '#232438',
-  accent: '#ff9b78', dimAccent: '#9a4f3a', pale: '#eef0ff', panel: '#10101e',
+  accent: '#7fe9d6', dimAccent: '#2f7f73', pale: '#eef0ff', panel: '#10101e',
 };
 
 const ease = (value: number) => {
