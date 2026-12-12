@@ -11,7 +11,6 @@
 :where(#app) .request-viewport { padding: 10px 6px; margin-inline: -6px; }
 :where(#app) .request-camera { transform-origin: 50% 0; transition: transform .7s var(--ease); }
 :where(#app) .request-camera[data-focus="pool"] { transform: translateY(2px) scale(1.012); }
-:where(#app) .request-camera[data-focus="nc"] { transform: translate(-3px, -2px) scale(1.009); }
 :where(#app) .request-collection { position: relative; display: grid; grid-template-columns: minmax(120px, .6fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 80px); align-items: center; min-height: 164px; padding: 20px clamp(14px, 3vw, 36px); border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(ellipse at 75% 50%, #5a46ff12, transparent 65%), var(--night); }
 :where(#app) .request-source { position: relative; display: grid; justify-items: start; gap: 10px; color: var(--muted); font: 12.5px/1.3 var(--mono); }
 :where(#app) .request-source-title { color: var(--ink); }
@@ -37,7 +36,7 @@
 :where(#app) .request-routing::after { position: absolute; bottom: 0; left: 16.67%; width: 66.66%; height: 7px; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 5px 5px 0 0; content: ''; }
 :where(#app) .request-routing > span:first-child { color: var(--signal-soft); }
 :where(#app) .request-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-:where(#app) .request-lane { min-width: 0; padding: clamp(10px, 1.5vw, 20px); background: var(--night); border: 1px solid var(--line); border-radius: 12px; transition: border-color .45s, background .45s, transform .45s var(--ease); }
+:where(#app) .request-lane { min-width: 0; padding: clamp(10px, 1.5vw, 20px); background: var(--night); border: 1px solid var(--line); border-radius: 12px; }
 :where(#app) .request-lane h4 { margin: 0; font: 600 clamp(14px, 1.5vw, 18px)/1.3 var(--body); }
 :where(#app) .request-lane header { margin-bottom: 5px; }
 :where(#app) .request-lane header > span { color: var(--signal-soft); font: 12.5px/1.3 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -52,7 +51,6 @@
 :where(#app) .request-memory-pool [data-status="pending"] .request-memory-block { transform: translateY(-12px) scale(.85); opacity: 0; }
 :where(#app) .request-memory-pool [data-status="omitted"] .request-memory-block { transform: translateY(14px) scale(.7); opacity: 0; filter: blur(3px); }
 :where(#app) .request-memory-pool [data-status="omitted"]::before { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 12px/1 var(--mono); content: attr(data-block-number); }
-:where(#app) .request-camera[data-focus="full"] [data-method="0"], :where(#app) .request-camera[data-focus="window"] [data-method="1"], :where(#app) .request-camera[data-focus="nc"] [data-method="2"] { transform: translateY(-3px); border-color: var(--signal-soft); background: #121024; }
 :where(#app) .request-lane details { margin-top: 12px; color: var(--muted); font-size: 12.5px; }
 :where(#app) .request-lane dl { display: grid; gap: 4px; margin-bottom: 0; font: 12px/1.4 var(--mono); }
 :where(#app) .request-lane dl div { display: flex; justify-content: space-between; gap: 5px; }

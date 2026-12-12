@@ -84,11 +84,7 @@ export function mountRequestDemo(root: HTMLElement, motion: MotionRuntime) {
     const selected = elapsed >= selectionTime;
     const acquired = Math.min(end - start, Math.max(0, 1 + Math.floor((elapsed - blockTravelTime) / blockStagger)));
     const stored = start + acquired;
-    let focus = 'all';
-    if (!selected) focus = 'pool';
-    else if (elapsed >= 4.6) focus = 'nc';
-    else if (elapsed >= 3.8) focus = 'window';
-    else if (elapsed >= 3.1) focus = 'full';
+    const focus = selected ? 'all' : 'pool';
     const moving = playing && !paused;
     const nextControlKey = `${focus}-${moving}-${pass}-${finished}-${reduced}-${playing}`;
     if (nextControlKey !== controlKey) {

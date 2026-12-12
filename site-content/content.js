@@ -79,10 +79,7 @@ function Ea(e, t) {
   let o = 0, b = 1, r = 0, l = !t.reduced, h = !1, w = "", q = "", m = t.paused, k = t.reduced;
   function A() {
     var ne;
-    const T = $e[o].end, j = ((ne = $e[o - 1]) == null ? void 0 : ne.end) ?? 0, D = r >= xa, z = Math.min(T - j, Math.max(0, 1 + Math.floor((r - It) / Ft))), R = j + z;
-    let I = "all";
-    D ? r >= 4.6 ? I = "nc" : r >= 3.8 ? I = "window" : r >= 3.1 && (I = "full") : I = "pool";
-    const L = l && !m, B = `${I}-${L}-${b}-${h}-${k}-${l}`;
+    const T = $e[o].end, j = ((ne = $e[o - 1]) == null ? void 0 : ne.end) ?? 0, D = r >= xa, z = Math.min(T - j, Math.max(0, 1 + Math.floor((r - It) / Ft))), R = j + z, I = D ? "all" : "pool", L = l && !m, B = `${I}-${L}-${b}-${h}-${k}-${l}`;
     B !== q && (q = B, M.dataset.focus = L ? I : "all", a.dataset.playing = String(L), i.disabled = k || h, c.disabled = k, i.textContent = l ? "Pause" : "Play", x.textContent = k ? "Reduced motion" : h ? `Complete · ${Be} passes` : `Pass ${b} / ${Be}`);
     const K = `${o}-${R}-${D}-${s.value}-${h}`;
     if (K !== w) {
