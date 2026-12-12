@@ -50,8 +50,8 @@ export const realRobotCases = {
 
 export type RobotCaseId = keyof typeof realRobotCases;
 const runModes = [
-  { name: 'NC', file: 'nc', color: '#b395ff' },
-  { name: 'Full History', file: 'full', color: '#90c4e6' },
+  { name: 'NC', file: 'nc', color: '#346b59' },
+  { name: 'Full History', file: 'full', color: '#646158' },
 ] as const;
 
 const cues = [

@@ -404,7 +404,7 @@ async function va(e, t) {
     </div>`, e.querySelector("[data-instruction]").textContent = d.task;
   const r = [...e.querySelectorAll("video")], p = r[m.indexOf(v)], y = [...e.querySelectorAll("[data-chapter]")], k = e.querySelector(`#${t}-time`), h = e.querySelector(`#${t}-clock`), $ = e.querySelector(`#${t}-stats-play`), A = e.querySelector("[data-sync-error]"), P = [...e.querySelectorAll("[data-video-state]")], L = [...e.querySelectorAll(".replay-memory .memory-flow-method")].map((g, C) => pa(g, b[d.runs[C].mode])), B = window.matchMedia("(prefers-reduced-motion: reduce)"), H = document.querySelector("#motion-toggle"), O = M.map((g) => g.endFrames.map((C) => C / g.fps)), E = d.runs.map((g, C) => g.requests.map((I) => I.step === null ? 0 : O[C][I.step])), T = Ht(e.querySelector(".replay-log-chart"), d.runs.map((g, C) => ({
     name: le[C],
-    color: C === 0 ? "#90c4e6" : "#b395ff",
+    color: C === 0 ? "#646158" : "#346b59",
     duration: m[C],
     points: ga(g.requests, E[C])
   })), n);
@@ -525,8 +525,8 @@ const je = {
     durations: ["0:27.6", "1:39.9"]
   }
 }, Nt = [
-  { name: "NC", file: "nc", color: "#b395ff" },
-  { name: "Full History", file: "full", color: "#90c4e6" }
+  { name: "NC", file: "nc", color: "#346b59" },
+  { name: "Full History", file: "full", color: "#646158" }
 ], lt = [
   { name: "Grasp", image: "grasp.jpg", times: [0, 0] },
   { name: "Handoff", image: "nc.jpg", times: [14, 17] },

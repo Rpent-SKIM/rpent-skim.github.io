@@ -48,6 +48,7 @@
   align-content: start;
   gap: 4px;
   padding: 9px clamp(7px, 1.3vw, 14px) 10px;
+  background: color-mix(in srgb, var(--tile) 96%, transparent);
 }
 :where(#app) .experiment-tab-copy small {
   color: var(--muted);
@@ -64,10 +65,10 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border: 1px solid #ffffff40;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
-  color: white;
-  background: #10101ac9;
+  color: var(--signal);
+  background: color-mix(in srgb, var(--tile) 95%, transparent);
 }
 :where(#app) .experiment-tab-icon::before {
   width: 8px;
@@ -80,11 +81,12 @@
 :where(#app) .experiment-tab:hover { border-color: var(--signal-soft); }
 :where(#app) .experiment-tab[aria-selected="true"] {
   border-color: var(--signal-soft);
-  background: color-mix(in srgb, var(--signal) 14%, var(--deep));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal-soft) 48%, transparent), 0 8px 30px color-mix(in srgb, var(--signal) 17%, transparent);
+  background: var(--selected);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent), 0 6px 18px rgba(71, 60, 40, .06);
 }
-:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon { color: var(--signal-soft); border-color: currentColor; }
+:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon { color: var(--tile); background: var(--signal); border-color: var(--signal); }
 :where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon::before { width: 7px; height: 7px; margin: 0; border-radius: 50%; clip-path: none; }
+:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-copy { background: color-mix(in srgb, var(--selected) 96%, transparent); }
 :where(#app) .experiment-tab[aria-selected="true"] small { color: var(--signal-soft); }
 @media (min-width: 820px) {
   :where(#app) .experiment-workspace { grid-template-columns: minmax(0, 1fr) clamp(168px, 18vw, 246px); align-items: start; }
@@ -109,13 +111,6 @@
   :where(#app) .experiment-stage { grid-area: 1 / 1; }
   :where(#app) .experiment-tab { grid-template-rows: 1fr; aspect-ratio: 16 / 10; align-items: end; }
   :where(#app) .experiment-tab img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  :where(#app) .experiment-tab::before {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(180deg, #0b0b1600 27%, #0b0b168a 62%, #0b0b16fa 100%);
-    content: '';
-  }
   :where(#app) .experiment-tab-copy, :where(#app) .experiment-tab-icon { z-index: 2; }
   :where(#app) .experiment-tab-copy { padding: 12px 14px; }
   :where(#app) .experiment-tab-copy strong { text-wrap: balance; }
