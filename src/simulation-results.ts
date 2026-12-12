@@ -41,6 +41,30 @@ const suites: { benchmark: string; name: string; results: Result[] }[] = [
   },
 ];
 
+const simulationSettings = suites.flatMap(suite => suite.results);
+const signedDecimal = new Intl.NumberFormat('en-US', {
+  signDisplay: 'always', minimumFractionDigits: 1, maximumFractionDigits: 1,
+});
+
+function formatAverageChange(metric: 1 | 2 | 3) {
+  const average = simulationSettings.reduce((total, result) => {
+    const [full, skim] = result[metric];
+    const difference = Number(skim) - Number(full);
+    return total + (metric === 1 ? difference : difference / Number(full) * 100);
+  }, 0) / simulationSettings.length;
+  return `${signedDecimal.format(average).replace('-', '−')}${metric === 1 ? ' pp' : '%'}`;
+}
+
+export const simulationSummary = {
+  title: 'Simulation overall',
+  numbers: [
+    [formatAverageChange(2), 'Input tokens'],
+    [formatAverageChange(3), 'Latency'],
+    [formatAverageChange(1), 'Success rate'],
+  ],
+  note: `Equal-weight averages of per-setting changes for SKIM-Zero vs. Full History across all ${simulationSettings.length} settings in Table 1.`,
+};
+
 const metrics = ['Success rate (%)', 'Input tokens (k)', 'Wall-clock latency (s)'];
 
 function comparisonCells([full, skim, change]: Comparison, index: number) {

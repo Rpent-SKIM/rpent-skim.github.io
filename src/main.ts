@@ -1,6 +1,6 @@
 import { requestDemoMarkup } from './request-demo';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
-import { simulationResultsMarkup } from './simulation-results';
+import { simulationResultsMarkup, simulationSummary } from './simulation-results';
 import { createPixelStack } from './pixel-stack';
 import './styles.css';
 import { createSiteMotion } from './site-motion';
@@ -19,8 +19,8 @@ const stageDuration = 3600;
 const phaseTime = (step: number) => (step * stageDuration / 1000).toFixed(1);
 const labels = { pending: 'Pending', current: 'Current', kept: 'Available', dropped: 'Dropped' };
 
-const groups = [
-  { title: 'Long-horizon LIBERO-10', numbers: [['−52.4%', 'Input tokens'], ['−24.4%', 'Latency'], ['+8.3 pp', 'Success rate']] },
+const groups: { title: string; numbers: string[][]; note?: string }[] = [
+  simulationSummary,
   { title: 'Real world', numbers: [['−71.9%', 'Input tokens'], ['−52.5%', 'Latency'], ['69.7% → 85.0%', 'Success rate']] },
 ];
 const comparisons = {
@@ -173,11 +173,12 @@ root.innerHTML = `
   <section class="shell section" id="results">
     <header class="section-head">
       <p class="eyebrow">Results</p><h2>Less context, higher task success.</h2>
-      <p class="section-intro">Long-horizon LIBERO-10 simulation and real-world evaluation from Section IV of the paper.</p>
+      <p class="section-intro">Simulation across LIBERO-PRO and RoboCasa365, plus real-world evaluation from Section IV of the paper.</p>
     </header>
     <div class="grid two">${groups.map(group => `
       <article class="panel results"><h3>${group.title}</h3>
         <dl>${group.numbers.map(([value, label]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+        ${group.note ? `<p>${group.note}</p>` : ''}
       </article>`).join('')}
     </div>
     ${simulationResultsMarkup}

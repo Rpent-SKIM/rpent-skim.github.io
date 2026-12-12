@@ -15,6 +15,8 @@ for (const asset of ['history.json', 'history_images.jpg', 'history_kept.jpg']) 
 }
 assert.ok(existsSync('assets/figure1-overview.png'), 'Missing paper teaser');
 const script = readFileSync('site-content/content.js', 'utf8');
+assert.match(script, /Simulation overall/);
+assert.doesNotMatch(script, /Long-horizon LIBERO-10/);
 assert.doesNotMatch(script, /Paired replay logs|Ten selected successful|simulation-log-cards/i);
 const simulations = ['libero', 'libero-mug', 'libero-bowl', 'libero-stove', 'libero-basket',
   'robocasa-fridge', 'robocasa-egg', 'robocasa-scrub', 'robocasa-toast', 'robocasa'];
