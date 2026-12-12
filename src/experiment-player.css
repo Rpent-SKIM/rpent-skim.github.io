@@ -128,6 +128,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+:where(#app) .experiment-panel .replay-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+:where(#app) .replay-play::before { width: 13px; height: 16px; margin-left: 3px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); content: ''; }
+:where(#app) .replay-play[aria-pressed="true"]::before { width: 13px; margin-left: 0; background: linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px, currentColor 9px); clip-path: none; }
 :where(#app) .replay-sim-pair .pixel-vessel figcaption { min-height: 0; margin-bottom: 8px; }
 :where(#app) .replay-log-chart {
   margin-top: 24px;
@@ -172,15 +175,6 @@
 :where(#app) .experiment-panel .replay-options { margin-top: 16px; }
 :where(#app) .experiment-panel .replay-options > details + details { margin-top: 8px; }
 :where(#app) .experiment-panel .replay-options .cost-scroll { margin-top: 10px; }
-@container (min-width: 875px) {
-  :where(#app) .experiment-layout {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(18px, 2vw, 28px);
-    align-items: start;
-  }
-  :where(#app) .experiment-log { padding-left: clamp(16px, 1.5vw, 26px); border-left: 1px solid var(--line); }
-  :where(#app) .experiment-log .replay-log-chart { margin: 0; padding: 0; border: 0; }
-}
 @media (max-width: 560px) {
   :where(#app) .experiment-tabs { gap: 5px; }
   :where(#app) .experiment-tab-icon { top: 5px; right: 5px; width: 19px; height: 19px; }

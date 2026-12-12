@@ -1,8 +1,6 @@
-:where(#app) .real-replay:not([data-comparing]) { max-width: 920px; }
-:where(#app) .real-replay-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-:where(#app) .real-replay-videos { display: grid; gap: 16px; }
-:where(#app) .real-replay[data-comparing] .real-replay-videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where(#app) .real-replay-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2vw, 16px); }
 :where(#app) .real-replay-videos figure { min-width: 0; margin: 0; }
+:where(#app) .real-replay-videos figure:only-child { grid-column: 1 / -1; }
 :where(#app) .real-replay-videos figcaption {
   display: flex;
   flex-wrap: wrap;
@@ -18,7 +16,6 @@
   font-size: 12.5px;
   white-space: nowrap;
 }
-:where(#app) .real-replay[data-comparing] figcaption { display: grid; justify-content: start; }
 :where(#app) .real-replay-videos video {
   display: block;
   width: 100%;
@@ -35,11 +32,3 @@
 }
 :where(#app) .real-replay-cues img { aspect-ratio: 16 / 9; object-fit: cover; }
 :where(#app) .real-replay .real-replay-note { margin-top: 14px; font-size: 14.5px; }
-:where(#app) .real-replay .real-replay-runs { display: none; }
-@media (max-width: 680px) {
-  :where(#app) .real-replay[data-comparing] .real-replay-videos { grid-template-columns: minmax(0, 1fr); }
-  :where(#app) .real-replay .real-replay-runs { display: flex; }
-  :where(#app) .real-replay [data-play-both],
-  :where(#app) .real-replay[data-run="0"] [data-run-panel="1"],
-  :where(#app) .real-replay[data-run="1"] [data-run-panel="0"] { display: none; }
-}

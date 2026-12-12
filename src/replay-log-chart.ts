@@ -35,15 +35,19 @@ export const replayLogChartMarkup = `
         ${Object.entries(logMetrics).map(([metric, label]) => `<button type="button" data-log-metric="${metric}">${label}</button>`).join('')}
       </div>
     </div>
-    <div class="replay-log-legend"></div>
-    <canvas height="232" role="img" aria-label="Cumulative request metrics up to the current video time"></canvas>
+    <div class="replay-log-plot">
+      <div class="replay-log-legend"></div>
+      <canvas height="232" role="img" aria-label="Cumulative request metrics up to the current video time"></canvas>
+    </div>
   </section>`;
 
 export function mountReplayLogChart(host: HTMLElement, runs: Run[], initialMetric: LogMetric = 'input') {
   const canvas = host.querySelector('canvas')!;
   const ctx = canvas.getContext('2d');
   const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-log-metric]')];
+  const plot = host.querySelector<HTMLElement>('.replay-log-plot')!;
   const legend = host.querySelector<HTMLElement>('.replay-log-legend')!;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   legend.innerHTML = runs.map(run => `<div style="--run-color:${run.color}"><span>${run.name}</span><strong></strong><small></small></div>`).join('');
   const entries = [...legend.querySelectorAll('div')].map(element => ({
     element,
@@ -51,6 +55,9 @@ export function mountReplayLogChart(host: HTMLElement, runs: Run[], initialMetri
     caption: element.querySelector('small')!,
   }));
   let metric = initialMetric;
+  let selectedMetric = initialMetric;
+  let metricGeneration = 0;
+  let transition: Animation | undefined;
   let times = runs.map(() => 0);
   let visible = runs.map(() => true);
   const duration = Math.max(...runs.map(run => run.duration));
@@ -153,14 +160,46 @@ export function mountReplayLogChart(host: HTMLElement, runs: Run[], initialMetri
     }
   }
 
-  function selectMetric(next: LogMetric) {
-    metric = next;
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.logMetric === metric)));
-    draw();
+  async function selectMetric(next: LogMetric, animate = true) {
+    const generation = ++metricGeneration;
+    selectedMetric = next;
+    transition?.cancel();
+    transition = undefined;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.logMetric === next)));
+    if (next === metric || !animate || reducedMotion.matches || typeof plot.animate !== 'function' || document.querySelector('#motion-toggle')?.getAttribute('aria-pressed') === 'true') {
+      metric = next;
+      draw();
+      return;
+    }
+    try {
+      transition = plot.animate([
+        { opacity: 1, transform: 'translateY(0)' },
+        { opacity: 0, transform: 'translateY(-8px)' },
+      ], { duration: 120, easing: 'ease-in', fill: 'forwards' });
+      await transition.finished;
+      if (generation !== metricGeneration) return;
+      metric = next;
+      draw();
+      transition.cancel();
+      transition = plot.animate([
+        { opacity: 0, transform: 'translateY(10px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' });
+      await transition.finished;
+    } catch {
+      if (generation !== metricGeneration) return;
+      metric = next;
+      draw();
+    }
+    if (generation === metricGeneration) {
+      transition?.cancel();
+      transition = undefined;
+    }
   }
-  buttons.forEach(button => button.addEventListener('click', () => selectMetric(button.dataset.logMetric as LogMetric)));
+  buttons.forEach(button => button.addEventListener('click', () => { void selectMetric(button.dataset.logMetric as LogMetric); }));
+  reducedMotion.addEventListener('change', () => { void selectMetric(selectedMetric, false); });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(draw).observe(canvas);
-  selectMetric(metric);
+  void selectMetric(metric, false);
   return (nextTimes: number[], nextVisibility = visible) => {
     times = nextTimes;
     visible = nextVisibility;

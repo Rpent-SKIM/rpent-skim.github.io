@@ -56,7 +56,7 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
         <video muted playsinline preload="metadata" aria-label="${names[i]} simulation recording" poster="${base}${i === 0 ? 'cover' : 'nc-cover'}.webp" src="${base}${run.mode}.mp4"></video>
         <p class="pixel-state" data-video-state></p>
       </figure>`).join('')}</div>
-      <div class="replay-scrub"><button class="button" id="${id}-stats-play" type="button" disabled>Play both runs</button><label for="${id}-time">Video time <output id="${id}-clock">0:00.0 / ${preciseClock(duration)}</output></label><input id="${id}-time" type="range" min="0" max="${duration}" step="0.05" value="0" disabled></div>
+      <div class="replay-scrub"><button class="button replay-play" id="${id}-stats-play" type="button" aria-label="播放" aria-pressed="false" disabled></button><label for="${id}-time"><output id="${id}-clock">0:00.0 / ${preciseClock(duration)}</output></label><input id="${id}-time" type="range" min="0" max="${duration}" step="0.05" value="0" aria-label="播放进度" disabled></div>
       <p class="replay-note" data-sync-error role="status" hidden></p>
       ${replayVideoRetryMarkup}
       </div>
@@ -121,7 +121,8 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
   function render(animate = false, force = false) {
     range.value = String(time);
     clockOutput.value = `${preciseClock(time)} / ${preciseClock(duration)}`;
-    play.textContent = playing ? 'Pause both runs' : time >= duration ? 'Replay both runs' : 'Play both runs';
+    play.setAttribute('aria-pressed', String(playing));
+    play.setAttribute('aria-label', playing ? '暂停' : time >= duration ? '重新播放' : '播放');
     const chapter = chapterTimes.filter(t => t <= time + .001).length - 1;
     chapterButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === chapter)));
     updateChart(durations.map(end => Math.min(time, end)));

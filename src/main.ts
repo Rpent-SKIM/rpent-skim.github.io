@@ -157,7 +157,7 @@ root.innerHTML = `
     </div>
   </section>
   ${experimentPlayerMarkup}
-  <section class="shell section" id="context">
+  <section class="shell section" id="context" hidden>
     <header class="section-head">
       <p class="eyebrow">Context Consumption</p><h2>Real-robot context consumption</h2>
       <p class="section-intro">Organize Tabletop / 12-Object Arrangement. Approximate totals for a single example reported in the paper (§IV-C).</p>

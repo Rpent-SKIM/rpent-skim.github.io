@@ -73,20 +73,15 @@ function realRobotReplayMarkup(id: RobotCaseId) {
       <p>${replay.description}</p>
     </header>
     <div class="experiment-layout">
-    <div class="real-replay" data-run="0">
-      ${runs.length > 1 ? `<div class="real-replay-tools">
-        <button class="button" type="button" data-compare aria-expanded="false" aria-controls="${id}-full">Compare with Full History</button>
-        <button class="button" type="button" data-play-both hidden>${edited ? 'Play both from cue' : 'Play both from start'}</button>
-        <div class="controls real-replay-runs" role="group" aria-label="Recording" hidden>
-          ${runs.map((run, i) => `<button type="button" data-run-choice="${i}" aria-pressed="${i === 0}">${run.name}</button>`).join('')}
-        </div>
-      </div>` : ''}
+    <div class="real-replay">
       <div class="real-replay-videos">
-        ${runs.map((run, i) => `<figure data-run-panel="${i}" ${i ? `id="${id}-full" hidden` : ''}>
-          <figcaption><strong>${run.name}</strong><span>${edited ? 'Original chapter' : 'Continuous chapter'} · ${replay.durations[i]}</span></figcaption>
-          <video controls muted playsinline preload="${i ? 'none' : 'metadata'}" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${run.file}.mp4"></video>
+        ${runs.map((run, i) => `<figure data-run-panel="${i}" ${i ? `id="${id}-full"` : ''}>
+          <figcaption><strong>${run.name}</strong><span>${replay.durations[i]}</span></figcaption>
+          <video controls muted playsinline preload="metadata" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${run.file}.mp4"></video>
         </figure>`).join('')}
       </div>
+      <div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false"></button></div>
+      <p class="replay-note" data-playback-error role="status" hidden>播放失败，请重试。</p>
       ${replayVideoRetryMarkup}
       ${edited ? `<div class="replay-frames real-replay-cues" role="group" aria-label="Jump to an action">
         ${cues.map((cue, i) => `<button type="button" aria-pressed="${i === 0}"><img src="${assets}${cue.image}" width="320" height="180" loading="lazy" alt=""><span>${cue.name}</span></button>`).join('')}
@@ -112,21 +107,15 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
   const runs = runModes.slice(0, realRobotCases[id].durations.length);
   const host = root.querySelector<HTMLElement>('.real-replay')!;
   const videos = [...host.querySelectorAll('video')];
-  const compare = host.querySelector<HTMLButtonElement>('[data-compare]')!;
   const playBoth = host.querySelector<HTMLButtonElement>('[data-play-both]')!;
-  const fullPanel = host.querySelector<HTMLElement>('[data-run-panel="1"]')!;
-  const runChoices = host.querySelector<HTMLElement>('.real-replay-runs')!;
-  const runButtons = [...host.querySelectorAll<HTMLButtonElement>('[data-run-choice]')];
+  const playbackError = host.querySelector<HTMLElement>('[data-playback-error]')!;
   const cueButtons = [...host.querySelectorAll<HTMLButtonElement>('.real-replay-cues button')];
-  const narrow = matchMedia('(max-width: 680px)');
-  let comparing = false;
-  let activeRun = 0;
+  let playGeneration = 0;
   let cueIndex = 0;
   let chart: ReturnType<typeof mountReplayLogChart> | undefined;
 
   function updateChart() {
-    chart?.(videos.map(video => video.currentTime), videos.map((_, i) =>
-      comparing && !narrow.matches || i === activeRun));
+    chart?.(videos.map(video => video.currentTime));
   }
 
   function updateCue(index: number) {
@@ -142,58 +131,39 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
   }
 
   function pause() {
+    playGeneration++;
     videos.forEach(video => video.pause());
+    updatePlayButton();
   }
-
-  compare?.addEventListener('click', () => {
-    pause();
-    comparing = !comparing;
-    activeRun = 0;
-    host.dataset.run = '0';
-    host.toggleAttribute('data-comparing', comparing);
-    compare.setAttribute('aria-expanded', String(comparing));
-    compare.textContent = comparing ? 'Close comparison' : 'Compare with Full History';
-    fullPanel.hidden = !comparing;
-    playBoth.hidden = !comparing;
-    runChoices.hidden = !comparing;
-    runButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === 0)));
-    seek(0);
-    if (comparing && !narrow.matches) seek(1);
-  });
-
-  runButtons.forEach((button, run) => button.addEventListener('click', () => {
-    if (run === activeRun) return;
-    pause();
-    activeRun = run;
-    host.dataset.run = String(run);
-    runButtons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === run)));
-    seek(run);
-  }));
 
   cueButtons.forEach((button, index) => button.addEventListener('click', () => {
     pause();
     updateCue(index);
-    if (comparing && !narrow.matches) {
-      seek(0);
-      seek(1);
-    } else {
-      seek(activeRun);
-    }
+    videos.forEach((_, run) => seek(run));
   }));
 
   function updatePlayButton() {
-    if (playBoth) playBoth.textContent = videos.some(video => !video.paused && !video.ended) ? 'Pause both' : id === 'real-robot' ? 'Play both from cue' : 'Play both from start';
+    const playing = videos.some(video => !video.paused && !video.ended);
+    playBoth.setAttribute('aria-pressed', String(playing));
+    playBoth.setAttribute('aria-label', playing ? '暂停' : videos.every(video => video.ended) ? '重新播放' : '播放');
   }
 
-  playBoth?.addEventListener('click', () => {
-    if (videos.some(video => !video.paused && !video.ended)) {
+  playBoth.addEventListener('click', async () => {
+    if (playBoth.getAttribute('aria-pressed') === 'true') {
       pause();
       return;
     }
-    videos.forEach((video, run) => {
-      seek(run);
-      void video.play().catch(updatePlayButton);
-    });
+    if (videos.every(video => video.ended)) videos.forEach((_, run) => seek(run));
+    playbackError.hidden = true;
+    playBoth.setAttribute('aria-pressed', 'true');
+    playBoth.setAttribute('aria-label', '暂停');
+    const generation = ++playGeneration;
+    try {
+      await Promise.all(videos.filter(video => !video.ended).map(video => video.play()));
+    } catch {
+      if (generation === playGeneration) { pause(); playbackError.hidden = false; }
+    }
+    if (generation === playGeneration) updatePlayButton();
   });
 
   videos.forEach((video, run) => {
@@ -201,13 +171,12 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
     for (const event of ['loadedmetadata', 'seeking', 'seeked', 'ended']) video.addEventListener(event, updateChart);
     video.addEventListener('timeupdate', () => {
       updateChart();
-      if (id !== 'real-robot' || run !== (narrow.matches ? activeRun : 0) || video.seeking) return;
+      if (id !== 'real-robot' || run !== 0 || video.seeking) return;
       const nextCue = cues.reduce((last, cue, i) => cue.times[run] <= video.currentTime ? i : last, 0);
       if (nextCue !== cueIndex) updateCue(nextCue);
     });
   });
   mountReplayVideoRetry(root, videos, pause);
-  narrow.addEventListener?.('change', () => { pause(); updateChart(); });
   const chartHost = root.querySelector<HTMLElement>('[data-robot-log]')!;
   fetch(`${assets}request-log.json`).then(async response => {
     if (!response.ok) throw new Error('Could not load robot request log');

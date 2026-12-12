@@ -96,6 +96,10 @@ for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 
 }
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
 assert.match(script, /role="tabpanel"/);
+assert.match(script, /id="context" hidden/);
+assert.match(script, /class="button replay-play"/);
+assert.match(script, /class="replay-log-plot"/);
+assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
 for (const section of ['glance', 'memory-flow', 'method', 'experiments', 'context', 'results', 'conclusion']) {
   assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);
