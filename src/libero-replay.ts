@@ -67,20 +67,24 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
       </div>
       </div>
       <div class="replay-options">
-      <details class="replay-more"><summary>Explore memory over time and replay checkpoints</summary>
+      <button class="button" type="button" data-information-open aria-haspopup="dialog" aria-controls="${id}-information">More information</button>
+      <dialog class="replay-information-dialog" id="${id}-information" aria-labelledby="${id}-information-title">
+      <header class="replay-information-header"><h3 id="${id}-information-title">More information</h3><button class="button replay-information-close" type="button" data-information-close aria-label="关闭" autofocus><span aria-hidden="true">×</span></button></header>
+      <div class="replay-information-content">
+      <div>
       <section class="memory-flow replay-memory" aria-labelledby="${id}-memory-title">
-        <header class="memory-flow-header"><h3 id="${id}-memory-title">Memory over time</h3><span class="replay-tag">Synced to the video above</span></header>
+        <header class="memory-flow-header"><h3 id="${id}-memory-title">Memory over time</h3><span class="replay-tag">Synced to playback</span></header>
         <p class="replay-note">Up to 12 sampled image groups per run, labeled by the action where they first appear in the request log. A card stays visible when the current request includes an image from that group. Omitted cards dissolve, and the final request’s retained groups form a stack. Thumbnails use corresponding video stills.</p>
         <ul class="replay-memory-key"><li>◇ Not yet observed</li><li>▣ Included</li><li>▧ Not included</li></ul>
         <div class="memory-flow-methods">${data.runs.map((run, i) => memoryLaneMarkup(memory[run.mode], names[i], `${id}-${i}`, step => `${base}${run.mode}-obs-${step}.jpg`)).join('')}</div>
-        <p class="replay-note">The token badge shows the current request. The chart above shows cumulative usage.</p>
+        <p class="replay-note">The token badge shows the current request. The main chart shows cumulative usage.</p>
       </section>
       <div class="replay-head replay-history"><div><p class="eyebrow">Task History</p><h3>Jump to a recorded moment</h3></div><span class="replay-tag">Full History thumbnails · shared video clock</span></div>
       <div class="replay-frames">${chapterTimes.map((t, i) => `<button type="button" data-chapter="${t}" aria-pressed="${i === 0}" disabled><img width="256" height="256" src="${base}frame-${t}.jpg" alt="" loading="lazy"><span>${t === 0 ? 'Initial scene' : i === chapterTimes.length - 1 ? 'Final scene' : `Checkpoint ${String(i).padStart(2, '0')}`} <b>${clock(t)}</b></span></button>`).join('')}</div>
-      </details>
-      <details><summary id="${id}-request-log">View request data (${requestCount} rows)</summary><div class="cost-scroll" role="region" aria-label="Request data" tabindex="0">
-      <table class="cost-table"><thead><tr>${['Run', 'Request', 'Latest action', estimatedAlignment ? 'Estimated video time' : 'Video time', 'Input tokens', 'Cached input', 'Output tokens', 'Latency'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${data.runs.map((run, r) => run.requests.map((row, i) => `<tr><th scope="row">${names[r]}</th><td>${i + 1}</td><td>${row.step ?? '—'}</td><td>${row.step === null ? 'Setup' : `${(maps[r].endFrames[row.step] / maps[r].fps).toFixed(2)} s`}</td><td>${tokenValue(row.input)}</td><td>${tokenValue(row.cached)}</td><td>${tokenValue(row.output)}</td><td>${latencySeconds(row.latency)}</td></tr>`).join('')).join('')}</tbody></table></div></details>
-      <details><summary>Episode totals</summary>
+      </div>
+      <section aria-labelledby="${id}-request-log"><h3 id="${id}-request-log">Request data (${requestCount} rows)</h3><div class="cost-scroll" role="region" aria-label="Request data" tabindex="0">
+      <table class="cost-table"><thead><tr>${['Run', 'Request', 'Latest action', estimatedAlignment ? 'Estimated video time' : 'Video time', 'Input tokens', 'Cached input', 'Output tokens', 'Latency'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${data.runs.map((run, r) => run.requests.map((row, i) => `<tr><th scope="row">${names[r]}</th><td>${i + 1}</td><td>${row.step ?? '—'}</td><td>${row.step === null ? 'Setup' : `${(maps[r].endFrames[row.step] / maps[r].fps).toFixed(2)} s`}</td><td>${tokenValue(row.input)}</td><td>${tokenValue(row.cached)}</td><td>${tokenValue(row.output)}</td><td>${latencySeconds(row.latency)}</td></tr>`).join('')).join('')}</tbody></table></div></section>
+      <section aria-labelledby="${id}-totals-title"><h3 id="${id}-totals-title">Episode totals</h3>
       <div class="cost-scroll" role="region" aria-label="Episode totals" tabindex="0"><table class="cost-table"><thead><tr><th scope="col">Metric</th>${names.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${[
         ['Task outcome', ...data.runs.map(r => r.success ? 'Success' : 'Failure')],
         ['Robot actions', ...data.runs.map(r => r.steps)], ['Model requests', ...data.runs.map(r => r.requests.length)],
@@ -91,7 +95,9 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
         ['Task wall-clock duration', ...data.runs.map(r => `${r.duration.toFixed(2)} s`)],
       ].map(([label, a, b]) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>
       <p class="replay-note">Both runs start with the same task and seed. Totals reflect each run’s request count and usage per request.</p>
-      </details>
+      </section>
+      </div>
+      </dialog>
       </div>
     </div>`;
   host.querySelector('[data-instruction]')!.textContent = data.task;
@@ -101,6 +107,8 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
   const range = host.querySelector<HTMLInputElement>(`#${id}-time`)!;
   const clockOutput = host.querySelector<HTMLOutputElement>(`#${id}-clock`)!;
   const play = host.querySelector<HTMLButtonElement>(`#${id}-stats-play`)!;
+  const information = host.querySelector<HTMLDialogElement>('.replay-information-dialog')!;
+  const informationOpen = host.querySelector<HTMLButtonElement>('[data-information-open]')!;
   const error = host.querySelector<HTMLElement>('[data-sync-error]')!;
   const videoStates = [...host.querySelectorAll<HTMLElement>('[data-video-state]')];
   const memoryPainters = [...host.querySelectorAll<HTMLElement>('.replay-memory .memory-flow-method')].map((lane, i) => createReplayMemory(lane, memory[data.runs[i].mode]));
@@ -201,6 +209,17 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
   });
   range.addEventListener('input', () => seek(range.valueAsNumber));
   chapterButtons.forEach(button => button.addEventListener('click', () => seek(Number(button.dataset.chapter))));
+  informationOpen.addEventListener('click', () => {
+    if (information.open) return;
+    information.showModal();
+    render(false, true);
+  });
+  information.querySelector('[data-information-close]')!.addEventListener('click', () => information.close());
+  information.addEventListener('click', event => {
+    if (event.target !== information) return;
+    const bounds = information.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) information.close();
+  });
   motion.addEventListener('change', () => render());
   pageMotion?.addEventListener('click', () => {
     if (pageMotion.getAttribute('aria-pressed') === 'true' && playing) seek(leader.currentTime);
@@ -208,6 +227,9 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) seek(leader.currentTime); });
   render(); ready();
   return {
-    stop: () => { if (playing) seek(leader.currentTime); },
+    stop: () => {
+      if (playing) seek(leader.currentTime);
+      information.close();
+    },
   };
 }

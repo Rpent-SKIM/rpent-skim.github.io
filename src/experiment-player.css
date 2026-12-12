@@ -173,8 +173,51 @@
 }
 :where(#app) .experiment-panel .replay-video-retry .replay-note { margin: 0; }
 :where(#app) .experiment-panel .replay-options { margin-top: 16px; }
-:where(#app) .experiment-panel .replay-options > details + details { margin-top: 8px; }
 :where(#app) .experiment-panel .replay-options .cost-scroll { margin-top: 10px; }
+:root:has(.replay-information-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+:where(#app) .replay-information-dialog {
+  width: min(960px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(86vh, 900px);
+  max-height: min(86dvh, 900px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--tile);
+  color: var(--ink);
+  box-shadow: 0 28px 100px rgba(45, 38, 26, .24);
+}
+:where(#app) .replay-information-dialog[open] { display: flex; flex-direction: column; }
+:where(#app) .replay-information-dialog::backdrop { background: rgba(35, 32, 27, .58); }
+:where(#app) .replay-information-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(18px, 3vw, 30px);
+  border-bottom: 1px solid var(--line);
+}
+:where(#app) .replay-information-header h3 { margin: 0; }
+:where(#app) .replay-information-header .replay-information-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font: 400 28px/1 var(--body);
+}
+:where(#app) .replay-information-content {
+  min-height: 0;
+  padding: clamp(18px, 3vw, 30px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:where(#app) .replay-information-content > * + * { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+:where(#app) .replay-information-content .replay-memory { margin-top: 0; padding-top: 0; border-top: 0; }
 @media (max-width: 560px) {
   :where(#app) .experiment-tabs { gap: 5px; }
   :where(#app) .experiment-tab-icon { top: 5px; right: 5px; width: 19px; height: 19px; }

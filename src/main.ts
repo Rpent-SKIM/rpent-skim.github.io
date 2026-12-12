@@ -425,6 +425,8 @@ function revealContentFragment() {
   revealExperiment(fragment);
   const target = document.getElementById(fragment);
   if (!target || !root?.contains(target)) return;
+  const information = target.closest<HTMLDialogElement>('.replay-information-dialog');
+  if (information && !information.open) information.parentElement?.querySelector<HTMLButtonElement>('[data-information-open]')?.click();
   for (let parent = target.parentElement; parent && parent !== root; parent = parent.parentElement) {
     if (parent instanceof HTMLDetailsElement) parent.open = true;
   }

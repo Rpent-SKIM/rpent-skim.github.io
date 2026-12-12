@@ -99,6 +99,9 @@ assert.match(script, /role="tabpanel"/);
 assert.match(script, /id="context" hidden/);
 assert.match(script, /class="button replay-play"/);
 assert.match(script, /class="replay-log-plot"/);
+assert.match(script, /class="replay-information-dialog"/);
+assert.match(script, />More information<\/button>/);
+assert.doesNotMatch(script, /<details class="replay-more"|<summary[^>]*>View request data/);
 assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
 for (const section of ['glance', 'memory-flow', 'method', 'experiments', 'context', 'results', 'conclusion']) {
