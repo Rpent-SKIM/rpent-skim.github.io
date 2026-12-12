@@ -29,15 +29,15 @@ export function cumulativeLog(requests: LogUsage[], times: number[]) {
 
 export const replayLogChartMarkup = `
   <section class="replay-log-chart" aria-label="Synchronized request log">
+    <div class="replay-log-plot">
+      <canvas height="180" role="img" aria-label="Cumulative request metrics up to the current video time"></canvas>
+      <div class="replay-log-legend"></div>
+    </div>
     <div class="replay-log-head">
       <h4>Request log over time</h4>
       <div class="controls" role="group" aria-label="Chart metric">
         ${Object.entries(logMetrics).map(([metric, label]) => `<button type="button" data-log-metric="${metric}">${label}</button>`).join('')}
       </div>
-    </div>
-    <div class="replay-log-plot">
-      <div class="replay-log-legend"></div>
-      <canvas height="232" role="img" aria-label="Cumulative request metrics up to the current video time"></canvas>
     </div>
   </section>`;
 

@@ -1,5 +1,5 @@
 import './libero-replay.css';
-import { mountReplayVideoRetry, replayVideoRetryMarkup } from './replay-media';
+import { mountReplayAutoplay, mountReplayVideoRetry, preciseClock, replayVideoRetryMarkup } from './replay-media';
 import { createReplayMemory, memoryLaneMarkup, type ReplayMemory } from './replay-memory';
 import { cumulativeLog, mountReplayLogChart, replayLogChartMarkup, type LogMetric } from './replay-log-chart';
 
@@ -24,10 +24,6 @@ export const replayCases = {
   'robocasa-toast': { label: 'RoboCasa · Toast & serve', title: 'Toast the bread. Bring it to the table.', eyebrow: 'RoboCasa · Composite-Seen · Agent-as-Policy · Seed 3', chapters: [0, 17.43, 34.87, 52.3, 69.73, 87.17, 104.55] },
   robocasa: { label: 'RoboCasa · Cutting station', title: 'Set up the cutting station.', eyebrow: 'RoboCasa · Composite-Seen · Policy Orchestration · Seed 2', chapters: [0, 39.06, 78.12, 117.17, 156.23, 195.29, 234.3] },
 } as const;
-const preciseClock = (t: number) => {
-  const tenths = Math.floor(t * 10 + .001);
-  return `${Math.floor(tenths / 600)}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
-};
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof replayCases) {
   const { title, eyebrow, chapters: chapterTimes } = replayCases[id];
@@ -46,7 +42,7 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
   const hasMissingUsage = data.runs.some((run, i) => usageCoverage[i] < run.requests.length);
   const estimatedAlignment = maps.some(map => map.alignment === 'estimated');
   host.innerHTML = `
-    <div class="panel replay-panel">
+    <div class="replay-panel">
       <header class="experiment-case-heading"><p class="eyebrow">${eyebrow}</p>
       <h3 id="${id}-title">${title}</h3><p data-instruction></p>${data.model ? `<p class="replay-note">Model · ${data.model}</p>` : ''}</header>
       <div class="experiment-layout">
@@ -54,14 +50,15 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
       <div class="pixel-vessels replay-sim-pair">${data.runs.map((run, i) => `<figure class="pixel-vessel pixel-vessel-${i}">
         <figcaption><span class="pixel-key" aria-hidden="true"></span><strong>${names[i]}</strong></figcaption>
         <video muted playsinline preload="metadata" aria-label="${names[i]} simulation recording" poster="${base}${i === 0 ? 'cover' : 'nc-cover'}.webp" src="${base}${run.mode}.mp4"></video>
-        <p class="pixel-state" data-video-state></p>
       </figure>`).join('')}</div>
-      <div class="replay-scrub"><button class="button replay-play" id="${id}-stats-play" type="button" aria-label="播放" aria-pressed="false" disabled></button><label for="${id}-time"><output id="${id}-clock">0:00.0 / ${preciseClock(duration)}</output></label><input id="${id}-time" type="range" min="0" max="${duration}" step="0.05" value="0" aria-label="播放进度" disabled></div>
-      <p class="replay-note" data-sync-error role="status" hidden></p>
-      ${replayVideoRetryMarkup}
       </div>
       <div class="experiment-log">
       ${replayLogChartMarkup}
+      </div>
+      <div class="experiment-playback">
+      <div class="replay-scrub"><button class="button replay-play" id="${id}-stats-play" type="button" aria-label="播放" aria-pressed="false" disabled></button><label for="${id}-time"><output id="${id}-clock">0:00.0 / ${preciseClock(duration)}</output></label><input id="${id}-time" type="range" min="0" max="${duration}" step="0.05" value="0" aria-label="播放进度" disabled></div>
+      <p class="replay-note" data-sync-error role="status" hidden></p>
+      ${replayVideoRetryMarkup}
       <p class="replay-note">${estimatedAlignment ? 'Estimated video alignment. Unreported internal action frames are fitted to each recording’s length. ' : ''}Requests are grouped at the end of their logged action. Setup requests appear at 0:00. Token counts and summed model request latency come from the request logs. The recordings omit model waiting time.</p>
       ${hasMissingUsage ? `<p class="replay-note">Token usage reported: ${data.runs.map((run, i) => `${names[i]} ${usageCoverage[i]}/${run.requests.length}`).join(' · ')}. Latency includes all requests.</p>` : ''}
       </div>
@@ -110,7 +107,6 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
   const information = host.querySelector<HTMLDialogElement>('.replay-information-dialog')!;
   const informationOpen = host.querySelector<HTMLButtonElement>('[data-information-open]')!;
   const error = host.querySelector<HTMLElement>('[data-sync-error]')!;
-  const videoStates = [...host.querySelectorAll<HTMLElement>('[data-video-state]')];
   const memoryPainters = [...host.querySelectorAll<HTMLElement>('.replay-memory .memory-flow-method')].map((lane, i) => createReplayMemory(lane, memory[data.runs[i].mode]));
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pageMotion = document.querySelector<HTMLButtonElement>('#motion-toggle');
@@ -136,11 +132,9 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
     updateChart(durations.map(end => Math.min(time, end)));
     data.runs.forEach((run, i) => {
       const done = requestTimes[i].filter(t => t <= time + .001).length;
-      const actions = actionTimes[i].filter(t => t <= time + .001).length - 1;
       const finished = time >= durations[i];
       const row = run.requests[done - 1];
       memoryPainters[i](done, row?.step ?? null, row?.input ?? undefined, finished, animate && !motion.matches && pageMotion?.getAttribute('aria-pressed') !== 'true', force || !animate);
-      videoStates[i].textContent = finished ? `Final frame · ${preciseClock(durations[i])}` : `${actions} / ${run.steps} actions completed`;
     });
   }
 
@@ -160,7 +154,7 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
     play.disabled = range.disabled = !enabled;
     chapterButtons.forEach(button => { button.disabled = !enabled; });
   }
-  play.addEventListener('click', async () => {
+  async function togglePlayback() {
     if (playing) { time = leader.currentTime; seek(time); return; }
     if (time >= duration) seek(0);
     else seek(time);
@@ -173,7 +167,8 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
     } catch {
       if (generation === playGeneration) { pause(); render(); reportFailure('Playback could not start. Try playing again.'); }
     }
-  });
+  }
+  play.addEventListener('click', () => { void togglePlayback(); });
   leader.addEventListener('timeupdate', () => {
     if (!playing) return;
     time = leader.currentTime;
@@ -226,6 +221,7 @@ export async function mountRecordedReplay(host: HTMLElement, id: keyof typeof re
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) seek(leader.currentTime); });
   render(); ready();
+  mountReplayAutoplay(host, videos, play, togglePlayback);
   return {
     stop: () => {
       if (playing) seek(leader.currentTime);

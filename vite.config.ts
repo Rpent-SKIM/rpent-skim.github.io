@@ -10,7 +10,7 @@ export default defineConfig({
       order: 'pre',
       handler(html) {
         return html
-          .replace('<link rel="stylesheet" href="./site-content/content.css">', '')
+          .replace(/<link rel="stylesheet" href="\.\/site-content\/content\.css(?:\?[^"]*)?">/, '')
           .replace('./site-content/content.js', '/src/main.ts');
       },
     },

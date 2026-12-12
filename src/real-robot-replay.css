@@ -20,15 +20,14 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--night);
   object-fit: contain;
 }
-:where(#app) .real-replay .real-replay-cues {
+:where(#app) .real-replay-cues {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 600px;
   margin-top: 16px;
 }
 :where(#app) .real-replay-cues img { aspect-ratio: 16 / 9; object-fit: cover; }
-:where(#app) .real-replay .real-replay-note { margin-top: 14px; font-size: 14.5px; }
+:where(#app) .real-replay-note { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }

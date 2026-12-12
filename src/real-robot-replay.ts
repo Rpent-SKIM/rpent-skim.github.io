@@ -1,5 +1,5 @@
 import './real-robot-replay.css';
-import { mountReplayVideoRetry, replayVideoRetryMarkup } from './replay-media';
+import { mountReplayAutoplay, mountReplayVideoRetry, preciseClock, replayVideoRetryMarkup } from './replay-media';
 import { mountReplayLogChart, replayLogChartMarkup, type LogPoint } from './replay-log-chart';
 
 type RobotCase = {
@@ -66,32 +66,34 @@ function realRobotReplayMarkup(id: RobotCaseId) {
   const runs = runModes.slice(0, replay.durations.length);
   const edited = id === 'real-robot';
   return `
-  <div class="panel robot-replay-panel">
+  <div class="robot-replay-panel">
     <header class="experiment-case-heading">
       <p class="eyebrow">Real-robot replay · Task 7 · ${replay.stage}</p>
       <h3 id="${id}-title">${replay.title}</h3>
       <p>${replay.description}</p>
     </header>
     <div class="experiment-layout">
-    <div class="real-replay">
+    <div class="real-replay experiment-media">
       <div class="real-replay-videos">
         ${runs.map((run, i) => `<figure data-run-panel="${i}" ${i ? `id="${id}-full"` : ''}>
           <figcaption><strong>${run.name}</strong><span>${replay.durations[i]}</span></figcaption>
-          <video controls muted playsinline preload="metadata" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${run.file}.mp4"></video>
+          <video muted playsinline preload="metadata" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${run.file}.mp4"></video>
         </figure>`).join('')}
       </div>
-      <div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false"></button></div>
-      <p class="replay-note" data-playback-error role="status" hidden>播放失败，请重试。</p>
-      ${replayVideoRetryMarkup}
-      ${edited ? `<div class="replay-frames real-replay-cues" role="group" aria-label="Jump to an action">
-        ${cues.map((cue, i) => `<button type="button" aria-pressed="${i === 0}"><img src="${assets}${cue.image}" width="320" height="180" loading="lazy" alt=""><span>${cue.name}</span></button>`).join('')}
-      </div>` : ''}
-      <p class="real-replay-note">${edited ? 'Edited excerpts at original speed. Cuts skip intervening portions of each recording.' : 'Continuous chapter at original speed.'}</p>
     </div>
     <div class="experiment-log">
       <div data-robot-log><p role="status">Loading request log…</p></div>
+    </div>
+    <div class="experiment-playback">
+      <div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false" disabled></button><label for="${id}-time"><output data-replay-clock>0:00.0</output></label><input id="${id}-time" type="range" min="0" max="0" step="0.05" value="0" aria-label="播放进度" disabled></div>
+      <p class="replay-note" data-playback-error role="status" hidden>播放失败，请重试。</p>
+      ${replayVideoRetryMarkup}
       <p class="replay-note">${edited ? 'Log times are approximately aligned to the original recording. Dashed lines mark cuts. The totals include recorded requests before and between the excerpts.' : 'Log times are approximately aligned to the recording. Cumulative totals include requests before this chapter. Each comparison starts at the same subtask in its own run.'}</p>
       <p class="replay-note" data-usage-note hidden></p>
+      <p class="real-replay-note">${edited ? 'Edited excerpts at original speed. Cuts skip intervening portions of each recording.' : 'Continuous chapter at original speed.'}</p>
+      ${edited ? `<div class="replay-frames real-replay-cues" role="group" aria-label="Jump to an action">
+        ${cues.map((cue, i) => `<button type="button" aria-pressed="${i === 0}"><img src="${assets}${cue.image}" width="320" height="180" loading="lazy" alt=""><span>${cue.name}</span></button>`).join('')}
+      </div>` : ''}
     </div>
     </div>
   </div>`;
@@ -105,17 +107,26 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
   root.innerHTML = realRobotReplayMarkup(id);
   const assets = `./assets/replays/${id}/`;
   const runs = runModes.slice(0, realRobotCases[id].durations.length);
-  const host = root.querySelector<HTMLElement>('.real-replay')!;
-  const videos = [...host.querySelectorAll('video')];
-  const playBoth = host.querySelector<HTMLButtonElement>('[data-play-both]')!;
-  const playbackError = host.querySelector<HTMLElement>('[data-playback-error]')!;
-  const cueButtons = [...host.querySelectorAll<HTMLButtonElement>('.real-replay-cues button')];
+  const videos = [...root.querySelectorAll('video')];
+  const playBoth = root.querySelector<HTMLButtonElement>('[data-play-both]')!;
+  const range = root.querySelector<HTMLInputElement>('.replay-scrub input')!;
+  const clock = root.querySelector<HTMLOutputElement>('[data-replay-clock]')!;
+  const playbackError = root.querySelector<HTMLElement>('[data-playback-error]')!;
+  const cueButtons = [...root.querySelectorAll<HTMLButtonElement>('.real-replay-cues button')];
   let playGeneration = 0;
   let cueIndex = 0;
   let chart: ReturnType<typeof mountReplayLogChart> | undefined;
 
   function updateChart() {
     chart?.(videos.map(video => video.currentTime));
+    const duration = Math.max(...videos.map(video => Number.isFinite(video.duration) ? video.duration : 0));
+    const time = Math.max(...videos.map(video => video.currentTime));
+    range.max = String(duration);
+    range.value = String(time);
+    clock.value = `${preciseClock(time)} / ${preciseClock(duration)}`;
+    const ready = videos.every(video => video.readyState >= 1 && !video.error);
+    playBoth.disabled = range.disabled = !ready;
+    cueButtons.forEach(button => { button.disabled = !ready; });
   }
 
   function updateCue(index: number) {
@@ -148,7 +159,7 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
     playBoth.setAttribute('aria-label', playing ? '暂停' : videos.every(video => video.ended) ? '重新播放' : '播放');
   }
 
-  playBoth.addEventListener('click', async () => {
+  async function togglePlayback() {
     if (playBoth.getAttribute('aria-pressed') === 'true') {
       pause();
       return;
@@ -164,11 +175,18 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
       if (generation === playGeneration) { pause(); playbackError.hidden = false; }
     }
     if (generation === playGeneration) updatePlayButton();
+  }
+  playBoth.addEventListener('click', () => { void togglePlayback(); });
+  range.addEventListener('input', () => {
+    const time = range.valueAsNumber;
+    pause();
+    videos.forEach(video => { video.currentTime = Math.min(time, video.duration); });
+    updateChart();
   });
 
   videos.forEach((video, run) => {
     for (const event of ['play', 'pause', 'ended']) video.addEventListener(event, updatePlayButton);
-    for (const event of ['loadedmetadata', 'seeking', 'seeked', 'ended']) video.addEventListener(event, updateChart);
+    for (const event of ['loadedmetadata', 'seeking', 'seeked', 'ended', 'error']) video.addEventListener(event, updateChart);
     video.addEventListener('timeupdate', () => {
       updateChart();
       if (id !== 'real-robot' || run !== 0 || video.seeking) return;
@@ -196,5 +214,7 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
     chartHost.innerHTML = '<p role="status">The request log could not load. Refresh the page to retry.</p>';
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  updateChart();
+  mountReplayAutoplay(root, videos, playBoth, togglePlayback);
   return pause;
 }

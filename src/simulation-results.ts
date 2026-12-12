@@ -56,7 +56,7 @@ function formatAverageChange(metric: 1 | 2 | 3) {
 }
 
 export const simulationSummary = {
-  title: 'Simulation overall',
+  title: 'Simulation',
   numbers: [
     [formatAverageChange(2), 'Input tokens'],
     [formatAverageChange(3), 'Latency'],

@@ -131,10 +131,13 @@
 :where(#app) .experiment-panel .replay-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
 :where(#app) .replay-play::before { width: 13px; height: 16px; margin-left: 3px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); content: ''; }
 :where(#app) .replay-play[aria-pressed="true"]::before { width: 13px; margin-left: 0; background: linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px, currentColor 9px); clip-path: none; }
+:where(#app) .experiment-media .replay-sim-pair { margin: 0; }
+:where(#app) .replay-sim-pair .pixel-vessel { padding: 0; border: 0; border-radius: 0; background: transparent; }
 :where(#app) .replay-sim-pair .pixel-vessel figcaption { min-height: 0; margin-bottom: 8px; }
+:where(#app) .replay-sim-pair .pixel-vessel video { border: 0; }
 :where(#app) .replay-log-chart {
-  margin-top: 24px;
-  padding-top: 18px;
+  margin-top: 10px;
+  padding-top: 0;
   border-top: 1px solid var(--line);
 }
 :where(#app) .replay-log-head {
@@ -143,13 +146,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
+  margin-top: 10px;
 }
 :where(#app) .replay-log-head h4 { margin: 0; font: 650 20px/1.25 var(--display); }
 :where(#app) .replay-log-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  margin: 14px 0 10px;
+  margin: 8px 0 6px;
   font: 500 13.5px/1.4 var(--mono);
 }
 :where(#app) .replay-log-legend > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 8px; }
@@ -158,10 +162,8 @@
 :where(#app) .replay-log-chart canvas {
   display: block;
   width: 100%;
-  height: 232px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--night);
+  height: 180px;
+  background: transparent;
 }
 :where(#app) .experiment-panel .replay-note { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
 :where(#app) .replay-video-retry {
@@ -222,7 +224,6 @@
   :where(#app) .experiment-tabs { gap: 5px; }
   :where(#app) .experiment-tab-icon { top: 5px; right: 5px; width: 19px; height: 19px; }
   :where(#app) .experiment-tab-icon::before { width: 6px; height: 8px; }
-  :where(#app) .experiment-panel .panel { padding: 14px; }
-  :where(#app) .replay-log-chart canvas { height: 204px; }
+  :where(#app) .replay-log-chart canvas { height: 164px; }
   :where(#app) .replay-log-head .controls button { padding-inline: 8px; }
 }
