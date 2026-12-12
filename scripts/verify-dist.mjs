@@ -96,7 +96,8 @@ for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 
 }
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
 assert.match(script, /role="tabpanel"/);
-for (const section of ['glance', 'memory-flow', 'method', 'task-library', 'experiments', 'context', 'results', 'conclusion']) {
+assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
+for (const section of ['glance', 'memory-flow', 'method', 'experiments', 'context', 'results', 'conclusion']) {
   assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);
 }
 console.log('Verified the static intro, content assets and migrated sections.');

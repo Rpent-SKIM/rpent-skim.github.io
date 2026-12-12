@@ -1,6 +1,4 @@
 import './motion.css';
-import { createTabletopScene } from './tabletop';
-import { createStageLibrary } from './stage-library';
 import { createMemoryFlow } from './memory-flow';
 import { createRecordSelection } from './record-selection';
 import { mountRequestDemo } from './request-demo';
@@ -15,9 +13,6 @@ const smooth = (value: number) => { const t = clamp(value); return t * t * (3 - 
 function createMotionRuntime(root: HTMLElement) {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const button = root.querySelector<HTMLButtonElement>('#motion-toggle')!;
-  const source = document.createElement('canvas');
-  const render = createTabletopScene(source, 1);
-  const frames = new Map<number, HTMLCanvasElement>();
   const watched = new Map<Element, { draw: Draw; visible: boolean }>();
   let userPaused = false;
   let request = 0;
@@ -63,20 +58,6 @@ function createMotionRuntime(root: HTMLElement) {
       observer?.observe(element);
       // The initial frame also provides a complete static view when observers are unavailable.
       draw(time, 0);
-    },
-    frame(position: number) {
-      const key = Math.round(clamp(position, 0, 9) * 30);
-      let frame = frames.get(key);
-      if (!frame) {
-        render(key / 30);
-        frame = document.createElement('canvas');
-        frame.width = 820;
-        frame.height = 420;
-        frame.getContext('2d')!.drawImage(source, 0, 0);
-        frames.set(key, frame);
-        if (frames.size > 16) frames.delete(frames.keys().next().value!);
-      }
-      return frame;
     },
   };
 }
@@ -186,7 +167,6 @@ export function createSiteMotion(root: HTMLElement, images: SceneImage[]) {
   createGlyphs(root, motion);
   createRecordSelection(root, motion);
   createReveals(root, motion);
-  createStageLibrary(root, images, motion);
   const updateMemoryFlow = createMemoryFlow(root, images, motion);
 
   const preview = root.querySelector<HTMLImageElement>('#memory-image')!;
