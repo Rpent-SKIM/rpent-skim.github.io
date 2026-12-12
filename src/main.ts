@@ -38,7 +38,7 @@ root.innerHTML = `
     <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
   </div></header>
   <section class="shell section" id="glance" aria-labelledby="glance-title">
-    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">Watch memory blocks collect, then follow the same history through Full, Sliding Window and NC as each request takes shape.</p></header>
+    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">Watch memory blocks collect, then follow the same history through Full, Sliding Window and SKIM as each request takes shape.</p></header>
     ${requestDemoMarkup}
     <details class="glance-details"><summary>Optional: tabletop action walkthrough</summary>
     <div class="timeline panel">

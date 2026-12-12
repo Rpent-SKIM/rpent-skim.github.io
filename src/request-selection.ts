@@ -23,7 +23,7 @@ export function score([modality, , a, b = 0, c = 0]: RecordInput) {
 }
 export const records = examples.map((input, id) => ({ id, modality: input[0], title: input[1], value: score(input) }));
 export const rho = .6;
-export function selectNC(history: typeof records, threshold = rho) {
+export function selectSKIM(history: typeof records, threshold = rho) {
   const retained = new Set<number>();
   for (const modality of modalities) {
     const items = history.filter(item => item.modality === modality).sort((a, b) => b.value - a.value || b.id - a.id);

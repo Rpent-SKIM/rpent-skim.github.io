@@ -38,7 +38,7 @@ export const realRobotCases = {
   },
   'robot-sponge': {
     label: 'Sponge', title: 'A quick sponge transfer', stage: 'Stage 2 · 5 / 6',
-    description: 'The NC run continues with the sponge, from pickup to placement.',
+    description: 'The SKIM run continues with the sponge, from pickup to placement.',
     durations: ['0:11.6'],
   },
   'robot-pink-plate': {
@@ -50,7 +50,7 @@ export const realRobotCases = {
 
 export type RobotCaseId = keyof typeof realRobotCases;
 const runModes = [
-  { name: 'NC', file: 'nc', color: '#346b59' },
+  { name: 'SKIM', file: 'nc', color: '#346b59' },
   { name: 'Full History', file: 'full', color: '#646158' },
 ] as const;
 

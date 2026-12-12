@@ -1,4 +1,4 @@
-import { modalities, records, requests, rho, selectNC } from './request-selection';
+import { modalities, records, requests, rho, selectSKIM } from './request-selection';
 import type { MotionRuntime } from './site-motion';
 import './request-demo.css';
 
@@ -12,7 +12,7 @@ const kinds = { Vision: 'image', Plan: 'text', Action: 'action', Experience: 'ex
 const methods = [
   { name: 'Full', policy: 'Keep every block' },
   { name: 'Sliding Window', policy: 'Keep the latest blocks' },
-  { name: 'NC', policy: 'Select by score coverage' },
+  { name: 'SKIM', policy: 'Select by score coverage' },
 ];
 
 export const requestDemoMarkup = `<div class="panel request-demo" data-playing="false">
@@ -46,7 +46,7 @@ export const requestDemoMarkup = `<div class="panel request-demo" data-playing="
   </div>
   <div class="request-legend" aria-label="Memory block types">${modalities.map(modality => `<span data-kind="${kinds[modality]}">${icon}${modality}</span>`).join('')}<span class="request-empty-key">Empty slot · outside this request</span></div>
   <p class="request-status" data-request-status role="status" aria-live="polite" aria-atomic="true"></p>
-  <details class="request-explanation"><summary>How NC selects memory</summary><p>Vision uses (relevance + novelty) / 2. Plans use (relevance + critical event + relevance × novelty) / 3. Actions use (state transition + critical event) / 2. Experience uses relevance. NC ranks within each modality and retains the smallest subset meeting ${rho * 100}% of eligible score mass, then renders the original blocks in chronological order. Blocks remain in the memory pool and are eligible for selection in later requests.</p></details>
+  <details class="request-explanation"><summary>How SKIM selects memory</summary><p>Vision uses (relevance + novelty) / 2. Plans use (relevance + critical event + relevance × novelty) / 3. Actions use (state transition + critical event) / 2. Experience uses relevance. SKIM ranks within each modality and retains the smallest subset meeting ${rho * 100}% of eligible score mass, then renders the original blocks in chronological order. Blocks remain in the memory pool and are eligible for selection in later requests.</p></details>
   <p class="motion-note">Illustrative normalized scores. Each pass shows ${requests.length} model requests. Plays ${repeatCount} times, then holds the final comparison.</p>
 </div>`;
 
@@ -114,7 +114,7 @@ export function mountRequestDemo(root: HTMLElement, motion: MotionRuntime) {
         block.setAttribute('aria-label', `${id + 1}. ${records[id].modality}. ${records[id].title}. ${id < stored ? 'Stored in memory pool' : 'Awaiting arrival'}`);
       });
       const history = records.slice(0, selected ? end : start);
-      const selections = [new Set(history.map(item => item.id)), new Set(history.slice(-windowSize.valueAsNumber).map(item => item.id)), selectNC(history)];
+      const selections = [new Set(history.map(item => item.id)), new Set(history.slice(-windowSize.valueAsNumber).map(item => item.id)), selectSKIM(history)];
       lanes.forEach((lane, index) => {
         const retained = selections[index];
         lane.querySelector('[data-request-coverage]')!.textContent = `${retained.size} / ${history.length} blocks`;
@@ -134,7 +134,7 @@ export function mountRequestDemo(root: HTMLElement, motion: MotionRuntime) {
         }).join('');
       });
       // Announce the comparison once its context is ready, avoiding per-block announcements.
-      if (selected) status.textContent = `Request ${round + 1}. Full keeps ${selections[0].size} blocks. Sliding Window keeps ${selections[1].size}. NC selects ${selections[2].size}.${finished ? ` ${repeatCount} passes complete.` : ''}`;
+      if (selected) status.textContent = `Request ${round + 1}. Full keeps ${selections[0].size} blocks. Sliding Window keeps ${selections[1].size}. SKIM selects ${selections[2].size}.${finished ? ` ${repeatCount} passes complete.` : ''}`;
     }
 
     if (reduced || stored === end) {

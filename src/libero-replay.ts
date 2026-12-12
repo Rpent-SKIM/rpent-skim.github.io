@@ -7,7 +7,7 @@ type Request = { step: number | null; input: number | null; cached: number | nul
 type Run = { mode: string; success: boolean; steps: number; duration: number; elapsed?: number; requests: Request[] };
 type FrameMap = { fps: number; endFrames: number[]; alignment?: 'action-frames' | 'estimated'; method?: string };
 type Episode = { task: string; model?: string; runs: Run[] };
-const names = ['Full History', 'NC'];
+const names = ['Full History', 'SKIM'];
 const number = new Intl.NumberFormat('en-US');
 const latencySeconds = (v: number) => `${v.toFixed(2)} s`;
 const tokenValue = (v: number | null) => v === null ? 'Not reported' : number.format(v);
