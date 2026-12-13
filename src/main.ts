@@ -4,6 +4,7 @@ import { simulationResultsMarkup, simulationSummary } from './simulation-results
 import './styles.css';
 import { createSiteMotion } from './site-motion';
 import { mountSectionOpeners } from './section-openers';
+import { mountEnterMotion } from './enter-motion';
 import './theme.css';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -28,7 +29,7 @@ root.innerHTML = `
     <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
   </div></header>
   <section class="shell section" id="glance" aria-labelledby="glance-title">
-    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">Watch memory blocks collect, then follow the same history through Full, Sliding Window and SKIM as each request takes shape.</p></header>
+    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
     ${requestDemoMarkup}
   </section>
   <section class="shell section" id="method">
@@ -98,6 +99,7 @@ root.innerHTML = `
 
 createSiteMotion(root);
 mountSectionOpeners(root);
+mountEnterMotion(root);
 
 const comparison = root.querySelector<HTMLDivElement>('#comparison')!;
 function renderComparison(metric: Metric) {
