@@ -3,6 +3,7 @@ import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-play
 import { simulationResultsMarkup, simulationSummary } from './simulation-results';
 import './styles.css';
 import { createSiteMotion } from './site-motion';
+import { mountSectionOpeners } from './section-openers';
 import './theme.css';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -96,6 +97,7 @@ root.innerHTML = `
 `;
 
 createSiteMotion(root);
+mountSectionOpeners(root);
 
 const comparison = root.querySelector<HTMLDivElement>('#comparison')!;
 function renderComparison(metric: Metric) {
