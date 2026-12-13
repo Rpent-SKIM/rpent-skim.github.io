@@ -60,8 +60,6 @@
 :where(#app) .request-legend .observation-icon { color: var(--block-color); font-size: 15px; }
 :where(#app) .request-empty-key::before { width: 12px; height: 12px; border: 1px dashed var(--line-strong); border-radius: 3px; content: ''; }
 :where(#app) .request-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:where(#app) .request-explanation { color: var(--muted); font-size: 13.5px; }
-:where(#app) .request-explanation p { max-width: 100ch; margin-top: 12px; }
 :where(#app) .request-demo > .motion-note { margin: 12px 0 0; }
 :where(#app) .request-demo [data-kind="image"] { --block-color: #66517f; }
 :where(#app) .request-demo [data-kind="text"] { --block-color: #8f4755; }

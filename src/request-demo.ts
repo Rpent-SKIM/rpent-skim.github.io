@@ -1,4 +1,4 @@
-import { modalities, records, requests, rho, selectSKIM } from './request-selection';
+import { modalities, records, requests, selectSKIM } from './request-selection';
 import type { MotionRuntime } from './site-motion';
 import './request-demo.css';
 
@@ -46,7 +46,6 @@ export const requestDemoMarkup = `<div class="panel request-demo" data-playing="
   </div>
   <div class="request-legend" aria-label="Memory block types">${modalities.map(modality => `<span data-kind="${kinds[modality]}">${icon}${modality}</span>`).join('')}<span class="request-empty-key">Empty slot · outside this request</span></div>
   <p class="request-status" data-request-status role="status" aria-live="polite" aria-atomic="true"></p>
-  <details class="request-explanation"><summary>How SKIM selects memory</summary><p>Vision uses (relevance + novelty) / 2. Plans use (relevance + critical event + relevance × novelty) / 3. Actions use (state transition + critical event) / 2. Experience uses relevance. SKIM ranks within each modality and retains the smallest subset meeting ${rho * 100}% of eligible score mass, then renders the original blocks in chronological order. Blocks remain in the memory pool and are eligible for selection in later requests.</p></details>
   <p class="motion-note">Illustrative normalized scores. Each pass shows ${requests.length} model requests. Plays ${repeatCount} times, then holds the final comparison.</p>
 </div>`;
 
