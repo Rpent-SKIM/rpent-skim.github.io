@@ -7,7 +7,7 @@
 <title>SKIM Opening Sequence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
@@ -21,7 +21,7 @@
   --signal-soft: #f3e2bd;
   --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 html { background: var(--void); }
 body { background: var(--void); color: var(--ink); font-family: var(--body); margin: 0; }
@@ -90,7 +90,7 @@ button { font: inherit; color: inherit; }
 .hero .wrap { padding-block: clamp(36px, 7vh, 90px) clamp(80px, 12vh, 140px); display: grid; justify-items: center; gap: 30px; text-align: center; }
 .eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: #0b7a69; text-transform: uppercase; }
 .hero h1 { margin: 0; display: grid; gap: 24px; justify-items: center; }
-.hero .h-main { font: 600 clamp(48px, 7.6vw, 120px)/1.02 'Space Grotesk', 'Inter Tight', system-ui, sans-serif; letter-spacing: -.035em; color: #16161e; }
+.hero .h-main { font: 500 clamp(44px, 6.6vw, 104px)/1.02 'Space Grotesk', 'Inter Tight', system-ui, sans-serif; letter-spacing: -.035em; color: #16161e; }
 .hero .h-sub { max-width: 30ch; font: 400 clamp(19px, 2.1vw, 28px)/1.35 var(--body); letter-spacing: -.01em; color: #4a4c5c; text-wrap: balance; }
 .authors { margin: 0; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--body); color: #16161e; }
 .affil { margin: -14px 0 0; font: 400 14px/1.6 var(--body); color: #6a6c7a; }
@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=2563b060d9c6">
+<link rel="stylesheet" href="./site-content/content.css?v=ebf99bc0daab">
 </head>
 <body>
 
@@ -252,7 +252,7 @@ button { font: inherit; color: inherit; }
       const mem = c.t === 'mem', act = c.t === 'act';
       g.fillStyle = mem ? '#16140f' : act ? '#0d1016' : '#0b0e13'; g.fillRect(x + 2, y + 2, TW - 4, THh - 4);
       g.strokeStyle = mem ? 'rgba(240,217,168,.34)' : 'rgba(205,214,235,.13)'; g.lineWidth = 2; rrect(g, x + 5, y + 5, TW - 10, THh - 10, 13); g.stroke();
-      g.font = '500 11px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = mem ? '#f0d9a8' : '#8b93a3';
+      g.font = '500 11px "Geist Mono", ui-monospace, monospace'; g.fillStyle = mem ? '#f0d9a8' : '#8b93a3';
       g.fillText(mem ? 'MEMORY' : act ? 'ACTION · STEP ' + c.step : 'TEXT', x + PX, y + 30);
       if (mem) {
         g.font = '600 16px Inter, system-ui, sans-serif'; g.fillStyle = '#f1eee8';
@@ -260,12 +260,12 @@ button { font: inherit; color: inherit; }
         g.font = '400 11px Inter, system-ui, sans-serif'; g.fillStyle = '#b3b1ab';
         wrap(c.body, x + PX, y + 100, TW - PX * 2, 14.5, 4);
       } else if (act) {
-        g.font = '500 18px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = '#e8ebf2';
+        g.font = '500 18px "Geist Mono", ui-monospace, monospace'; g.fillStyle = '#e8ebf2';
         g.fillText(c.lines[0], x + PX, y + 62);
-        g.font = '400 11.5px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = '#939aaa';
+        g.font = '400 11.5px "Geist Mono", ui-monospace, monospace'; g.fillStyle = '#939aaa';
         c.lines.slice(1, 5).forEach((l, k) => g.fillText(l, x + PX, y + 88 + k * 17));
       } else {
-        g.font = '400 11px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = '#c9ced8';
+        g.font = '400 11px "Geist Mono", ui-monospace, monospace'; g.fillStyle = '#c9ced8';
         c.lines.slice(0, 7).forEach((l, k) => g.fillText(l, x + PX, y + 54 + k * 15.5));
       }
     });
