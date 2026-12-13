@@ -1,7 +1,4 @@
 import './motion.css';
-import { createTabletopScene } from './tabletop';
-import { createStageLibrary } from './stage-library';
-import { createMemoryFlow } from './memory-flow';
 import { createRecordSelection } from './record-selection';
 import { mountRequestDemo } from './request-demo';
 
@@ -15,9 +12,6 @@ const smooth = (value: number) => { const t = clamp(value); return t * t * (3 - 
 function createMotionRuntime(root: HTMLElement) {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const button = root.querySelector<HTMLButtonElement>('#motion-toggle')!;
-  const source = document.createElement('canvas');
-  const render = createTabletopScene(source, 1);
-  const frames = new Map<number, HTMLCanvasElement>();
   const watched = new Map<Element, { draw: Draw; visible: boolean }>();
   let userPaused = false;
   let request = 0;
@@ -63,20 +57,6 @@ function createMotionRuntime(root: HTMLElement) {
       observer?.observe(element);
       // The initial frame also provides a complete static view when observers are unavailable.
       draw(time, 0);
-    },
-    frame(position: number) {
-      const key = Math.round(clamp(position, 0, 9) * 30);
-      let frame = frames.get(key);
-      if (!frame) {
-        render(key / 30);
-        frame = document.createElement('canvas');
-        frame.width = 820;
-        frame.height = 420;
-        frame.getContext('2d')!.drawImage(source, 0, 0);
-        frames.set(key, frame);
-        if (frames.size > 16) frames.delete(frames.keys().next().value!);
-      }
-      return frame;
     },
   };
 }
@@ -180,66 +160,10 @@ function createReveals(root: HTMLElement, motion: MotionRuntime) {
   });
 }
 
-export function createSiteMotion(root: HTMLElement, images: SceneImage[]) {
+export function createSiteMotion(root: HTMLElement) {
   const motion = createMotionRuntime(root);
   mountRequestDemo(root, motion);
   createGlyphs(root, motion);
   createRecordSelection(root, motion);
   createReveals(root, motion);
-  createStageLibrary(root, images, motion);
-  const updateMemoryFlow = createMemoryFlow(root, images, motion);
-
-  const preview = root.querySelector<HTMLImageElement>('#memory-image')!;
-  const glitch = root.querySelector<HTMLCanvasElement>('#memory-glitch')!;
-  const context = glitch.getContext('2d')!;
-  let glitchRequest = 0;
-  let selectedRecord = -1;
-  preview.addEventListener('load', () => {
-    cancelAnimationFrame(glitchRequest);
-    if (motion.reduced || motion.paused) { glitch.hidden = true; return; }
-    const snapshot = document.createElement('canvas');
-    snapshot.width = 820; snapshot.height = 420;
-    const copy = snapshot.getContext('2d')!;
-    copy.filter = 'grayscale(.85) contrast(1.3) brightness(1.2)';
-    copy.drawImage(preview, 0, 0, 820, 420);
-    const pixels = copy.getImageData(0, 0, 820, 420);
-    const original = new Uint8ClampedArray(pixels.data);
-    for (let y = 0; y < 420; y++) for (let x = 0; x < 820; x++) {
-      const index = (y * 820 + x) * 4;
-      const red = (y * 820 + Math.min(819, x + 4)) * 4;
-      const blue = (y * 820 + Math.max(0, x - 4)) * 4;
-      pixels.data[index] = original[red];
-      pixels.data[index + 2] = original[blue + 2];
-    }
-    copy.putImageData(pixels, 0, 0);
-    const start = performance.now();
-    glitch.hidden = false;
-    function frame(now: number) {
-      const progress = clamp((now - start) / 650);
-      context.clearRect(0, 0, 820, 420);
-      context.globalAlpha = 1 - progress;
-      for (let y = 0; y < 420; y += 14) {
-        const shift = Math.sin(y * 3.1 + now * .07) * 22 * (1 - progress);
-        context.drawImage(snapshot, 0, y, 820, Math.min(14, 420 - y), shift, y, 820, Math.min(14, 420 - y));
-        context.fillStyle = y % 28 === 0 ? '#7fe9d622' : '#14c9a822';
-        context.fillRect(shift, y, 820, 1);
-      }
-      if (progress < 1 && !motion.paused) glitchRequest = requestAnimationFrame(frame);
-      else { glitch.hidden = true; context.globalAlpha = 1; }
-    }
-    glitchRequest = requestAnimationFrame(frame);
-  });
-  return {
-    memoryChanged(record: number) {
-      if (record === selectedRecord) return;
-      selectedRecord = record;
-      const screen = preview.parentElement!;
-      screen.classList.remove('memory-pop');
-      void screen.offsetWidth;
-      screen.classList.add('memory-pop');
-    },
-    syncReplay(step: number, windowSize: number, complete: boolean) {
-      updateMemoryFlow(step, windowSize, complete);
-    },
-  };
 }

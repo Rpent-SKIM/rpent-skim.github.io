@@ -262,8 +262,6 @@
 :where(#app) .demo-metrics { margin-top: 20px; }
 :where(#app) .demo-metrics .replay-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 :where(#app) .demo-metrics .eyebrow { margin-bottom: 5px; }
-:where(#app) .glance-details { margin-top: 16px; border-top: 1px solid var(--line); }
-:where(#app) .glance-details > summary { padding-block: 12px 4px; }
 :where(#app) .pixel-scale { margin-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font: 500 12.5px/1.5 var(--mono); }
 :where(#app) .pixel-vessels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); margin: 8px 0 12px; }
 :where(#app) .pixel-vessel { --grain: var(--replay-full); min-width: 0; margin: 0; padding: clamp(8px, 2vw, 22px); background: var(--tile); border: 1px solid var(--line); border-radius: 14px; }

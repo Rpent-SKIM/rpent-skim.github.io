@@ -15,6 +15,9 @@ for (const asset of ['history.json', 'history_images.jpg', 'history_kept.jpg']) 
 }
 assert.ok(existsSync('assets/figure1-overview.png'), 'Missing paper teaser');
 const script = readFileSync('site-content/content.js', 'utf8');
+assert.match(script, /title: "Simulation"/);
+assert.doesNotMatch(script, /Simulation overall|actions completed|data-video-state/);
+assert.doesNotMatch(script, /Long-horizon LIBERO-10/);
 assert.doesNotMatch(script, /Paired replay logs|Ten selected successful|simulation-log-cards/i);
 const simulations = ['libero', 'libero-mug', 'libero-bowl', 'libero-stove', 'libero-basket',
   'robocasa-fridge', 'robocasa-egg', 'robocasa-scrub', 'robocasa-toast', 'robocasa'];
@@ -94,9 +97,26 @@ for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 
     });
   }
 }
+for (const stage of ['marker', 'tissue', 'laptop', 'pens']) {
+  const replay = 'robot-desk-' + stage;
+  assert.ok(script.includes(replay), `Missing desk replay ${stage}`);
+  for (const file of ['skim.mp4', 'full.mp4', 'cover.webp', 'full-cover.webp']) {
+    assert.ok(existsSync(`assets/replays/${replay}/${file}`), `Missing ${replay} asset ${file}`);
+  }
+}
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
 assert.match(script, /role="tabpanel"/);
-for (const section of ['glance', 'memory-flow', 'method', 'task-library', 'experiments', 'context', 'results', 'conclusion']) {
+assert.match(script, /id="context" hidden/);
+assert.match(script, /class="button replay-play"/);
+assert.match(script, /class="replay-log-plot"/);
+assert.match(script, /data-request-replay/);
+assert.doesNotMatch(script, /Optional: tabletop action walkthrough|id="tabletop-canvas"/);
+assert.match(script, /class="replay-information-dialog"/);
+assert.match(script, />More information<\/button>/);
+assert.doesNotMatch(script, /<details class="replay-more"|<summary[^>]*>View request data/);
+assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
+assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
+for (const section of ['glance', 'method', 'experiments', 'context', 'results', 'conclusion']) {
   assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);
 }
 console.log('Verified the static intro, content assets and migrated sections.');

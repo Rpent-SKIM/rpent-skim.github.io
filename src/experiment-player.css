@@ -48,6 +48,7 @@
   align-content: start;
   gap: 4px;
   padding: 9px clamp(7px, 1.3vw, 14px) 10px;
+  background: color-mix(in srgb, var(--tile) 96%, transparent);
 }
 :where(#app) .experiment-tab-copy small {
   color: var(--muted);
@@ -64,10 +65,10 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border: 1px solid #ffffff40;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
-  color: white;
-  background: #10101ac9;
+  color: var(--signal);
+  background: color-mix(in srgb, var(--tile) 95%, transparent);
 }
 :where(#app) .experiment-tab-icon::before {
   width: 8px;
@@ -80,11 +81,12 @@
 :where(#app) .experiment-tab:hover { border-color: var(--signal-soft); }
 :where(#app) .experiment-tab[aria-selected="true"] {
   border-color: var(--signal-soft);
-  background: color-mix(in srgb, var(--signal) 14%, var(--deep));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal-soft) 48%, transparent), 0 8px 30px color-mix(in srgb, var(--signal) 17%, transparent);
+  background: var(--selected);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent), 0 6px 18px rgba(71, 60, 40, .06);
 }
-:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon { color: var(--signal-soft); border-color: currentColor; }
+:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon { color: var(--tile); background: var(--signal); border-color: var(--signal); }
 :where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon::before { width: 7px; height: 7px; margin: 0; border-radius: 50%; clip-path: none; }
+:where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-copy { background: color-mix(in srgb, var(--selected) 96%, transparent); }
 :where(#app) .experiment-tab[aria-selected="true"] small { color: var(--signal-soft); }
 @media (min-width: 820px) {
   :where(#app) .experiment-workspace { grid-template-columns: minmax(0, 1fr) clamp(168px, 18vw, 246px); align-items: start; }
@@ -109,13 +111,6 @@
   :where(#app) .experiment-stage { grid-area: 1 / 1; }
   :where(#app) .experiment-tab { grid-template-rows: 1fr; aspect-ratio: 16 / 10; align-items: end; }
   :where(#app) .experiment-tab img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  :where(#app) .experiment-tab::before {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(180deg, #0b0b1600 27%, #0b0b168a 62%, #0b0b16fa 100%);
-    content: '';
-  }
   :where(#app) .experiment-tab-copy, :where(#app) .experiment-tab-icon { z-index: 2; }
   :where(#app) .experiment-tab-copy { padding: 12px 14px; }
   :where(#app) .experiment-tab-copy strong { text-wrap: balance; }
@@ -133,10 +128,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+:where(#app) .experiment-panel .replay-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+:where(#app) .replay-play::before { width: 13px; height: 16px; margin-left: 3px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); content: ''; }
+:where(#app) .replay-play[aria-pressed="true"]::before { width: 13px; margin-left: 0; background: linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px, currentColor 9px); clip-path: none; }
+:where(#app) .experiment-media .replay-sim-pair { margin: 0; }
+:where(#app) .replay-sim-pair .pixel-vessel { padding: 0; border: 0; border-radius: 0; background: transparent; }
 :where(#app) .replay-sim-pair .pixel-vessel figcaption { min-height: 0; margin-bottom: 8px; }
+:where(#app) .replay-sim-pair .pixel-vessel video { border: 0; }
 :where(#app) .replay-log-chart {
-  margin-top: 24px;
-  padding-top: 18px;
+  margin-top: 10px;
+  padding-top: 0;
   border-top: 1px solid var(--line);
 }
 :where(#app) .replay-log-head {
@@ -145,13 +146,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
+  margin-top: 10px;
 }
 :where(#app) .replay-log-head h4 { margin: 0; font: 650 20px/1.25 var(--display); }
 :where(#app) .replay-log-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  margin: 14px 0 10px;
+  margin: 8px 0 6px;
   font: 500 13.5px/1.4 var(--mono);
 }
 :where(#app) .replay-log-legend > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 8px; }
@@ -160,10 +162,8 @@
 :where(#app) .replay-log-chart canvas {
   display: block;
   width: 100%;
-  height: 232px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--night);
+  height: 180px;
+  background: transparent;
 }
 :where(#app) .experiment-panel .replay-note { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
 :where(#app) .replay-video-retry {
@@ -175,22 +175,55 @@
 }
 :where(#app) .experiment-panel .replay-video-retry .replay-note { margin: 0; }
 :where(#app) .experiment-panel .replay-options { margin-top: 16px; }
-:where(#app) .experiment-panel .replay-options > details + details { margin-top: 8px; }
 :where(#app) .experiment-panel .replay-options .cost-scroll { margin-top: 10px; }
-@container (min-width: 875px) {
-  :where(#app) .experiment-layout {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(18px, 2vw, 28px);
-    align-items: start;
-  }
-  :where(#app) .experiment-log { padding-left: clamp(16px, 1.5vw, 26px); border-left: 1px solid var(--line); }
-  :where(#app) .experiment-log .replay-log-chart { margin: 0; padding: 0; border: 0; }
+:root:has(.replay-information-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+:where(#app) .replay-information-dialog {
+  width: min(960px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(86vh, 900px);
+  max-height: min(86dvh, 900px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--tile);
+  color: var(--ink);
+  box-shadow: 0 28px 100px rgba(45, 38, 26, .24);
 }
+:where(#app) .replay-information-dialog[open] { display: flex; flex-direction: column; }
+:where(#app) .replay-information-dialog::backdrop { background: rgba(35, 32, 27, .58); }
+:where(#app) .replay-information-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(18px, 3vw, 30px);
+  border-bottom: 1px solid var(--line);
+}
+:where(#app) .replay-information-header h3 { margin: 0; }
+:where(#app) .replay-information-header .replay-information-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font: 400 28px/1 var(--body);
+}
+:where(#app) .replay-information-content {
+  min-height: 0;
+  padding: clamp(18px, 3vw, 30px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:where(#app) .replay-information-content > * + * { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+:where(#app) .replay-information-content .replay-memory { margin-top: 0; padding-top: 0; border-top: 0; }
 @media (max-width: 560px) {
   :where(#app) .experiment-tabs { gap: 5px; }
   :where(#app) .experiment-tab-icon { top: 5px; right: 5px; width: 19px; height: 19px; }
   :where(#app) .experiment-tab-icon::before { width: 6px; height: 8px; }
-  :where(#app) .experiment-panel .panel { padding: 14px; }
-  :where(#app) .replay-log-chart canvas { height: 204px; }
+  :where(#app) .replay-log-chart canvas { height: 164px; }
   :where(#app) .replay-log-head .controls button { padding-inline: 8px; }
 }

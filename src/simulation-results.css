@@ -75,7 +75,7 @@
   font-size: 12.5px;
   white-space: nowrap;
 }
-:where(#app) .simulation-change.is-decrease { color: #f2a5a9; }
+:where(#app) .simulation-change.is-decrease { color: #8f4755; }
 :where(#app) .simulation-table tbody:last-child tr:last-child > * { border-bottom: 0; }
 
 :where(#app) .simulation-replay-link {
