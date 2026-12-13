@@ -1,4 +1,4 @@
-const Ce = ["Vision", "Plan", "Action", "Experience"], tt = [
+const Ze = ["Vision", "Plan", "Action", "Experience"], Je = [
   ["Vision", "Dock marker", 0.96, 0.88],
   ["Plan", "Use the east aisle", 0.91, 0.64, 0.7],
   ["Action", "Alignment failed", 0.9, 0.98],
@@ -15,266 +15,227 @@ const Ce = ["Vision", "Plan", "Action", "Experience"], tt = [
   ["Action", "Hold position", 0.18, 0.09],
   ["Plan", "Read the current state", 0.68, 0.15, 0.11],
   ["Vision", "Final confirmation", 0.73, 0.66]
-], se = [
+], _ = [
   { end: 6, label: "Navigate to the dock" },
   { end: 8, label: "Recover from misalignment" },
   { end: 11, label: "Verify the equipment state" },
   { end: 14, label: "Confirm the latch" },
   { end: 16, label: "Decide what to do next" }
 ];
-function at([e, , t, a = 0, o = 0]) {
-  return e === "Vision" || e === "Action" ? (t + a) / 2 : e === "Plan" ? (t + a + t * o) / 3 : t;
+function Qe([t, , e, s = 0, o = 0]) {
+  return t === "Vision" || t === "Action" ? (e + s) / 2 : t === "Plan" ? (e + s + e * o) / 3 : e;
 }
-const oe = tt.map((e, t) => ({ id: t, modality: e[0], title: e[1], value: at(e) })), st = 0.6;
-function nt(e, t = st) {
-  const a = /* @__PURE__ */ new Set();
-  for (const o of Ce) {
-    const s = e.filter((u) => u.modality === o).sort((u, q) => q.value - u.value || q.id - u.id), r = s.reduce((u, q) => u + q.value, 0);
-    let d = 0;
-    for (const u of s)
-      if (a.add(u.id), d += u.value, t < 1 && r > 0 && d >= r * t) break;
+const ne = Je.map((t, e) => ({ id: e, modality: t[0], title: t[1], value: Qe(t) })), et = 0.6;
+function Ie(t, e = et) {
+  const s = /* @__PURE__ */ new Set();
+  for (const o of Ze) {
+    const a = t.filter((r) => r.modality === o).sort((r, b) => b.value - r.value || b.id - r.id), n = a.reduce((r, b) => r + b.value, 0);
+    let i = 0;
+    for (const r of a)
+      if (s.add(r.id), i += r.value, e < 1 && n > 0 && i >= n * e) break;
   }
-  return a;
+  return s;
 }
-const ue = 2, le = 5.6, ot = 2.25, Te = 0.85, Pe = 0.22, ce = '<span class="observation-icon" aria-hidden="true"><i></i><i></i><i></i></span>', me = { Vision: "image", Plan: "text", Action: "action", Experience: "experience" }, rt = [
-  { name: "Full", policy: "Keep every block" },
-  { name: "Sliding Window", policy: "Keep the latest blocks" },
-  { name: "SKIM", policy: "Select by score coverage" }
-], it = `<div class="panel request-demo" data-playing="false">
-  <header class="request-demo-head">
-    <h3>Memory over time</h3>
-    <div class="request-playback"><span data-request-pass></span><button class="button" type="button" data-request-play>Pause</button><button class="button" type="button" data-request-replay aria-label="Replay memory comparison">↻ Replay</button></div>
-  </header>
-  <div class="request-controls">
-    <label>Model request <output data-request-number aria-live="off"></output><input aria-label="Model request" data-request type="range" min="1" max="${se.length}" value="1"></label>
-    <label>Sliding Window size <output data-request-window-label aria-live="off"></output><input aria-label="Sliding Window size" data-request-window type="range" min="1" max="8" value="4"></label>
+const Pe = 4, tt = 0.85, xe = 0.9, at = 1.6, oe = 3.4, st = 2.6, Fe = [
+  { name: "Full", pick: (t) => new Set(t.map((e) => e.id)) },
+  { name: "Sliding window", pick: (t) => new Set(t.slice(-Pe).map((e) => e.id)) },
+  { name: "SKIM", pick: (t) => Ie(t) }
+], ot = ne.length, nt = `<div class="panel request-demo" data-playing="false">
+  <div class="glance-steps" aria-hidden="true">${_.map((t, e) => `<i data-step="${e}"></i>`).join("")}<button class="glance-replay" type="button" data-request-replay aria-label="Replay">↻</button></div>
+  <div class="glance-rows">${Fe.map((t, e) => `
+    <div class="glance-row" data-row="${e}">
+      <span class="glance-name">${t.name}</span>
+      <ol class="glance-track" aria-label="${t.name}: records in original order">${ne.map((s) => `<li data-id="${s.id}" data-state="none"${s.value >= tt ? ' data-key="true"' : ""} title="${s.id + 1} · ${s.modality} · ${s.title}"></li>`).join("")}</ol>
+      <span class="glance-size"><i style="--k:0"></i><b data-count>0</b></span>
+    </div>`).join("")}
   </div>
-  <p class="request-goal" data-request-goal></p>
-  <div class="request-viewport">
-    <div class="request-camera">
-      <div class="request-collection">
-        <div class="request-source"><span class="request-source-title">Incoming blocks</span><div class="request-emitter" aria-hidden="true">${ce}</div><span data-request-incoming></span></div>
-        <section class="request-archive" aria-label="Accumulated memory pool">
-          <header><h4>Memory pool</h4><span data-request-stored></span></header>
-          <ol>${oe.map((e) => `<li data-archive-record="${e.id}" data-kind="${me[e.modality]}" data-stored="false" title="${e.id + 1} · ${e.modality} · ${e.title}">${ce}<span>${e.id + 1}</span></li>`).join("")}</ol>
-        </section>
-        <div class="request-transfers" aria-hidden="true">${oe.map((e) => `<span class="request-transfer" data-transfer="${e.id}" data-kind="${me[e.modality]}" hidden>${ce}<span>${e.id + 1}</span></span>`).join("")}</div>
-      </div>
-      <div class="request-routing"><span data-request-phase></span><span data-request-context></span></div>
-      <div class="request-lanes">${rt.map((e, t) => `<section class="request-lane" data-method="${t}" aria-labelledby="request-method-${t}">
-        <header><h4 id="request-method-${t}">${e.name}</h4><span data-request-coverage></span></header>
-        <p class="request-policy">${e.policy}</p>
-        <ol class="request-memory-pool" aria-label="${e.name} memory blocks in original order">${oe.map((a) => `<li data-record="${a.id}" data-block-number="${a.id + 1}" data-kind="${me[a.modality]}" data-status="pending"><div class="request-memory-block"><span class="request-block-head">${ce}<span>${a.id + 1}</span></span><strong>${a.title}</strong></div></li>`).join("")}</ol>
-        <details><summary>Score coverage</summary><dl data-request-channels></dl></details>
-      </section>`).join("")}</div>
-    </div>
-  </div>
-  <div class="request-legend" aria-label="Memory block types">${Ce.map((e) => `<span data-kind="${me[e]}">${ce}${e}</span>`).join("")}<span class="request-empty-key">Empty slot · outside this request</span></div>
-  <p class="request-status" data-request-status role="status" aria-live="polite" aria-atomic="true"></p>
-  <p class="motion-note">Illustrative normalized scores. Each pass shows ${se.length} model requests. Plays ${ue} times, then holds the final comparison.</p>
-</div>`, Ie = (e) => Math.max(0, Math.min(1, e));
-function lt(e, t) {
-  const a = e.querySelector(".request-demo"), o = a.querySelector("[data-request]"), s = a.querySelector("[data-request-window]"), r = a.querySelector("[data-request-play]"), d = a.querySelector("[data-request-replay]"), u = [...a.querySelectorAll(".request-lane")], q = [...a.querySelectorAll("[data-archive-record]")], f = [...a.querySelectorAll("[data-transfer]")], l = a.querySelector(".request-collection"), S = a.querySelector(".request-viewport"), b = a.querySelector(".request-emitter"), v = a.querySelector(".request-camera"), y = a.querySelector("[data-request-status]"), k = a.querySelector("[data-request-phase]"), w = a.querySelector("[data-request-pass]");
-  let m = 0, M = 1, n = 0, i = !t.reduced, p = !1, h = "", $ = "", A = t.paused, x = t.reduced;
-  function E() {
-    var Z;
-    const F = se[m].end, P = ((Z = se[m - 1]) == null ? void 0 : Z.end) ?? 0, W = n >= ot, V = Math.min(F - P, Math.max(0, 1 + Math.floor((n - Te) / Pe))), O = P + V, U = W ? "all" : "pool", ee = i && !A, T = `${U}-${ee}-${M}-${p}-${x}-${i}`;
-    T !== $ && ($ = T, v.dataset.focus = ee ? U : "all", a.dataset.playing = String(ee), r.disabled = x || p, d.disabled = x, r.textContent = i ? "Pause" : "Play", w.textContent = x ? "Reduced motion" : p ? `Complete · ${ue} passes` : `Pass ${M} / ${ue}`);
-    const H = `${m}-${O}-${W}-${s.value}-${p}`;
-    if (H !== h) {
-      h = H, o.value = String(m + 1), a.querySelector("[data-request-number]").textContent = `${m + 1} / ${se.length}`, a.querySelector("[data-request-window-label]").textContent = `${s.value} blocks`, a.querySelector("[data-request-goal]").textContent = se[m].label, a.querySelector("[data-request-incoming]").textContent = `+${F - P} this round`, a.querySelector("[data-request-stored]").textContent = `${O} stored`, k.textContent = W ? `Context for request ${m + 1}` : `Collecting for request ${m + 1}`;
-      const Y = a.querySelector("[data-request-context]");
-      Y.textContent = !W && m > 0 ? `Pools show request ${m} until collection ends` : "Stable prefix + current observation in every request", q.forEach((g, L) => {
-        g.dataset.stored = String(L < O), g.setAttribute("aria-label", `${L + 1}. ${oe[L].modality}. ${oe[L].title}. ${L < O ? "Stored in memory pool" : "Awaiting arrival"}`);
+  <div class="glance-legend" aria-hidden="true"><span><i class="kept"></i>sent</span><span><i class="dropped"></i>left out</span><span><i class="key"></i>high score</span></div>
+  <p class="glance-status" data-request-status role="status" aria-live="polite" aria-atomic="true"></p>
+</div>`;
+function rt(t, e) {
+  const s = t.querySelector(".request-demo"), o = [...s.querySelectorAll(".glance-row")], a = o.map((h) => [...h.querySelectorAll("li")]), n = [...s.querySelectorAll("[data-step]")], i = s.querySelector("[data-request-status]");
+  let r = 0, b = 0, y = "";
+  function l() {
+    var L;
+    const h = _[r].end, f = ((L = _[r - 1]) == null ? void 0 : L.end) ?? 0, m = b >= xe ? h : f + Math.min(h - f, Math.floor(b / xe * (h - f + 1))), $ = b >= at, x = `${r}-${m}-${$}`;
+    if (x === y) return;
+    y = x;
+    const w = ne.slice(0, h);
+    n.forEach((c, p) => c.dataset.on = String(p <= r)), Fe.forEach((c, p) => {
+      const u = c.pick($ ? w : ne.slice(0, f));
+      a[p].forEach((S, M) => {
+        const q = M >= m ? "none" : !$ && M >= f ? "new" : u.has(M) ? "kept" : "dropped";
+        S.dataset.state !== q && (S.style.setProperty("--d", `${$ && M < h ? M * 28 : 0}ms`), S.dataset.state = q);
       });
-      const z = oe.slice(0, W ? F : P), c = [new Set(z.map((g) => g.id)), new Set(z.slice(-s.valueAsNumber).map((g) => g.id)), nt(z)];
-      u.forEach((g, L) => {
-        const N = c[L];
-        g.querySelector("[data-request-coverage]").textContent = `${N.size} / ${z.length} blocks`, g.querySelectorAll("[data-record]").forEach((K, J) => {
-          const te = J >= z.length ? "pending" : N.has(J) ? "included" : "omitted";
-          K.dataset.status = te;
-          const G = oe[J], X = `${J + 1}. ${G.modality}. ${G.title}. Score ${G.value.toFixed(2)}. ${te === "included" ? "Included in context" : te === "omitted" ? "Outside the current context" : "Awaiting selection"}`;
-          K.setAttribute("aria-label", X), K.title = X;
-        }), g.querySelector("[data-request-channels]").innerHTML = Ce.map((K) => {
-          const J = z.filter((X) => X.modality === K), te = J.reduce((X, fe) => X + fe.value, 0), G = J.filter((X) => N.has(X.id)).reduce((X, fe) => X + fe.value, 0);
-          return `<div><dt>${K}</dt><dd>${te ? `${Math.round(100 * G / te)}%` : "—"}</dd></div>`;
-        }).join("");
-      }), W && (y.textContent = `Request ${m + 1}. Full keeps ${c[0].size} blocks. Sliding Window keeps ${c[1].size}. SKIM selects ${c[2].size}.${p ? ` ${ue} passes complete.` : ""}`);
-    }
-    if (x || O === F) {
-      f.forEach((Y) => {
-        Y.hidden || (Y.hidden = !0);
-      });
+      const g = u.size;
+      o[p].querySelector(".glance-size i").style.setProperty("--k", String(g / ot)), o[p].querySelector("[data-count]").textContent = String(g);
+    }), $ && (i.textContent = `Request ${r + 1} of ${_.length}: Full sends ${w.length} records, sliding window ${Math.min(Pe, w.length)}, SKIM ${Ie(w).size}.`);
+  }
+  const k = () => {
+    r = _.length - 1, b = oe, l();
+  };
+  s.querySelector("[data-request-replay]").addEventListener("click", () => {
+    r = 0, b = 0, y = "", l(), e.refresh();
+  }), e.reduced ? k() : l(), e.watch(s, (h, f) => {
+    if (e.reduced) {
+      (b < oe || r < _.length - 1) && k();
       return;
     }
-    const C = l.getBoundingClientRect(), R = C.width / l.offsetWidth || 1, I = b.getBoundingClientRect(), B = I.left + I.width / 2, D = I.top + I.height / 2;
-    f.forEach((Y, z) => {
-      const c = (n - (z - P) * Pe) / Te;
-      if (Y.hidden = z < P || z >= F || c < 0 || c >= 1, Y.hidden) return;
-      const g = q[z].getBoundingClientRect(), L = 1 - Math.pow(1 - Ie(c), 3), N = (B - C.left + (g.left + g.width / 2 - B) * L) / R, K = (D - C.top + (g.top + g.height / 2 - D) * L) / R - Math.sin(c * Math.PI) * 22;
-      Y.style.transform = `translate(${N}px, ${K}px) translate(-50%, -50%) scale(${1 - c * 0.25})`, Y.style.opacity = String(Ie(c * 8));
-    });
-  }
-  function j() {
-    m = 0, M = 1, n = 0, p = !1, i = !0, E(), t.refresh();
-  }
-  o.addEventListener("input", () => {
-    m = o.valueAsNumber - 1, n = le, i = !1, p = !1, E();
-  }), s.addEventListener("input", E), d.addEventListener("click", j), r.addEventListener("click", () => {
-    i = !i, E(), t.refresh();
-  }), x && (n = le), E(), t.watch(S, (F, P) => {
-    (!i || !P) && t.paused === A && t.reduced === x || (t.reduced && !x && (i = !1, n = le), A = t.paused, x = t.reduced, i && P && (n += P, n >= le && (m < se.length - 1 ? (m++, n = 0) : M < ue ? (M++, m = 0, n = 0) : (n = le, i = !1, p = !0))), E());
+    if (!f) return;
+    b += f;
+    const m = r === _.length - 1;
+    b >= (m ? oe + st : oe) && (r = m ? 0 : r + 1, b = 0), s.dataset.playing = "true", l();
   });
 }
-const he = (e) => {
-  const t = Math.floor(e * 10 + 1e-3);
-  return `${Math.floor(t / 600)}:${(t % 600 / 10).toFixed(1).padStart(4, "0")}`;
+const ae = (t) => {
+  const e = Math.floor(t * 10 + 1e-3);
+  return `${Math.floor(e / 600)}:${(e % 600 / 10).toFixed(1).padStart(4, "0")}`;
 };
-function Ke(e, t, a, o) {
-  var q;
+function Oe(t, e, s, o) {
+  var b;
   if (typeof IntersectionObserver > "u") return;
-  let s = !1, r = !1;
-  const d = new IntersectionObserver((f) => {
-    s = f.some((l) => l.isIntersecting && l.intersectionRatio >= 0.35), u();
+  let a = !1, n = !1;
+  const i = new IntersectionObserver((y) => {
+    a = y.some((l) => l.isIntersecting && l.intersectionRatio >= 0.35), r();
   }, { threshold: 0.35, rootMargin: "-70px 0px 0px" });
-  function u() {
-    var f;
-    r || !s || document.hidden || e.closest("[hidden]") || a.disabled || a.getAttribute("aria-pressed") === "true" || t.some((l) => l.readyState < 1 || l.error) || ((f = document.querySelector("#motion-toggle")) == null ? void 0 : f.getAttribute("aria-pressed")) !== "true" && (r = !0, d.disconnect(), o());
+  function r() {
+    var y;
+    n || !a || document.hidden || t.closest("[hidden]") || s.disabled || s.getAttribute("aria-pressed") === "true" || e.some((l) => l.readyState < 1 || l.error) || ((y = document.querySelector("#motion-toggle")) == null ? void 0 : y.getAttribute("aria-pressed")) !== "true" && (n = !0, i.disconnect(), o());
   }
-  t.forEach((f) => {
-    f.addEventListener("loadedmetadata", u), f.addEventListener("play", () => {
-      r = !0, d.disconnect();
+  e.forEach((y) => {
+    y.addEventListener("loadedmetadata", r), y.addEventListener("play", () => {
+      n = !0, i.disconnect();
     }, { once: !0 });
-  }), document.addEventListener("visibilitychange", u), (q = document.querySelector("#motion-toggle")) == null || q.addEventListener("click", () => queueMicrotask(u)), d.observe(t[0]);
+  }), document.addEventListener("visibilitychange", r), (b = document.querySelector("#motion-toggle")) == null || b.addEventListener("click", () => queueMicrotask(r)), i.observe(e[0]);
 }
-const We = `
+const je = `
   <div class="replay-video-retry" data-video-retry hidden>
     <p class="replay-note" role="status">A recording could not load.</p>
     <button class="button" type="button">Reload video</button>
   </div>`;
-function De(e, t, a) {
-  const o = e.querySelector("[data-video-retry]");
-  function s() {
-    o.hidden = !t.some((r) => r.error);
+function Be(t, e, s) {
+  const o = t.querySelector("[data-video-retry]");
+  function a() {
+    o.hidden = !e.some((n) => n.error);
   }
-  t.forEach((r) => {
-    r.addEventListener("error", () => {
-      a(), s();
-    }), r.addEventListener("loadedmetadata", s);
+  e.forEach((n) => {
+    n.addEventListener("error", () => {
+      s(), a();
+    }), n.addEventListener("loadedmetadata", a);
   }), o.querySelector("button").addEventListener("click", () => {
-    a();
-    const r = String(Date.now());
-    for (const d of t.filter((u) => u.error)) {
-      const u = new URL(d.src);
-      u.searchParams.set("reload", r), d.preload = "metadata", d.src = u.href;
-    }
     s();
-  }), s();
+    const n = String(Date.now());
+    for (const i of e.filter((r) => r.error)) {
+      const r = new URL(i.src);
+      r.searchParams.set("reload", n), i.preload = "metadata", i.src = r.href;
+    }
+    a();
+  }), a();
 }
-const ke = 208, qe = 122, ct = 65, dt = 48, ne = 8, ut = Array.from(
-  { length: Math.ceil(qe / ne) },
-  (e, t) => Array.from({ length: ke / ne }, (a, o) => {
-    const s = o * ne, r = t * ne, d = (t * 37 + o * 17) % 43 / 42;
+const ue = 208, he = 122, it = 65, lt = 48, U = 8, ct = Array.from(
+  { length: Math.ceil(he / U) },
+  (t, e) => Array.from({ length: ue / U }, (s, o) => {
+    const a = o * U, n = e * U, i = (e * 37 + o * 17) % 43 / 42;
     return {
-      x: s,
-      y: r,
-      height: Math.min(ne, qe - r),
-      delay: (1 - s / ke) * 0.26 + d * 0.18,
-      driftX: 12 + d * 51,
-      driftY: -14 - (t * 19 + o * 29) % 34,
-      spark: (t * 3 + o * 7) % 13 === 0
+      x: a,
+      y: n,
+      height: Math.min(U, he - n),
+      delay: (1 - a / ue) * 0.26 + i * 0.18,
+      driftX: 12 + i * 51,
+      driftY: -14 - (e * 19 + o * 29) % 34,
+      spark: (e * 3 + o * 7) % 13 === 0
     };
   })
 ).flat();
-function Fe(e, t, a) {
-  const o = e.getContext("2d");
-  o.clearRect(0, 0, e.width, e.height), o.fillStyle = "#7fe9d6";
-  const s = (t instanceof HTMLImageElement ? t.naturalWidth : t.width) / ke, r = (t instanceof HTMLImageElement ? t.naturalHeight : t.height) / qe;
-  for (const d of ut) {
-    const u = Math.max(0, (a - d.delay) / (1 - d.delay)), q = u * (0.55 + u * 0.45), f = Math.round(ct + d.x + d.driftX * q), l = Math.round(dt + d.y + d.driftY * q), S = 1 - 0.7 * u;
-    o.globalAlpha = 1 - u, o.drawImage(t, d.x * s, d.y * r, ne * s, d.height * r, f, l, Math.ceil(ne * S), Math.ceil(d.height * S)), d.spark && u > 0.06 && (o.globalAlpha = (1 - u) * 0.55, o.fillRect(f, l, Math.ceil(4 * S), Math.ceil(4 * S)));
+function Me(t, e, s) {
+  const o = t.getContext("2d");
+  o.clearRect(0, 0, t.width, t.height), o.fillStyle = "#7fe9d6";
+  const a = (e instanceof HTMLImageElement ? e.naturalWidth : e.width) / ue, n = (e instanceof HTMLImageElement ? e.naturalHeight : e.height) / he;
+  for (const i of ct) {
+    const r = Math.max(0, (s - i.delay) / (1 - i.delay)), b = r * (0.55 + r * 0.45), y = Math.round(it + i.x + i.driftX * b), l = Math.round(lt + i.y + i.driftY * b), k = 1 - 0.7 * r;
+    o.globalAlpha = 1 - r, o.drawImage(e, i.x * a, i.y * n, U * a, i.height * n, y, l, Math.ceil(U * k), Math.ceil(i.height * k)), i.spark && r > 0.06 && (o.globalAlpha = (1 - r) * 0.55, o.fillRect(y, l, Math.ceil(4 * k), Math.ceil(4 * k)));
   }
   o.globalAlpha = 1;
 }
-const Be = { pending: "Not yet observed", kept: "Included in model input", dropped: "Not included in model input", current: "Latest action, included in model input" };
-function pt(e, t, a, o) {
-  return `<section class="memory-flow-method" aria-labelledby="replay-memory-${a}">
-    <header><h4 id="replay-memory-${a}">${t}</h4><span class="memory-flow-budget"></span><span class="memory-flow-count"></span></header>
+const qe = { pending: "Not yet observed", kept: "Included in model input", dropped: "Not included in model input", current: "Latest action, included in model input" };
+function dt(t, e, s, o) {
+  return `<section class="memory-flow-method" aria-labelledby="replay-memory-${s}">
+    <header><h4 id="replay-memory-${s}">${e}</h4><span class="memory-flow-budget"></span><span class="memory-flow-count"></span></header>
     <div class="memory-flow-board" data-phase="timeline">
-      <ol class="memory-flow-grid" aria-label="Sampled visual observations in action order">${e.steps.map((s) => `<li class="memory-flow-record" data-state="pending">
-        <div class="memory-flow-slot"><img src="${o(s)}" width="208" height="122" alt=""><canvas width="338" height="218" aria-hidden="true" hidden></canvas></div>
-        <span class="replay-memory-label">Step ${s}</span></li>`).join("")}</ol>
+      <ol class="memory-flow-grid" aria-label="Sampled visual observations in action order">${t.steps.map((a) => `<li class="memory-flow-record" data-state="pending">
+        <div class="memory-flow-slot"><img src="${o(a)}" width="208" height="122" alt=""><canvas width="338" height="218" aria-hidden="true" hidden></canvas></div>
+        <span class="replay-memory-label">Step ${a}</span></li>`).join("")}</ol>
       <div class="memory-flow-stack" aria-hidden="true" hidden><div class="memory-flow-deck"></div></div>
     </div></section>`;
 }
-function ht(e, t) {
-  const a = e.querySelector(".memory-flow-board"), o = e.querySelector(".memory-flow-stack"), s = e.querySelector(".memory-flow-deck"), r = e.querySelector(".memory-flow-count"), d = e.querySelector(".memory-flow-budget"), u = [...e.querySelectorAll(".memory-flow-record")].map((b) => ({ element: b, image: b.querySelector("img"), canvas: b.querySelector("canvas"), state: "pending" }));
-  let q = -1, f = !1, l = 0;
-  function S() {
-    cancelAnimationFrame(l), u.forEach(({ element: b, canvas: v }) => {
-      v.hidden = !0, b.classList.remove("is-dissolving");
+function pt(t, e) {
+  const s = t.querySelector(".memory-flow-board"), o = t.querySelector(".memory-flow-stack"), a = t.querySelector(".memory-flow-deck"), n = t.querySelector(".memory-flow-count"), i = t.querySelector(".memory-flow-budget"), r = [...t.querySelectorAll(".memory-flow-record")].map((h) => ({ element: h, image: h.querySelector("img"), canvas: h.querySelector("canvas"), state: "pending" }));
+  let b = -1, y = !1, l = 0;
+  function k() {
+    cancelAnimationFrame(l), r.forEach(({ element: h, canvas: f }) => {
+      f.hidden = !0, h.classList.remove("is-dissolving");
     });
   }
-  return (b, v, y, k, w, m) => {
-    if (q === b && f === k && !m) return;
-    S();
-    const M = a.getBoundingClientRect();
-    w && (w = M.bottom > 0 && M.top < innerHeight);
-    const n = t.requests[b - 1], i = [], p = [];
-    if (u.forEach((h, $) => {
-      const A = t.steps[$], x = (n == null ? void 0 : n.states[$]) ?? "pending", E = x === "kept" && A === v && !k ? "current" : x;
-      E === "dropped" && (h.state === "kept" || h.state === "current") && h.image.naturalWidth && i.push(h), (E === "kept" || E === "current") && p.push(h), h.state = E, h.element.dataset.state = E, h.element.setAttribute("aria-label", `Action ${A} · ${Be[E]}`), h.element.title = Be[E];
-    }), d.textContent = y === void 0 ? "—" : `${y.toLocaleString("en-US")} input tokens`, r.textContent = n ? `${n.images} / ${n.candidates} images sent · ${p.length} / ${u.length} sample cards included` : "Waiting for first request", o.hidden = !k || !p.length, k && p.length && !f) {
-      const h = s.getBoundingClientRect();
-      s.replaceChildren(...p.map(({ image: $ }, A) => {
-        const x = document.createElement("img");
-        x.className = "memory-flow-layer", x.src = $.src, x.alt = "";
-        const E = A - (p.length - 1) / 2;
-        if (x.style.setProperty("--pile-layer", String(p.length - A)), x.style.setProperty("--pile-rest", `translate(${E * 7}px, ${E * 3}px) rotate(${E * 2}deg)`), w && h.width) {
-          const j = $.getBoundingClientRect();
-          x.style.setProperty("--pile-start", `translate(${j.left - h.left}px, ${j.top - h.top}px) scale(${j.width / h.width})`), x.style.setProperty("--pile-delay", `${A * 35}ms`), x.classList.add("memory-flow-layer-in");
+  return (h, f, m, $, x, w) => {
+    if (b === h && y === $ && !w) return;
+    k();
+    const L = s.getBoundingClientRect();
+    x && (x = L.bottom > 0 && L.top < innerHeight);
+    const c = e.requests[h - 1], p = [], u = [];
+    if (r.forEach((g, S) => {
+      const M = e.steps[S], q = (c == null ? void 0 : c.states[S]) ?? "pending", A = q === "kept" && M === f && !$ ? "current" : q;
+      A === "dropped" && (g.state === "kept" || g.state === "current") && g.image.naturalWidth && p.push(g), (A === "kept" || A === "current") && u.push(g), g.state = A, g.element.dataset.state = A, g.element.setAttribute("aria-label", `Action ${M} · ${qe[A]}`), g.element.title = qe[A];
+    }), i.textContent = m === void 0 ? "—" : `${m.toLocaleString("en-US")} input tokens`, n.textContent = c ? `${c.images} / ${c.candidates} images sent · ${u.length} / ${r.length} sample cards included` : "Waiting for first request", o.hidden = !$ || !u.length, $ && u.length && !y) {
+      const g = a.getBoundingClientRect();
+      a.replaceChildren(...u.map(({ image: S }, M) => {
+        const q = document.createElement("img");
+        q.className = "memory-flow-layer", q.src = S.src, q.alt = "";
+        const A = M - (u.length - 1) / 2;
+        if (q.style.setProperty("--pile-layer", String(u.length - M)), q.style.setProperty("--pile-rest", `translate(${A * 7}px, ${A * 3}px) rotate(${A * 2}deg)`), x && g.width) {
+          const F = S.getBoundingClientRect();
+          q.style.setProperty("--pile-start", `translate(${F.left - g.left}px, ${F.top - g.top}px) scale(${F.width / g.width})`), q.style.setProperty("--pile-delay", `${M * 35}ms`), q.classList.add("memory-flow-layer-in");
         }
-        return x;
+        return q;
       }));
-    } else k || s.replaceChildren();
-    if (a.dataset.phase = o.hidden ? "timeline" : "stack", w && !k && b > q && i.length) {
-      const h = performance.now();
-      for (const { element: A, canvas: x, image: E } of i)
-        A.classList.add("is-dissolving"), Fe(x, E, 0), x.hidden = !1;
-      const $ = (A) => {
-        const x = (A - h) / 520;
-        if (x >= 1) {
-          S();
+    } else $ || a.replaceChildren();
+    if (s.dataset.phase = o.hidden ? "timeline" : "stack", x && !$ && h > b && p.length) {
+      const g = performance.now();
+      for (const { element: M, canvas: q, image: A } of p)
+        M.classList.add("is-dissolving"), Me(q, A, 0), q.hidden = !1;
+      const S = (M) => {
+        const q = (M - g) / 520;
+        if (q >= 1) {
+          k();
           return;
         }
-        for (const { canvas: E, image: j } of i) Fe(E, j, x);
-        l = requestAnimationFrame($);
+        for (const { canvas: A, image: F } of p) Me(A, F, q);
+        l = requestAnimationFrame(S);
       };
-      l = requestAnimationFrame($);
+      l = requestAnimationFrame(S);
     }
-    q = b, f = k;
+    b = h, y = $;
   };
 }
-const mt = {
+const ut = {
   input: "Input tokens",
   cached: "Cached tokens",
   latency: "Request latency"
-}, gt = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }), ft = new Intl.NumberFormat("en"), Ve = { time: 0, requests: 0, input: 0, cached: 0, latency: 0 };
-function je(e, t = !1) {
-  const a = t ? Math.floor(e * 10 + 1e-3) / 10 : Math.floor(e);
-  return `${Math.floor(a / 60)}:${(a % 60).toFixed(t ? 1 : 0).padStart(t ? 4 : 2, "0")}`;
+}, ht = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }), mt = new Intl.NumberFormat("en"), He = { time: 0, requests: 0, input: 0, cached: 0, latency: 0 };
+function Ee(t, e = !1) {
+  const s = e ? Math.floor(t * 10 + 1e-3) / 10 : Math.floor(t);
+  return `${Math.floor(s / 60)}:${(s % 60).toFixed(e ? 1 : 0).padStart(e ? 4 : 2, "0")}`;
 }
-function yt(e, t) {
-  let a = Ve;
-  return e.map((o, s) => a = {
-    time: t[s],
-    requests: s + 1,
-    input: a.input + (o.input ?? 0),
-    cached: a.cached + (o.cached ?? 0),
-    latency: a.latency + (o.latency ?? 0)
+function gt(t, e) {
+  let s = He;
+  return t.map((o, a) => s = {
+    time: e[a],
+    requests: a + 1,
+    input: s.input + (o.input ?? 0),
+    cached: s.cached + (o.cached ?? 0),
+    latency: s.latency + (o.latency ?? 0)
   });
 }
-const Ue = `
+const Ne = `
   <section class="replay-log-chart" aria-label="Synchronized request log">
     <div class="replay-log-plot">
       <canvas height="180" role="img" aria-label="Cumulative request metrics up to the current video time"></canvas>
@@ -283,102 +244,102 @@ const Ue = `
     <div class="replay-log-head">
       <h4>Request log over time</h4>
       <div class="controls" role="group" aria-label="Chart metric">
-        ${Object.entries(mt).map(([e, t]) => `<button type="button" data-log-metric="${e}">${t}</button>`).join("")}
+        ${Object.entries(ut).map(([t, e]) => `<button type="button" data-log-metric="${t}">${e}</button>`).join("")}
       </div>
     </div>
   </section>`;
-function Ye(e, t, a = "input") {
-  const o = e.querySelector("canvas"), s = o.getContext("2d"), r = [...e.querySelectorAll("[data-log-metric]")], d = e.querySelector(".replay-log-plot"), u = e.querySelector(".replay-log-legend"), q = matchMedia("(prefers-reduced-motion: reduce)");
-  u.innerHTML = t.map((n) => `<div style="--run-color:${n.color}"><span>${n.name}</span><strong></strong><small></small></div>`).join("");
-  const f = [...u.querySelectorAll("div")].map((n) => ({
-    element: n,
-    value: n.querySelector("strong"),
-    caption: n.querySelector("small")
+function ze(t, e, s = "input") {
+  const o = t.querySelector("canvas"), a = o.getContext("2d"), n = [...t.querySelectorAll("[data-log-metric]")], i = t.querySelector(".replay-log-plot"), r = t.querySelector(".replay-log-legend"), b = matchMedia("(prefers-reduced-motion: reduce)");
+  r.innerHTML = e.map((c) => `<div style="--run-color:${c.color}"><span>${c.name}</span><strong></strong><small></small></div>`).join("");
+  const y = [...r.querySelectorAll("div")].map((c) => ({
+    element: c,
+    value: c.querySelector("strong"),
+    caption: c.querySelector("small")
   }));
-  let l = a, S = a, b = 0, v, y = t.map(() => 0), k = t.map(() => !0);
-  const w = Math.max(...t.map((n) => n.duration));
-  function m() {
-    const n = t.map((C, R) => bt(C.points, y[R]));
-    if (f.forEach(({ element: C, value: R, caption: I }, B) => {
-      C.hidden = !k[B];
-      const D = n[B];
-      C.dataset.requests = String(D.requests), C.dataset.time = y[B].toFixed(2), R.textContent = l === "latency" ? `${D.latency.toFixed(2)} s` : `${ft.format(D[l])} tokens`, I.textContent = `${D.requests} requests · ${je(y[B], !0)}`;
-    }), !s || o.clientWidth === 0) return;
-    const i = o.clientWidth, p = o.clientHeight, h = window.devicePixelRatio || 1, $ = [Math.round(i * h), Math.round(p * h)];
-    (o.width !== $[0] || o.height !== $[1]) && (o.width = $[0], o.height = $[1]), s.setTransform(h, 0, 0, h, 0, 0), s.clearRect(0, 0, i, p);
-    const A = getComputedStyle(e), x = A.getPropertyValue("--muted").trim() || "#a5a6ba", E = A.getPropertyValue("--line-strong").trim() || "#4a4d62", j = 16, F = p - 45, P = 52, W = i - 15, V = Math.max(1, ...t.map((C) => {
+  let l = s, k = s, h = 0, f, m = e.map(() => 0), $ = e.map(() => !0);
+  const x = Math.max(...e.map((c) => c.duration));
+  function w() {
+    const c = e.map((E, R) => ft(E.points, m[R]));
+    if (y.forEach(({ element: E, value: R, caption: T }, I) => {
+      E.hidden = !$[I];
+      const z = c[I];
+      E.dataset.requests = String(z.requests), E.dataset.time = m[I].toFixed(2), R.textContent = l === "latency" ? `${z.latency.toFixed(2)} s` : `${mt.format(z[l])} tokens`, T.textContent = `${z.requests} requests · ${Ee(m[I], !0)}`;
+    }), !a || o.clientWidth === 0) return;
+    const p = o.clientWidth, u = o.clientHeight, g = window.devicePixelRatio || 1, S = [Math.round(p * g), Math.round(u * g)];
+    (o.width !== S[0] || o.height !== S[1]) && (o.width = S[0], o.height = S[1]), a.setTransform(g, 0, 0, g, 0, 0), a.clearRect(0, 0, p, u);
+    const M = getComputedStyle(t), q = M.getPropertyValue("--muted").trim() || "#a5a6ba", A = M.getPropertyValue("--line-strong").trim() || "#4a4d62", F = 16, O = u - 45, H = 52, X = p - 15, N = Math.max(1, ...e.map((E) => {
       var R;
-      return ((R = C.points.at(-1)) == null ? void 0 : R[l]) ?? 0;
-    })), O = (C) => P + (W - P) * C / w, U = (C) => F - (F - j) * C / V;
-    s.font = "11px ui-monospace, monospace", s.textBaseline = "middle", s.fillStyle = x, s.strokeStyle = E, s.lineWidth = 1, s.textAlign = "right";
-    for (let C = 0; C <= 4; C++) {
-      const R = V * C / 4, I = U(R);
-      s.beginPath(), s.moveTo(P, I), s.lineTo(W, I), s.stroke(), s.fillText(gt.format(R), P - 8, I);
+      return ((R = E.points.at(-1)) == null ? void 0 : R[l]) ?? 0;
+    })), D = (E) => H + (X - H) * E / x, K = (E) => O - (O - F) * E / N;
+    a.font = "11px ui-monospace, monospace", a.textBaseline = "middle", a.fillStyle = q, a.strokeStyle = A, a.lineWidth = 1, a.textAlign = "right";
+    for (let E = 0; E <= 4; E++) {
+      const R = N * E / 4, T = K(R);
+      a.beginPath(), a.moveTo(H, T), a.lineTo(X, T), a.stroke(), a.fillText(ht.format(R), H - 8, T);
     }
-    s.textAlign = "center";
-    const ee = i < 420 ? 2 : 4;
-    for (let C = 0; C <= ee; C++) {
-      const R = w * C / ee;
-      s.fillText(je(R), O(R), F + 14);
+    a.textAlign = "center";
+    const se = p < 420 ? 2 : 4;
+    for (let E = 0; E <= se; E++) {
+      const R = x * E / se;
+      a.fillText(Ee(R), D(R), O + 14);
     }
-    s.fillText("Video time", (P + W) / 2, F + 32);
-    function T(C) {
-      s.beginPath(), s.moveTo(O(C), j), s.lineTo(O(C), F), s.stroke();
+    a.fillText("Video time", (H + X) / 2, O + 32);
+    function C(E) {
+      a.beginPath(), a.moveTo(D(E), F), a.lineTo(D(E), O), a.stroke();
     }
-    t.forEach((C, R) => {
-      if (!k[R]) return;
-      const I = Math.max(0, Math.min(y[R], C.duration));
-      s.strokeStyle = C.color, s.fillStyle = C.color, s.globalAlpha = 0.33, s.lineWidth = 1, s.setLineDash([3, 4]);
-      for (const B of C.cuts ?? []) B <= I && T(B);
-      s.setLineDash([]), s.globalAlpha = 0.65, T(I), s.globalAlpha = 1, H(C, I), s.beginPath(), s.arc(O(I), U(n[R][l]), 4, 0, 2 * Math.PI), s.fill();
+    e.forEach((E, R) => {
+      if (!$[R]) return;
+      const T = Math.max(0, Math.min(m[R], E.duration));
+      a.strokeStyle = E.color, a.fillStyle = E.color, a.globalAlpha = 0.33, a.lineWidth = 1, a.setLineDash([3, 4]);
+      for (const I of E.cuts ?? []) I <= T && C(I);
+      a.setLineDash([]), a.globalAlpha = 0.65, C(T), a.globalAlpha = 1, j(E, T), a.beginPath(), a.arc(D(T), K(c[R][l]), 4, 0, 2 * Math.PI), a.fill();
     });
-    function H(C, R) {
-      var B, D;
-      let I = 0;
-      s.lineWidth = 2, s.beginPath(), s.moveTo(P, U(((B = C.points[0]) == null ? void 0 : B.time) === 0 ? C.points[0][l] : 0)), ((D = C.points[0]) == null ? void 0 : D.time) === 0 && (I = C.points[0][l]);
-      for (const Z of C.points) {
-        if (Z.time > R + 1e-3) break;
-        s.lineTo(O(Math.min(Z.time, R)), U(I)), I = Z[l], s.lineTo(O(Math.min(Z.time, R)), U(I));
+    function j(E, R) {
+      var I, z;
+      let T = 0;
+      a.lineWidth = 2, a.beginPath(), a.moveTo(H, K(((I = E.points[0]) == null ? void 0 : I.time) === 0 ? E.points[0][l] : 0)), ((z = E.points[0]) == null ? void 0 : z.time) === 0 && (T = E.points[0][l]);
+      for (const G of E.points) {
+        if (G.time > R + 1e-3) break;
+        a.lineTo(D(Math.min(G.time, R)), K(T)), T = G[l], a.lineTo(D(Math.min(G.time, R)), K(T));
       }
-      s.lineTo(O(R), U(I)), s.stroke();
+      a.lineTo(D(R), K(T)), a.stroke();
     }
   }
-  async function M(n, i = !0) {
-    var h;
-    const p = ++b;
-    if (S = n, v == null || v.cancel(), v = void 0, r.forEach(($) => $.setAttribute("aria-pressed", String($.dataset.logMetric === n))), n === l || !i || q.matches || typeof d.animate != "function" || ((h = document.querySelector("#motion-toggle")) == null ? void 0 : h.getAttribute("aria-pressed")) === "true") {
-      l = n, m();
+  async function L(c, p = !0) {
+    var g;
+    const u = ++h;
+    if (k = c, f == null || f.cancel(), f = void 0, n.forEach((S) => S.setAttribute("aria-pressed", String(S.dataset.logMetric === c))), c === l || !p || b.matches || typeof i.animate != "function" || ((g = document.querySelector("#motion-toggle")) == null ? void 0 : g.getAttribute("aria-pressed")) === "true") {
+      l = c, w();
       return;
     }
     try {
-      if (v = d.animate([
+      if (f = i.animate([
         { opacity: 1, transform: "translateY(0)" },
         { opacity: 0, transform: "translateY(-8px)" }
-      ], { duration: 120, easing: "ease-in", fill: "forwards" }), await v.finished, p !== b) return;
-      l = n, m(), v.cancel(), v = d.animate([
+      ], { duration: 120, easing: "ease-in", fill: "forwards" }), await f.finished, u !== h) return;
+      l = c, w(), f.cancel(), f = i.animate([
         { opacity: 0, transform: "translateY(10px)" },
         { opacity: 1, transform: "translateY(0)" }
-      ], { duration: 220, easing: "cubic-bezier(.16,1,.3,1)" }), await v.finished;
+      ], { duration: 220, easing: "cubic-bezier(.16,1,.3,1)" }), await f.finished;
     } catch {
-      if (p !== b) return;
-      l = n, m();
+      if (u !== h) return;
+      l = c, w();
     }
-    p === b && (v == null || v.cancel(), v = void 0);
+    u === h && (f == null || f.cancel(), f = void 0);
   }
-  return r.forEach((n) => n.addEventListener("click", () => {
-    M(n.dataset.logMetric);
-  })), q.addEventListener("change", () => {
-    M(S, !1);
-  }), typeof ResizeObserver < "u" && new ResizeObserver(m).observe(o), M(l, !1), (n, i = k) => {
-    y = n, k = i, m();
+  return n.forEach((c) => c.addEventListener("click", () => {
+    L(c.dataset.logMetric);
+  })), b.addEventListener("change", () => {
+    L(k, !1);
+  }), typeof ResizeObserver < "u" && new ResizeObserver(w).observe(o), L(l, !1), (c, p = $) => {
+    m = c, $ = p, w();
   };
 }
-function bt(e, t) {
-  for (let a = e.length - 1; a >= 0; a--)
-    if (e[a].time <= t + 1e-3) return e[a];
-  return Ve;
+function ft(t, e) {
+  for (let s = t.length - 1; s >= 0; s--)
+    if (t[s].time <= e + 1e-3) return t[s];
+  return He;
 }
-const ae = ["Full History", "SKIM"], xe = new Intl.NumberFormat("en-US"), Oe = (e) => `${e.toFixed(2)} s`, ye = (e) => e === null ? "Not reported" : xe.format(e), be = (e, t) => e.requests.reduce((a, o) => a + (o[t] ?? 0), 0), we = {
+const Y = ["Full History", "SKIM"], me = new Intl.NumberFormat("en-US"), Ae = (t) => `${t.toFixed(2)} s`, ie = (t) => t === null ? "Not reported" : me.format(t), le = (t, e) => t.requests.reduce((s, o) => s + (o[e] ?? 0), 0), ge = {
   libero: { label: "LIBERO · Bottle & drawer", title: "Bottle in. Drawer closed.", eyebrow: "LIBERO-PRO · 10-Task · Task 03 · Agent-as-Policy · Seed 2", chapters: [0, 11.02, 22.03, 33.05, 44.07, 55.08, 66.05] },
   "libero-mug": { label: "LIBERO · Mug & pudding", title: "A mug, a plate, and a pudding.", eyebrow: "LIBERO-PRO · 10-Swap · Task 06 · Agent-as-Policy · Seed 1", chapters: [0, 5.45, 10.9, 16.35, 21.8, 27.25, 32.65] },
   "libero-bowl": { label: "LIBERO · Bowl on plate", title: "Move the bowl onto the plate.", eyebrow: "LIBERO-PRO · Spatial-Task · Task 02 · Agent-as-Policy · Seed 2", chapters: [0, 4.44, 8.88, 13.32, 17.77, 22.21, 26.6] },
@@ -389,150 +350,150 @@ const ae = ["Full History", "SKIM"], xe = new Intl.NumberFormat("en-US"), Oe = (
   "robocasa-scrub": { label: "RoboCasa · Scrub the board", title: "Scrub the cutting board.", eyebrow: "RoboCasa · Composite-Seen · Agent-as-Policy · Seed 4", chapters: [0, 18.03, 36.07, 54.1, 72.13, 90.17, 108.15] },
   "robocasa-toast": { label: "RoboCasa · Toast & serve", title: "Toast the bread. Bring it to the table.", eyebrow: "RoboCasa · Composite-Seen · Agent-as-Policy · Seed 3", chapters: [0, 17.43, 34.87, 52.3, 69.73, 87.17, 104.55] },
   robocasa: { label: "RoboCasa · Cutting station", title: "Set up the cutting station.", eyebrow: "RoboCasa · Composite-Seen · Policy Orchestration · Seed 2", chapters: [0, 39.06, 78.12, 117.17, 156.23, 195.29, 234.3] }
-}, vt = (e) => `${Math.floor(e / 60)}:${String(Math.floor(e % 60)).padStart(2, "0")}`;
-async function $t(e, t) {
-  const { title: a, eyebrow: o, chapters: s } = we[t], r = t.startsWith("robocasa") ? "latency" : "input", d = `./assets/replays/${t}/`, [u, q, f] = await Promise.all([fetch(`${d}episode.json`), fetch(`${d}frame-map.json`), fetch(`${d}memory.json`)]);
-  if (!u.ok || !q.ok || !f.ok) throw new Error("Could not load the local replay data.");
-  const l = await u.json(), S = await q.json(), b = await f.json(), v = l.runs.map((c) => S[c.mode]), y = v.map(({ fps: c, endFrames: g }) => g[g.length - 1] / c), k = Math.max(...y), w = l.runs.reduce((c, g) => c + g.requests.length, 0), m = l.runs.map((c) => c.requests.filter((g) => g.input !== null).length), M = l.runs.some((c, g) => m[g] < c.requests.length), n = v.some((c) => c.alignment === "estimated");
-  e.innerHTML = `
+}, yt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+async function bt(t, e) {
+  const { title: s, eyebrow: o, chapters: a } = ge[e], n = e.startsWith("robocasa") ? "latency" : "input", i = `./assets/replays/${e}/`, [r, b, y] = await Promise.all([fetch(`${i}episode.json`), fetch(`${i}frame-map.json`), fetch(`${i}memory.json`)]);
+  if (!r.ok || !b.ok || !y.ok) throw new Error("Could not load the local replay data.");
+  const l = await r.json(), k = await b.json(), h = await y.json(), f = l.runs.map((d) => k[d.mode]), m = f.map(({ fps: d, endFrames: v }) => v[v.length - 1] / d), $ = Math.max(...m), x = l.runs.reduce((d, v) => d + v.requests.length, 0), w = l.runs.map((d) => d.requests.filter((v) => v.input !== null).length), L = l.runs.some((d, v) => w[v] < d.requests.length), c = f.some((d) => d.alignment === "estimated");
+  t.innerHTML = `
     <div class="replay-panel">
       <header class="experiment-case-heading"><p class="eyebrow">${o}</p>
-      <h3 id="${t}-title">${a}</h3><p data-instruction></p>${l.model ? `<p class="replay-note">Model · ${l.model}</p>` : ""}</header>
+      <h3 id="${e}-title">${s}</h3><p data-instruction></p>${l.model ? `<p class="replay-note">Model · ${l.model}</p>` : ""}</header>
       <div class="experiment-layout">
       <div class="experiment-media">
-      <div class="pixel-vessels replay-sim-pair">${l.runs.map((c, g) => `<figure class="pixel-vessel pixel-vessel-${g}">
-        <figcaption><span class="pixel-key" aria-hidden="true"></span><strong>${ae[g]}</strong></figcaption>
-        <video muted playsinline preload="metadata" aria-label="${ae[g]} simulation recording" poster="${d}${g === 0 ? "cover" : "nc-cover"}.webp" src="${d}${c.mode}.mp4"></video>
+      <div class="pixel-vessels replay-sim-pair">${l.runs.map((d, v) => `<figure class="pixel-vessel pixel-vessel-${v}">
+        <figcaption><span class="pixel-key" aria-hidden="true"></span><strong>${Y[v]}</strong></figcaption>
+        <video muted playsinline preload="metadata" aria-label="${Y[v]} simulation recording" poster="${i}${v === 0 ? "cover" : "nc-cover"}.webp" src="${i}${d.mode}.mp4"></video>
       </figure>`).join("")}</div>
       </div>
       <div class="experiment-log">
-      ${Ue}
+      ${Ne}
       </div>
       <div class="experiment-playback">
-      <div class="replay-scrub"><button class="button replay-play" id="${t}-stats-play" type="button" aria-label="播放" aria-pressed="false" disabled></button><label for="${t}-time"><output id="${t}-clock">0:00.0 / ${he(k)}</output></label><input id="${t}-time" type="range" min="0" max="${k}" step="0.05" value="0" aria-label="播放进度" disabled></div>
+      <div class="replay-scrub"><button class="button replay-play" id="${e}-stats-play" type="button" aria-label="播放" aria-pressed="false" disabled></button><label for="${e}-time"><output id="${e}-clock">0:00.0 / ${ae($)}</output></label><input id="${e}-time" type="range" min="0" max="${$}" step="0.05" value="0" aria-label="播放进度" disabled></div>
       <p class="replay-note" data-sync-error role="status" hidden></p>
-      ${We}
-      <p class="replay-note">${n ? "Estimated video alignment. Unreported internal action frames are fitted to each recording’s length. " : ""}Requests are grouped at the end of their logged action. Setup requests appear at 0:00. Token counts and summed model request latency come from the request logs. The recordings omit model waiting time.</p>
-      ${M ? `<p class="replay-note">Token usage reported: ${l.runs.map((c, g) => `${ae[g]} ${m[g]}/${c.requests.length}`).join(" · ")}. Latency includes all requests.</p>` : ""}
+      ${je}
+      <p class="replay-note">${c ? "Estimated video alignment. Unreported internal action frames are fitted to each recording’s length. " : ""}Requests are grouped at the end of their logged action. Setup requests appear at 0:00. Token counts and summed model request latency come from the request logs. The recordings omit model waiting time.</p>
+      ${L ? `<p class="replay-note">Token usage reported: ${l.runs.map((d, v) => `${Y[v]} ${w[v]}/${d.requests.length}`).join(" · ")}. Latency includes all requests.</p>` : ""}
       </div>
       </div>
       <div class="replay-options">
-      <button class="button" type="button" data-information-open aria-haspopup="dialog" aria-controls="${t}-information">More information</button>
-      <dialog class="replay-information-dialog" id="${t}-information" aria-labelledby="${t}-information-title">
-      <header class="replay-information-header"><h3 id="${t}-information-title">More information</h3><button class="button replay-information-close" type="button" data-information-close aria-label="关闭" autofocus><span aria-hidden="true">×</span></button></header>
+      <button class="button" type="button" data-information-open aria-haspopup="dialog" aria-controls="${e}-information">More information</button>
+      <dialog class="replay-information-dialog" id="${e}-information" aria-labelledby="${e}-information-title">
+      <header class="replay-information-header"><h3 id="${e}-information-title">More information</h3><button class="button replay-information-close" type="button" data-information-close aria-label="关闭" autofocus><span aria-hidden="true">×</span></button></header>
       <div class="replay-information-content">
       <div>
-      <section class="memory-flow replay-memory" aria-labelledby="${t}-memory-title">
-        <header class="memory-flow-header"><h3 id="${t}-memory-title">Memory over time</h3><span class="replay-tag">Synced to playback</span></header>
+      <section class="memory-flow replay-memory" aria-labelledby="${e}-memory-title">
+        <header class="memory-flow-header"><h3 id="${e}-memory-title">Memory over time</h3><span class="replay-tag">Synced to playback</span></header>
         <p class="replay-note">Up to 12 sampled image groups per run, labeled by the action where they first appear in the request log. A card stays visible when the current request includes an image from that group. Omitted cards dissolve, and the final request’s retained groups form a stack. Thumbnails use corresponding video stills.</p>
         <ul class="replay-memory-key"><li>◇ Not yet observed</li><li>▣ Included</li><li>▧ Not included</li></ul>
-        <div class="memory-flow-methods">${l.runs.map((c, g) => pt(b[c.mode], ae[g], `${t}-${g}`, (L) => `${d}${c.mode}-obs-${L}.jpg`)).join("")}</div>
+        <div class="memory-flow-methods">${l.runs.map((d, v) => dt(h[d.mode], Y[v], `${e}-${v}`, (P) => `${i}${d.mode}-obs-${P}.jpg`)).join("")}</div>
         <p class="replay-note">The token badge shows the current request. The main chart shows cumulative usage.</p>
       </section>
       <div class="replay-head replay-history"><div><p class="eyebrow">Task History</p><h3>Jump to a recorded moment</h3></div><span class="replay-tag">Full History thumbnails · shared video clock</span></div>
-      <div class="replay-frames">${s.map((c, g) => `<button type="button" data-chapter="${c}" aria-pressed="${g === 0}" disabled><img width="256" height="256" src="${d}frame-${c}.jpg" alt="" loading="lazy"><span>${c === 0 ? "Initial scene" : g === s.length - 1 ? "Final scene" : `Checkpoint ${String(g).padStart(2, "0")}`} <b>${vt(c)}</b></span></button>`).join("")}</div>
+      <div class="replay-frames">${a.map((d, v) => `<button type="button" data-chapter="${d}" aria-pressed="${v === 0}" disabled><img width="256" height="256" src="${i}frame-${d}.jpg" alt="" loading="lazy"><span>${d === 0 ? "Initial scene" : v === a.length - 1 ? "Final scene" : `Checkpoint ${String(v).padStart(2, "0")}`} <b>${yt(d)}</b></span></button>`).join("")}</div>
       </div>
-      <section aria-labelledby="${t}-request-log"><h3 id="${t}-request-log">Request data (${w} rows)</h3><div class="cost-scroll" role="region" aria-label="Request data" tabindex="0">
-      <table class="cost-table"><thead><tr>${["Run", "Request", "Latest action", n ? "Estimated video time" : "Video time", "Input tokens", "Cached input", "Output tokens", "Latency"].map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${l.runs.map((c, g) => c.requests.map((L, N) => `<tr><th scope="row">${ae[g]}</th><td>${N + 1}</td><td>${L.step ?? "—"}</td><td>${L.step === null ? "Setup" : `${(v[g].endFrames[L.step] / v[g].fps).toFixed(2)} s`}</td><td>${ye(L.input)}</td><td>${ye(L.cached)}</td><td>${ye(L.output)}</td><td>${Oe(L.latency)}</td></tr>`).join("")).join("")}</tbody></table></div></section>
-      <section aria-labelledby="${t}-totals-title"><h3 id="${t}-totals-title">Episode totals</h3>
-      <div class="cost-scroll" role="region" aria-label="Episode totals" tabindex="0"><table class="cost-table"><thead><tr><th scope="col">Metric</th>${ae.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${[
-    ["Task outcome", ...l.runs.map((c) => c.success ? "Success" : "Failure")],
-    ["Robot actions", ...l.runs.map((c) => c.steps)],
-    ["Model requests", ...l.runs.map((c) => c.requests.length)],
-    ["Total input tokens (incl. cached)", ...l.runs.map((c) => xe.format(be(c, "input")))],
-    ["Total cached input tokens", ...l.runs.map((c) => xe.format(be(c, "cached")))],
-    ["Summed model request latency", ...l.runs.map((c) => Oe(be(c, "latency")))],
-    ...l.runs.every((c) => c.elapsed !== void 0) ? [["Total run elapsed", ...l.runs.map((c) => `${c.elapsed.toFixed(1)} s`)]] : [],
-    ["Task wall-clock duration", ...l.runs.map((c) => `${c.duration.toFixed(2)} s`)]
-  ].map(([c, g, L]) => `<tr><th scope="row">${c}</th><td>${g}</td><td>${L}</td></tr>`).join("")}</tbody></table></div>
+      <section aria-labelledby="${e}-request-log"><h3 id="${e}-request-log">Request data (${x} rows)</h3><div class="cost-scroll" role="region" aria-label="Request data" tabindex="0">
+      <table class="cost-table"><thead><tr>${["Run", "Request", "Latest action", c ? "Estimated video time" : "Video time", "Input tokens", "Cached input", "Output tokens", "Latency"].map((d) => `<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${l.runs.map((d, v) => d.requests.map((P, W) => `<tr><th scope="row">${Y[v]}</th><td>${W + 1}</td><td>${P.step ?? "—"}</td><td>${P.step === null ? "Setup" : `${(f[v].endFrames[P.step] / f[v].fps).toFixed(2)} s`}</td><td>${ie(P.input)}</td><td>${ie(P.cached)}</td><td>${ie(P.output)}</td><td>${Ae(P.latency)}</td></tr>`).join("")).join("")}</tbody></table></div></section>
+      <section aria-labelledby="${e}-totals-title"><h3 id="${e}-totals-title">Episode totals</h3>
+      <div class="cost-scroll" role="region" aria-label="Episode totals" tabindex="0"><table class="cost-table"><thead><tr><th scope="col">Metric</th>${Y.map((d) => `<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${[
+    ["Task outcome", ...l.runs.map((d) => d.success ? "Success" : "Failure")],
+    ["Robot actions", ...l.runs.map((d) => d.steps)],
+    ["Model requests", ...l.runs.map((d) => d.requests.length)],
+    ["Total input tokens (incl. cached)", ...l.runs.map((d) => me.format(le(d, "input")))],
+    ["Total cached input tokens", ...l.runs.map((d) => me.format(le(d, "cached")))],
+    ["Summed model request latency", ...l.runs.map((d) => Ae(le(d, "latency")))],
+    ...l.runs.every((d) => d.elapsed !== void 0) ? [["Total run elapsed", ...l.runs.map((d) => `${d.elapsed.toFixed(1)} s`)]] : [],
+    ["Task wall-clock duration", ...l.runs.map((d) => `${d.duration.toFixed(2)} s`)]
+  ].map(([d, v, P]) => `<tr><th scope="row">${d}</th><td>${v}</td><td>${P}</td></tr>`).join("")}</tbody></table></div>
       <p class="replay-note">Both runs start with the same task and seed. Totals reflect each run’s request count and usage per request.</p>
       </section>
       </div>
       </dialog>
       </div>
-    </div>`, e.querySelector("[data-instruction]").textContent = l.task;
-  const i = [...e.querySelectorAll("video")], p = i[y.indexOf(k)], h = [...e.querySelectorAll("[data-chapter]")], $ = e.querySelector(`#${t}-time`), A = e.querySelector(`#${t}-clock`), x = e.querySelector(`#${t}-stats-play`), E = e.querySelector(".replay-information-dialog"), j = e.querySelector("[data-information-open]"), F = e.querySelector("[data-sync-error]"), P = [...e.querySelectorAll(".replay-memory .memory-flow-method")].map((c, g) => ht(c, b[l.runs[g].mode])), W = window.matchMedia("(prefers-reduced-motion: reduce)"), V = document.querySelector("#motion-toggle"), O = v.map((c) => c.endFrames.map((g) => g / c.fps)), U = l.runs.map((c, g) => c.requests.map((L) => L.step === null ? 0 : O[g][L.step])), ee = Ye(e.querySelector(".replay-log-chart"), l.runs.map((c, g) => ({
-    name: ae[g],
-    color: g === 0 ? "#646158" : "#346b59",
-    duration: y[g],
-    points: yt(c.requests, U[g])
-  })), r);
-  let T = 0, H = !1, C = 0;
-  function R(c = !1, g = !1) {
-    $.value = String(T), A.value = `${he(T)} / ${he(k)}`, x.setAttribute("aria-pressed", String(H)), x.setAttribute("aria-label", H ? "暂停" : T >= k ? "重新播放" : "播放");
-    const L = s.filter((N) => N <= T + 1e-3).length - 1;
-    h.forEach((N, K) => N.setAttribute("aria-pressed", String(K === L))), ee(y.map((N) => Math.min(T, N))), l.runs.forEach((N, K) => {
-      const J = U[K].filter((X) => X <= T + 1e-3).length, te = T >= y[K], G = N.requests[J - 1];
-      P[K](J, (G == null ? void 0 : G.step) ?? null, (G == null ? void 0 : G.input) ?? void 0, te, c && !W.matches && (V == null ? void 0 : V.getAttribute("aria-pressed")) !== "true", g || !c);
+    </div>`, t.querySelector("[data-instruction]").textContent = l.task;
+  const p = [...t.querySelectorAll("video")], u = p[m.indexOf($)], g = [...t.querySelectorAll("[data-chapter]")], S = t.querySelector(`#${e}-time`), M = t.querySelector(`#${e}-clock`), q = t.querySelector(`#${e}-stats-play`), A = t.querySelector(".replay-information-dialog"), F = t.querySelector("[data-information-open]"), O = t.querySelector("[data-sync-error]"), H = [...t.querySelectorAll(".replay-memory .memory-flow-method")].map((d, v) => pt(d, h[l.runs[v].mode])), X = window.matchMedia("(prefers-reduced-motion: reduce)"), N = document.querySelector("#motion-toggle"), D = f.map((d) => d.endFrames.map((v) => v / d.fps)), K = l.runs.map((d, v) => d.requests.map((P) => P.step === null ? 0 : D[v][P.step])), se = ze(t.querySelector(".replay-log-chart"), l.runs.map((d, v) => ({
+    name: Y[v],
+    color: v === 0 ? "#646158" : "#346b59",
+    duration: m[v],
+    points: gt(d.requests, K[v])
+  })), n);
+  let C = 0, j = !1, E = 0;
+  function R(d = !1, v = !1) {
+    S.value = String(C), M.value = `${ae(C)} / ${ae($)}`, q.setAttribute("aria-pressed", String(j)), q.setAttribute("aria-label", j ? "暂停" : C >= $ ? "重新播放" : "播放");
+    const P = a.filter((W) => W <= C + 1e-3).length - 1;
+    g.forEach((W, ee) => W.setAttribute("aria-pressed", String(ee === P))), se(m.map((W) => Math.min(C, W))), l.runs.forEach((W, ee) => {
+      const we = K[ee].filter((Xe) => Xe <= C + 1e-3).length, Ue = C >= m[ee], Z = W.requests[we - 1];
+      H[ee](we, (Z == null ? void 0 : Z.step) ?? null, (Z == null ? void 0 : Z.input) ?? void 0, Ue, d && !X.matches && (N == null ? void 0 : N.getAttribute("aria-pressed")) !== "true", v || !d);
     });
   }
-  function I() {
-    C++, H = !1, i.forEach((c) => c.pause());
+  function T() {
+    E++, j = !1, p.forEach((d) => d.pause());
   }
-  function B(c) {
-    I(), T = Math.max(0, Math.min(c, k)), i.forEach((g, L) => {
-      g.currentTime = Math.min(T, y[L]);
+  function I(d) {
+    T(), C = Math.max(0, Math.min(d, $)), p.forEach((v, P) => {
+      v.currentTime = Math.min(C, m[P]);
     }), R(!1, !0);
   }
-  function D(c) {
-    F.hidden = !1, F.textContent = c;
+  function z(d) {
+    O.hidden = !1, O.textContent = d;
   }
-  function Z(c) {
-    x.disabled = $.disabled = !c, h.forEach((g) => {
-      g.disabled = !c;
+  function G(d) {
+    q.disabled = S.disabled = !d, g.forEach((v) => {
+      v.disabled = !d;
     });
   }
-  async function Y() {
-    if (H) {
-      T = p.currentTime, B(T);
+  async function $e() {
+    if (j) {
+      C = u.currentTime, I(C);
       return;
     }
-    T >= k ? B(0) : B(T), F.hidden = !0;
-    const c = C;
-    H = !0, R();
+    C >= $ ? I(0) : I(C), O.hidden = !0;
+    const d = E;
+    j = !0, R();
     try {
-      await Promise.all(i.map((g, L) => T < y[L] ? g.play() : Promise.resolve()));
+      await Promise.all(p.map((v, P) => C < m[P] ? v.play() : Promise.resolve()));
     } catch {
-      c === C && (I(), R(), D("Playback could not start. Try playing again."));
+      d === E && (T(), R(), z("Playback could not start. Try playing again."));
     }
   }
-  x.addEventListener("click", () => {
-    Y();
-  }), p.addEventListener("timeupdate", () => {
-    H && (T = p.currentTime, i.forEach((c, g) => {
-      c !== p && (T >= y[g] ? (c.paused || c.pause(), c.currentTime !== y[g] && (c.currentTime = y[g])) : !c.seeking && Math.abs(c.currentTime - T) > 0.15 && (c.currentTime = T));
+  q.addEventListener("click", () => {
+    $e();
+  }), u.addEventListener("timeupdate", () => {
+    j && (C = u.currentTime, p.forEach((d, v) => {
+      d !== u && (C >= m[v] ? (d.paused || d.pause(), d.currentTime !== m[v] && (d.currentTime = m[v])) : !d.seeking && Math.abs(d.currentTime - C) > 0.15 && (d.currentTime = C));
     }), R(!0));
-  }), p.addEventListener("ended", () => {
-    H && (I(), T = k, R(!0, !0));
+  }), u.addEventListener("ended", () => {
+    j && (T(), C = $, R(!0, !0));
   });
-  function z() {
-    if (!i.some((c) => c.readyState < 1)) {
-      if (i.some((c, g) => Math.abs(c.duration - y[g]) >= 0.05)) {
-        D("The recording lengths do not match the local action frame map.");
+  function Se() {
+    if (!p.some((d) => d.readyState < 1)) {
+      if (p.some((d, v) => Math.abs(d.duration - m[v]) >= 0.05)) {
+        z("The recording lengths do not match the local action frame map.");
         return;
       }
-      F.hidden = !0, Z(!0), T > 0 && B(T);
+      O.hidden = !0, G(!0), C > 0 && I(C);
     }
   }
-  return i.forEach((c) => c.addEventListener("loadedmetadata", z)), De(e, i, () => {
-    I(), Z(!1), F.hidden = !0, R();
-  }), $.addEventListener("input", () => B($.valueAsNumber)), h.forEach((c) => c.addEventListener("click", () => B(Number(c.dataset.chapter)))), j.addEventListener("click", () => {
-    E.open || (E.showModal(), R(!1, !0));
-  }), E.querySelector("[data-information-close]").addEventListener("click", () => E.close()), E.addEventListener("click", (c) => {
-    if (c.target !== E) return;
-    const g = E.getBoundingClientRect();
-    (c.clientX < g.left || c.clientX > g.right || c.clientY < g.top || c.clientY > g.bottom) && E.close();
-  }), W.addEventListener("change", () => R()), V == null || V.addEventListener("click", () => {
-    V.getAttribute("aria-pressed") === "true" && H && B(p.currentTime);
+  return p.forEach((d) => d.addEventListener("loadedmetadata", Se)), Be(t, p, () => {
+    T(), G(!1), O.hidden = !0, R();
+  }), S.addEventListener("input", () => I(S.valueAsNumber)), g.forEach((d) => d.addEventListener("click", () => I(Number(d.dataset.chapter)))), F.addEventListener("click", () => {
+    A.open || (A.showModal(), R(!1, !0));
+  }), A.querySelector("[data-information-close]").addEventListener("click", () => A.close()), A.addEventListener("click", (d) => {
+    if (d.target !== A) return;
+    const v = A.getBoundingClientRect();
+    (d.clientX < v.left || d.clientX > v.right || d.clientY < v.top || d.clientY > v.bottom) && A.close();
+  }), X.addEventListener("change", () => R()), N == null || N.addEventListener("click", () => {
+    N.getAttribute("aria-pressed") === "true" && j && I(u.currentTime);
   }), document.addEventListener("visibilitychange", () => {
-    document.hidden && H && B(p.currentTime);
-  }), R(), z(), Ke(e, i, x, Y), {
+    document.hidden && j && I(u.currentTime);
+  }), R(), Se(), Oe(t, p, q, $e), {
     stop: () => {
-      H && B(p.currentTime), E.close();
+      j && I(u.currentTime), A.close();
     }
   };
 }
-const Ge = {
+const De = {
   "robot-desk-marker": {
     label: "Desk · Marker",
     title: "Put the marker away",
@@ -561,7 +522,7 @@ const Ge = {
     description: "The robot lifts the pink case of colored pens, rotates it and sets it upright on the desk.",
     durations: ["6:32.1", "22:40"]
   }
-}, ge = {
+}, re = {
   "real-robot": {
     label: "Green bowl handoff",
     title: "A two-arm handoff",
@@ -611,15 +572,15 @@ const Ge = {
     description: "The robot packs the pink plate and completes the second stage.",
     durations: ["0:27.6", "1:39.9"]
   },
-  ...Ge
-}, Xe = [
+  ...De
+}, Ke = [
   { name: "SKIM", file: "nc", color: "#346b59" },
   { name: "Full History", file: "full", color: "#646158" }
-], Me = [
+], fe = [
   { name: "Grasp", image: "grasp.jpg", times: [0, 0] },
   { name: "Handoff", image: "nc.jpg", times: [14, 17] },
   { name: "Place in tray", image: "place.jpg", times: [32, 35] }
-], St = `
+], vt = `
   <table class="desk-results">
     <caption>Full four-stage task · 10 trials per method</caption>
     <thead><tr><th scope="col">Metric</th><th scope="col">SKIM</th><th scope="col">Full History</th></tr></thead>
@@ -630,137 +591,137 @@ const Ge = {
     </tbody>
   </table>
   <p class="replay-note">Input tokens and runtime are averaged over successful trials for each method.</p>`;
-function kt(e) {
-  const t = ge[e], a = `./assets/replays/${e}/`, o = Xe.slice(0, t.durations.length), s = e === "real-robot", r = e in Ge;
+function kt(t) {
+  const e = re[t], s = `./assets/replays/${t}/`, o = Ke.slice(0, e.durations.length), a = t === "real-robot", n = t in De;
   return `
   <div class="robot-replay-panel">
     <header class="experiment-case-heading">
-      <p class="eyebrow">Real-robot replay · ${r ? "Desk organization" : "Task 7"} · ${t.stage}</p>
-      <h3 id="${e}-title">${t.title}</h3>
-      <p>${t.description}</p>
+      <p class="eyebrow">Real-robot replay · ${n ? "Desk organization" : "Task 7"} · ${e.stage}</p>
+      <h3 id="${t}-title">${e.title}</h3>
+      <p>${e.description}</p>
     </header>
     <div class="experiment-layout">
     <div class="real-replay experiment-media">
       <div class="real-replay-videos">
-        ${o.map((d, u) => `<figure data-run-panel="${u}" ${u ? `id="${e}-full"` : ""}>
-          <figcaption><strong>${d.name}</strong><span>${t.durations[u]}</span></figcaption>
-          <video muted playsinline preload="metadata" poster="${a}${d.file === "nc" ? "cover" : "full-cover"}.webp" aria-label="${d.name} · ${t.label}${s ? " excerpt" : " continuous recording"}" src="${a}${r && d.file === "nc" ? "skim" : d.file}.mp4"></video>
+        ${o.map((i, r) => `<figure data-run-panel="${r}" ${r ? `id="${t}-full"` : ""}>
+          <figcaption><strong>${i.name}</strong><span>${e.durations[r]}</span></figcaption>
+          <video muted playsinline preload="metadata" poster="${s}${i.file === "nc" ? "cover" : "full-cover"}.webp" aria-label="${i.name} · ${e.label}${a ? " excerpt" : " continuous recording"}" src="${s}${n && i.file === "nc" ? "skim" : i.file}.mp4"></video>
         </figure>`).join("")}
       </div>
     </div>
-    ${r ? "" : `<div class="experiment-log">
+    ${n ? "" : `<div class="experiment-log">
       <div data-robot-log><p role="status">Loading request log…</p></div>
     </div>`}
     <div class="experiment-playback">
-      <div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false" disabled></button><label for="${e}-time"><output data-replay-clock>0:00.0</output></label><input id="${e}-time" type="range" min="0" max="0" step="0.05" value="0" aria-label="播放进度" disabled></div>
+      <div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false" disabled></button><label for="${t}-time"><output data-replay-clock>0:00.0</output></label><input id="${t}-time" type="range" min="0" max="0" step="0.05" value="0" aria-label="播放进度" disabled></div>
       <p class="replay-note" data-playback-error role="status" hidden>播放失败，请重试。</p>
-      ${We}
-      ${r ? St : `<p class="replay-note">${s ? "Log times are approximately aligned to the original recording. Dashed lines mark cuts. The totals include recorded requests before and between the excerpts." : "Log times are approximately aligned to the recording. Cumulative totals include requests before this chapter. Each comparison starts at the same subtask in its own run."}</p>
+      ${je}
+      ${n ? vt : `<p class="replay-note">${a ? "Log times are approximately aligned to the original recording. Dashed lines mark cuts. The totals include recorded requests before and between the excerpts." : "Log times are approximately aligned to the recording. Cumulative totals include requests before this chapter. Each comparison starts at the same subtask in its own run."}</p>
       <p class="replay-note" data-usage-note hidden></p>`}
-      <p class="real-replay-note">${s ? "Edited excerpts at original speed. Cuts skip intervening portions of each recording." : "Continuous chapter at original speed."}</p>
-      ${s ? `<div class="replay-frames real-replay-cues" role="group" aria-label="Jump to an action">
-        ${Me.map((d, u) => `<button type="button" aria-pressed="${u === 0}"><img src="${a}${d.image}" width="320" height="180" loading="lazy" alt=""><span>${d.name}</span></button>`).join("")}
+      <p class="real-replay-note">${a ? "Edited excerpts at original speed. Cuts skip intervening portions of each recording." : "Continuous chapter at original speed."}</p>
+      ${a ? `<div class="replay-frames real-replay-cues" role="group" aria-label="Jump to an action">
+        ${fe.map((i, r) => `<button type="button" aria-pressed="${r === 0}"><img src="${s}${i.image}" width="320" height="180" loading="lazy" alt=""><span>${i.name}</span></button>`).join("")}
       </div>` : ""}
     </div>
     </div>
   </div>`;
 }
-function qt(e, t = "real-robot") {
-  e.innerHTML = kt(t);
-  const a = `./assets/replays/${t}/`, o = Xe.slice(0, ge[t].durations.length), s = [...e.querySelectorAll("video")], r = e.querySelector("[data-play-both]"), d = e.querySelector(".replay-scrub input"), u = e.querySelector("[data-replay-clock]"), q = e.querySelector("[data-playback-error]"), f = [...e.querySelectorAll(".real-replay-cues button")];
-  let l = 0, S = 0, b;
-  function v() {
-    b == null || b(s.map(($) => $.currentTime));
-    const i = Math.max(...s.map(($) => Number.isFinite($.duration) ? $.duration : 0)), p = Math.max(...s.map(($) => $.currentTime));
-    d.max = String(i), d.value = String(p), u.value = `${he(p)} / ${he(i)}`;
-    const h = s.every(($) => $.readyState >= 1 && !$.error);
-    r.disabled = d.disabled = !h, f.forEach(($) => {
-      $.disabled = !h;
+function $t(t, e = "real-robot") {
+  t.innerHTML = kt(e);
+  const s = `./assets/replays/${e}/`, o = Ke.slice(0, re[e].durations.length), a = [...t.querySelectorAll("video")], n = t.querySelector("[data-play-both]"), i = t.querySelector(".replay-scrub input"), r = t.querySelector("[data-replay-clock]"), b = t.querySelector("[data-playback-error]"), y = [...t.querySelectorAll(".real-replay-cues button")];
+  let l = 0, k = 0, h;
+  function f() {
+    h == null || h(a.map((S) => S.currentTime));
+    const p = Math.max(...a.map((S) => Number.isFinite(S.duration) ? S.duration : 0)), u = Math.max(...a.map((S) => S.currentTime));
+    i.max = String(p), i.value = String(u), r.value = `${ae(u)} / ${ae(p)}`;
+    const g = a.every((S) => S.readyState >= 1 && !S.error);
+    n.disabled = i.disabled = !g, y.forEach((S) => {
+      S.disabled = !g;
     });
   }
-  function y(i) {
-    S = i, f.forEach((p, h) => p.setAttribute("aria-pressed", String(h === i)));
+  function m(p) {
+    k = p, y.forEach((u, g) => u.setAttribute("aria-pressed", String(g === p)));
   }
-  function k(i) {
-    const p = s[i];
-    p.preload = "metadata", p.currentTime = t === "real-robot" ? Me[S].times[i] : 0, v();
+  function $(p) {
+    const u = a[p];
+    u.preload = "metadata", u.currentTime = e === "real-robot" ? fe[k].times[p] : 0, f();
   }
-  function w() {
-    l++, s.forEach((i) => i.pause()), m();
+  function x() {
+    l++, a.forEach((p) => p.pause()), w();
   }
-  f.forEach((i, p) => i.addEventListener("click", () => {
-    w(), y(p), s.forEach((h, $) => k($));
+  y.forEach((p, u) => p.addEventListener("click", () => {
+    x(), m(u), a.forEach((g, S) => $(S));
   }));
-  function m() {
-    const i = s.some((p) => !p.paused && !p.ended);
-    r.setAttribute("aria-pressed", String(i)), r.setAttribute("aria-label", i ? "暂停" : s.every((p) => p.ended) ? "重新播放" : "播放");
+  function w() {
+    const p = a.some((u) => !u.paused && !u.ended);
+    n.setAttribute("aria-pressed", String(p)), n.setAttribute("aria-label", p ? "暂停" : a.every((u) => u.ended) ? "重新播放" : "播放");
   }
-  async function M() {
-    if (r.getAttribute("aria-pressed") === "true") {
-      w();
+  async function L() {
+    if (n.getAttribute("aria-pressed") === "true") {
+      x();
       return;
     }
-    s.every((p) => p.ended) && s.forEach((p, h) => k(h)), q.hidden = !0, r.setAttribute("aria-pressed", "true"), r.setAttribute("aria-label", "暂停");
-    const i = ++l;
+    a.every((u) => u.ended) && a.forEach((u, g) => $(g)), b.hidden = !0, n.setAttribute("aria-pressed", "true"), n.setAttribute("aria-label", "暂停");
+    const p = ++l;
     try {
-      await Promise.all(s.filter((p) => !p.ended).map((p) => p.play()));
+      await Promise.all(a.filter((u) => !u.ended).map((u) => u.play()));
     } catch {
-      i === l && (w(), q.hidden = !1);
+      p === l && (x(), b.hidden = !1);
     }
-    i === l && m();
+    p === l && w();
   }
-  r.addEventListener("click", () => {
-    M();
-  }), d.addEventListener("input", () => {
-    const i = d.valueAsNumber;
-    w(), s.forEach((p) => {
-      p.currentTime = Math.min(i, p.duration);
-    }), v();
-  }), s.forEach((i, p) => {
-    for (const h of ["play", "pause", "ended"]) i.addEventListener(h, m);
-    for (const h of ["loadedmetadata", "seeking", "seeked", "ended", "error"]) i.addEventListener(h, v);
-    i.addEventListener("timeupdate", () => {
-      if (v(), t !== "real-robot" || p !== 0 || i.seeking) return;
-      const h = Me.reduce(($, A, x) => A.times[p] <= i.currentTime ? x : $, 0);
-      h !== S && y(h);
+  n.addEventListener("click", () => {
+    L();
+  }), i.addEventListener("input", () => {
+    const p = i.valueAsNumber;
+    x(), a.forEach((u) => {
+      u.currentTime = Math.min(p, u.duration);
+    }), f();
+  }), a.forEach((p, u) => {
+    for (const g of ["play", "pause", "ended"]) p.addEventListener(g, w);
+    for (const g of ["loadedmetadata", "seeking", "seeked", "ended", "error"]) p.addEventListener(g, f);
+    p.addEventListener("timeupdate", () => {
+      if (f(), e !== "real-robot" || u !== 0 || p.seeking) return;
+      const g = fe.reduce((S, M, q) => M.times[u] <= p.currentTime ? q : S, 0);
+      g !== k && m(g);
     });
-  }), De(e, s, w);
-  const n = e.querySelector("[data-robot-log]");
-  return n && fetch(`${a}request-log.json`).then(async (i) => {
-    if (!i.ok) throw new Error("Could not load robot request log");
-    const p = await i.json();
-    n.innerHTML = Ue, b = Ye(n.querySelector(".replay-log-chart"), o.map((A) => ({
-      name: A.name,
-      color: A.color,
-      ...p.runs[A.file]
+  }), Be(t, a, x);
+  const c = t.querySelector("[data-robot-log]");
+  return c && fetch(`${s}request-log.json`).then(async (p) => {
+    if (!p.ok) throw new Error("Could not load robot request log");
+    const u = await p.json();
+    c.innerHTML = Ne, h = ze(c.querySelector(".replay-log-chart"), o.map((M) => ({
+      name: M.name,
+      color: M.color,
+      ...u.runs[M.file]
     })));
-    const h = o.filter((A) => p.runs[A.file].missingUsageRequests), $ = e.querySelector("[data-usage-note]");
-    $.hidden = h.length === 0, $.textContent = h.map((A) => `${A.name} has ${p.runs[A.file].missingUsageRequests} earlier requests with unreported token usage.`).join(" ") + " Token totals sum reported usage. Latency includes every request.", v();
+    const g = o.filter((M) => u.runs[M.file].missingUsageRequests), S = t.querySelector("[data-usage-note]");
+    S.hidden = g.length === 0, S.textContent = g.map((M) => `${M.name} has ${u.runs[M.file].missingUsageRequests} earlier requests with unreported token usage.`).join(" ") + " Token totals sum reported usage. Latency includes every request.", f();
   }).catch(() => {
-    n.innerHTML = '<p role="status">The request log could not load. Refresh the page to retry.</p>';
+    c.innerHTML = '<p role="status">The request log could not load. Refresh the page to retry.</p>';
   }), document.addEventListener("visibilitychange", () => {
-    document.hidden && w();
-  }), v(), Ke(e, s, r, M), w;
+    document.hidden && x();
+  }), f(), Oe(t, a, n, L), x;
 }
-const Q = [
-  ...Object.keys(we).map((e) => ({
-    id: e,
+const V = [
+  ...Object.keys(ge).map((t) => ({
+    id: t,
     kind: "Simulation",
-    label: we[e].label,
+    label: ge[t].label,
     coverSize: [256, 256]
   })),
-  ...Object.keys(ge).map((e) => ({
-    id: e,
+  ...Object.keys(re).map((t) => ({
+    id: t,
     kind: "Real robot",
-    label: ge[e].label,
+    label: re[t].label,
     coverSize: [640, 360]
   }))
 ];
-function ve(e) {
-  var t;
-  return ((t = Q.map(({ id: a }, o) => ({ id: a, index: o })).sort((a, o) => o.id.length - a.id.length).find(({ id: a }) => e === a || e.startsWith(`${a}-`))) == null ? void 0 : t.index) ?? -1;
+function ce(t) {
+  var e;
+  return ((e = V.map(({ id: s }, o) => ({ id: s, index: o })).sort((s, o) => o.id.length - s.id.length).find(({ id: s }) => t === s || t.startsWith(`${s}-`))) == null ? void 0 : e.index) ?? -1;
 }
-const xt = `
+const St = `
   <section class="shell section" id="experiments" aria-labelledby="experiments-title">
     <header class="section-head">
       <p class="eyebrow">Experiments</p>
@@ -770,104 +731,104 @@ const xt = `
     <div class="experiment-workspace">
       <aside class="experiment-playlist" aria-label="Recording playlist">
         <div class="experiment-playlist-tools">
-          <output data-playlist-position aria-live="polite">1 / ${Q.length}</output>
+          <output data-playlist-position aria-live="polite">1 / ${V.length}</output>
           <div class="experiment-scroll-controls" role="group" aria-label="Scroll recordings">
             <button type="button" data-playlist-scroll="-1" aria-label="Scroll to earlier recordings" aria-controls="experiment-tabs"><span aria-hidden="true">↑</span></button>
             <button type="button" data-playlist-scroll="1" aria-label="Scroll to later recordings" aria-controls="experiment-tabs"><span aria-hidden="true">↓</span></button>
           </div>
         </div>
         <div class="experiment-tabs" id="experiment-tabs" role="tablist" aria-label="Experiment recordings">
-          ${Q.map(({ id: e, kind: t, label: a, coverSize: [o, s] }, r) => `
-            <button class="experiment-tab" id="${e}-tab" type="button" role="tab" aria-controls="${e}" aria-selected="${r === 0}" tabindex="${r === 0 ? 0 : -1}">
-              <img src="./assets/replays/${e}/cover.webp" alt="" width="${o}" height="${s}" loading="lazy" decoding="async">
-              <span class="experiment-tab-copy"><small>${t}</small><strong>${a}</strong></span>
+          ${V.map(({ id: t, kind: e, label: s, coverSize: [o, a] }, n) => `
+            <button class="experiment-tab" id="${t}-tab" type="button" role="tab" aria-controls="${t}" aria-selected="${n === 0}" tabindex="${n === 0 ? 0 : -1}">
+              <img src="./assets/replays/${t}/cover.webp" alt="" width="${o}" height="${a}" loading="lazy" decoding="async">
+              <span class="experiment-tab-copy"><small>${e}</small><strong>${s}</strong></span>
               <span class="experiment-tab-icon" aria-hidden="true"></span>
             </button>`).join("")}
         </div>
       </aside>
       <div class="experiment-stage">
-        ${Q.map(({ id: e, label: t, kind: a }, o) => `<div class="experiment-panel${a === "Simulation" ? " recorded-replay" : ""}" id="${e}" role="tabpanel" aria-labelledby="${e}-tab"${o ? " hidden" : ""} tabindex="0">
-          <p data-replay-loading role="status">Loading ${t} recording…</p>
+        ${V.map(({ id: t, label: e, kind: s }, o) => `<div class="experiment-panel${s === "Simulation" ? " recorded-replay" : ""}" id="${t}" role="tabpanel" aria-labelledby="${t}-tab"${o ? " hidden" : ""} tabindex="0">
+          <p data-replay-loading role="status">Loading ${e} recording…</p>
         </div>`).join("")}
       </div>
     </div>
   </section>`;
-function wt(e, t) {
-  const a = e.querySelector(".experiment-tabs"), o = Q.map(({ id: n }) => e.querySelector(`#${n}-tab`)), s = Q.map(({ id: n }) => e.querySelector(`#${n}`)), r = s.map(() => {
-  }), d = s.map(() => !1), u = e.querySelector("[data-playlist-position]"), q = [...e.querySelectorAll("[data-playlist-scroll]")], f = matchMedia("(min-width: 820px)"), l = matchMedia("(prefers-reduced-motion: reduce)");
-  let S = 0;
-  function b() {
-    const n = f.matches ? a.scrollTop : a.scrollLeft, i = f.matches ? a.scrollHeight - a.clientHeight : a.scrollWidth - a.clientWidth;
-    q[0].disabled = n <= 1, q[1].disabled = n >= i - 1;
+function wt(t, e) {
+  const s = t.querySelector(".experiment-tabs"), o = V.map(({ id: c }) => t.querySelector(`#${c}-tab`)), a = V.map(({ id: c }) => t.querySelector(`#${c}`)), n = a.map(() => {
+  }), i = a.map(() => !1), r = t.querySelector("[data-playlist-position]"), b = [...t.querySelectorAll("[data-playlist-scroll]")], y = matchMedia("(min-width: 820px)"), l = matchMedia("(prefers-reduced-motion: reduce)");
+  let k = 0;
+  function h() {
+    const c = y.matches ? s.scrollTop : s.scrollLeft, p = y.matches ? s.scrollHeight - s.clientHeight : s.scrollWidth - s.clientWidth;
+    b[0].disabled = c <= 1, b[1].disabled = c >= p - 1;
   }
-  function v() {
-    const n = a.getBoundingClientRect(), i = o[S].getBoundingClientRect(), p = f.matches ? i.top - n.top : i.left - n.left, h = f.matches ? i.bottom - n.bottom : i.right - n.right;
-    if (p >= 2 && h <= -2) return;
-    if (f.matches) {
-      const A = parseFloat(getComputedStyle(a).rowGap) || 0, x = i.height + A, E = Math.max(1, Math.floor((a.clientHeight - 6 + A) / x)), j = p < 3 ? S : S - E + 1;
-      a.scrollTo({ top: Math.max(0, j * x), behavior: "instant" });
+  function f() {
+    const c = s.getBoundingClientRect(), p = o[k].getBoundingClientRect(), u = y.matches ? p.top - c.top : p.left - c.left, g = y.matches ? p.bottom - c.bottom : p.right - c.right;
+    if (u >= 2 && g <= -2) return;
+    if (y.matches) {
+      const M = parseFloat(getComputedStyle(s).rowGap) || 0, q = p.height + M, A = Math.max(1, Math.floor((s.clientHeight - 6 + M) / q)), F = u < 3 ? k : k - A + 1;
+      s.scrollTo({ top: Math.max(0, F * q), behavior: "instant" });
       return;
     }
-    const $ = p < 3 ? p - 3 : h + 3;
-    a.scrollBy({
-      left: $,
+    const S = u < 3 ? u - 3 : g + 3;
+    s.scrollBy({
+      left: S,
       behavior: "instant"
     });
   }
-  function y() {
-    const n = parseFloat(getComputedStyle(a).rowGap) || 0;
-    a.style.setProperty("--playlist-height", `${o[0].getBoundingClientRect().height * 4 + n * 3 + 6}px`), a.setAttribute("aria-orientation", f.matches ? "vertical" : "horizontal"), b(), v();
+  function m() {
+    const c = parseFloat(getComputedStyle(s).rowGap) || 0;
+    s.style.setProperty("--playlist-height", `${o[0].getBoundingClientRect().height * 4 + c * 3 + 6}px`), s.setAttribute("aria-orientation", y.matches ? "vertical" : "horizontal"), h(), f();
   }
-  f.addEventListener("change", y), new ResizeObserver(y).observe(o[0]), a.addEventListener("scroll", b, { passive: !0 }), q.forEach((n) => n.addEventListener("click", () => {
-    const i = Number(n.dataset.playlistScroll), p = parseFloat(getComputedStyle(a).rowGap) || 0, h = o[0].getBoundingClientRect().height + p, $ = Math.max(1, Math.floor((a.clientHeight - 6 + p) / h));
-    a.scrollBy({
-      top: f.matches ? i * h * $ : 0,
-      left: f.matches ? 0 : i * a.clientWidth,
+  y.addEventListener("change", m), new ResizeObserver(m).observe(o[0]), s.addEventListener("scroll", h, { passive: !0 }), b.forEach((c) => c.addEventListener("click", () => {
+    const p = Number(c.dataset.playlistScroll), u = parseFloat(getComputedStyle(s).rowGap) || 0, g = o[0].getBoundingClientRect().height + u, S = Math.max(1, Math.floor((s.clientHeight - 6 + u) / g));
+    s.scrollBy({
+      top: y.matches ? p * g * S : 0,
+      left: y.matches ? 0 : p * s.clientWidth,
       behavior: l.matches ? "instant" : "smooth"
     });
   }));
-  function k(n) {
-    if (d[n]) return;
-    d[n] = !0;
-    const i = Q[n], p = s[n];
-    if (i.kind === "Real robot") {
-      r[n] = qt(p, i.id);
+  function $(c) {
+    if (i[c]) return;
+    i[c] = !0;
+    const p = V[c], u = a[c];
+    if (p.kind === "Real robot") {
+      n[c] = $t(u, p.id);
       return;
     }
-    $t(p, i.id).then(({ stop: h }) => {
-      r[n] = h, S !== n && h(), ve(location.hash.slice(1)) === n && t();
+    bt(u, p.id).then(({ stop: g }) => {
+      n[c] = g, k !== c && g(), ce(location.hash.slice(1)) === c && e();
     }).catch(() => {
-      d[n] = !1, p.innerHTML = `<p role="status">The ${i.label} recording could not load.</p><button class="button" type="button">Retry loading</button>`, p.querySelector("button").addEventListener("click", () => k(n));
+      i[c] = !1, u.innerHTML = `<p role="status">The ${p.label} recording could not load.</p><button class="button" type="button">Retry loading</button>`, u.querySelector("button").addEventListener("click", () => $(c));
     });
   }
-  function w(n) {
-    var i;
-    n !== S && ((i = r[S]) == null || i.call(r)), S = n, s.forEach((p, h) => {
-      p.hidden = h !== n;
-    }), o.forEach((p, h) => {
-      p.setAttribute("aria-selected", String(h === n)), p.tabIndex = h === n ? 0 : -1;
-    }), u.value = `${n + 1} / ${Q.length}`, k(n), requestAnimationFrame(v);
+  function x(c) {
+    var p;
+    c !== k && ((p = n[k]) == null || p.call(n)), k = c, a.forEach((u, g) => {
+      u.hidden = g !== c;
+    }), o.forEach((u, g) => {
+      u.setAttribute("aria-selected", String(g === c)), u.tabIndex = g === c ? 0 : -1;
+    }), r.value = `${c + 1} / ${V.length}`, $(c), requestAnimationFrame(f);
   }
-  o.forEach((n, i) => {
-    function p(h) {
-      w(h), history.replaceState(null, "", `#${Q[h].id}`);
+  o.forEach((c, p) => {
+    function u(g) {
+      x(g), history.replaceState(null, "", `#${V[g].id}`);
     }
-    n.addEventListener("click", () => p(i)), n.addEventListener("keydown", (h) => {
-      const $ = h.key, A = f.matches ? "ArrowDown" : "ArrowRight", x = f.matches ? "ArrowUp" : "ArrowLeft";
-      if (![A, x, "Home", "End"].includes($)) return;
-      h.preventDefault();
-      const E = $ === "Home" ? 0 : $ === "End" ? o.length - 1 : (i + ($ === A ? 1 : -1) + o.length) % o.length;
-      p(E), o[E].focus({ preventScroll: !0 });
+    c.addEventListener("click", () => u(p)), c.addEventListener("keydown", (g) => {
+      const S = g.key, M = y.matches ? "ArrowDown" : "ArrowRight", q = y.matches ? "ArrowUp" : "ArrowLeft";
+      if (![M, q, "Home", "End"].includes(S)) return;
+      g.preventDefault();
+      const A = S === "Home" ? 0 : S === "End" ? o.length - 1 : (p + (S === M ? 1 : -1) + o.length) % o.length;
+      u(A), o[A].focus({ preventScroll: !0 });
     });
   });
-  function m(n) {
-    const i = ve(n);
-    i >= 0 && w(i);
+  function w(c) {
+    const p = ce(c);
+    p >= 0 && x(p);
   }
-  const M = ve(location.hash.slice(1));
-  return w(Math.max(0, M)), y(), m;
+  const L = ce(location.hash.slice(1));
+  return x(Math.max(0, L)), m(), w;
 }
-const _e = [
+const We = [
   {
     benchmark: "LIBERO-PRO",
     name: "Object",
@@ -902,33 +863,33 @@ const _e = [
       ["Agent-as-Policy", ["6.25", "6.25"], ["1058.19", "721.64", "−31.80%"], ["371.42", "353.58", "−4.80%"]]
     ]
   }
-], Ee = _e.flatMap((e) => e.results), Mt = new Intl.NumberFormat("en-US", {
+], ye = We.flatMap((t) => t.results), xt = new Intl.NumberFormat("en-US", {
   signDisplay: "always",
   minimumFractionDigits: 1,
   maximumFractionDigits: 1
 });
-function $e(e) {
-  const t = Ee.reduce((a, o) => {
-    const [s, r] = o[e], d = Number(r) - Number(s);
-    return a + (e === 1 ? d : d / Number(s) * 100);
-  }, 0) / Ee.length;
-  return `${Mt.format(t).replace("-", "−")}${e === 1 ? " pp" : "%"}`;
+function de(t) {
+  const e = ye.reduce((s, o) => {
+    const [a, n] = o[t], i = Number(n) - Number(a);
+    return s + (t === 1 ? i : i / Number(a) * 100);
+  }, 0) / ye.length;
+  return `${xt.format(e).replace("-", "−")}${t === 1 ? " pp" : "%"}`;
 }
-const Et = {
+const Mt = {
   title: "Simulation",
   numbers: [
-    [$e(2), "Input tokens"],
-    [$e(3), "Latency"],
-    [$e(1), "Success rate"]
+    [de(2), "Input tokens"],
+    [de(3), "Latency"],
+    [de(1), "Success rate"]
   ],
-  note: `Equal-weight averages of per-setting changes for SKIM-Zero vs. Full History across all ${Ee.length} settings in Table 1.`
-}, Se = ["Success rate (%)", "Input tokens (k)", "Wall-clock latency (s)"];
-function At([e, t, a], o) {
-  const s = o === 0 ? Number(t) - Number(e) : Number(e) - Number(t);
-  return `<td>${s <= 0 ? `<strong>${e}</strong>` : e}</td>
-    <td class="simulation-skim">${s >= 0 ? `<strong>${t}</strong>` : t}${a ? `<small class="simulation-change${s < 0 ? " is-decrease" : ""}">${a}</small>` : ""}</td>`;
+  note: `Equal-weight averages of per-setting changes for SKIM-Zero vs. Full History across all ${ye.length} settings in Table 1.`
+}, pe = ["Success rate (%)", "Input tokens (k)", "Wall-clock latency (s)"];
+function qt([t, e, s], o) {
+  const a = o === 0 ? Number(e) - Number(t) : Number(t) - Number(e);
+  return `<td>${a <= 0 ? `<strong>${t}</strong>` : t}</td>
+    <td class="simulation-skim">${a >= 0 ? `<strong>${e}</strong>` : e}${s ? `<small class="simulation-change${a < 0 ? " is-decrease" : ""}">${s}</small>` : ""}</td>`;
 }
-const Ct = `
+const Et = `
   <section id="table-1" class="simulation-results" aria-labelledby="table-1-title">
     <h3 id="table-1-title">Table 1. Simulation results</h3>
     <p id="table-1-note">Success rates use all valid episodes. Input tokens and wall-clock latency are averaged over matched successful episodes. Success differences are in percentage points (pp).</p>
@@ -937,304 +898,273 @@ const Ct = `
     <div class="simulation-table-scroll" role="region" aria-labelledby="table-1-title" tabindex="0">
       <table class="simulation-table" aria-labelledby="table-1-title" aria-describedby="table-1-note">
         <colgroup></colgroup>
-        ${Se.map(() => '<colgroup span="2"></colgroup>').join("")}
+        ${pe.map(() => '<colgroup span="2"></colgroup>').join("")}
         <thead>
-          <tr><th scope="col" rowspan="2">Paradigm</th>${Se.map((e) => `<th scope="colgroup" colspan="2">${e}</th>`).join("")}</tr>
-          <tr>${Se.map(() => '<th scope="col">Full History</th><th scope="col" class="simulation-skim">SKIM-Zero</th>').join("")}</tr>
+          <tr><th scope="col" rowspan="2">Paradigm</th>${pe.map((t) => `<th scope="colgroup" colspan="2">${t}</th>`).join("")}</tr>
+          <tr>${pe.map(() => '<th scope="col">Full History</th><th scope="col" class="simulation-skim">SKIM-Zero</th>').join("")}</tr>
         </thead>
-        ${_e.map(({ benchmark: e, name: t, results: a }) => `<tbody>
-          <tr class="simulation-suite"><th scope="rowgroup" colspan="7"><span class="simulation-suite-label"><strong>${e}</strong> · ${t}</span></th></tr>
-          ${a.map(([o, ...s]) => `<tr><th scope="row">${o}</th>${s.map(At).join("")}</tr>`).join("")}
+        ${We.map(({ benchmark: t, name: e, results: s }) => `<tbody>
+          <tr class="simulation-suite"><th scope="rowgroup" colspan="7"><span class="simulation-suite-label"><strong>${t}</strong> · ${e}</span></th></tr>
+          ${s.map(([o, ...a]) => `<tr><th scope="row">${o}</th>${a.map(qt).join("")}</tr>`).join("")}
         </tbody>`).join("")}
       </table>
     </div>
-  </section>`, Ze = ["#ad73ff", "#ff55c8", "#43eaff"], Rt = [0, 3, 5, 7, 9, 12, 14, 16, 19], Lt = [0, 3, 19], Tt = "./assets/replays/libero/selection-frames.jpg", He = Array.from({ length: 40 }, (e, t) => ({
-  column: t % 8,
-  row: Math.floor(t / 8)
-})), Je = (e) => Math.max(0, Math.min(1, e)), pe = (e) => {
-  const t = Je(e);
-  return t * t * (3 - 2 * t);
-}, re = (e) => {
-  const t = Math.sin(e * 127.1 + 311.7) * 43758.5453;
-  return t - Math.floor(t);
-}, ie = (e, t, a) => e + (t - e) * a;
-function Qe({ x: e, y: t, width: a, height: o }, s) {
-  return Array.from({ length: s }, (r, d) => {
-    const u = d / s * (a + o) * 2;
-    return u < a ? { x: e + u, y: t } : u < a + o ? { x: e + a, y: t + u - a } : u < a * 2 + o ? { x: e + a * 2 + o - u, y: t + o } : { x: e, y: t + (a + o) * 2 - u };
+  </section>`, Ve = ["#ad73ff", "#ff55c8", "#43eaff"], At = [0, 3, 5, 7, 9, 12, 14, 16, 19], Rt = [0, 3, 19], Lt = "./assets/replays/libero/selection-frames.jpg", Re = Array.from({ length: 40 }, (t, e) => ({
+  column: e % 8,
+  row: Math.floor(e / 8)
+})), Ge = (t) => Math.max(0, Math.min(1, t)), te = (t) => {
+  const e = Ge(t);
+  return e * e * (3 - 2 * e);
+}, J = (t) => {
+  const e = Math.sin(t * 127.1 + 311.7) * 43758.5453;
+  return e - Math.floor(e);
+}, Q = (t, e, s) => t + (e - t) * s;
+function Ye({ x: t, y: e, width: s, height: o }, a) {
+  return Array.from({ length: a }, (n, i) => {
+    const r = i / a * (s + o) * 2;
+    return r < s ? { x: t + r, y: e } : r < s + o ? { x: t + s, y: e + r - s } : r < s * 2 + o ? { x: t + s * 2 + o - r, y: e + o } : { x: t, y: e + (s + o) * 2 - r };
   });
 }
-const Ae = Ze.map((e, t) => ({ x: 92 + t * 254, y: 480 - t * 146, width: 224, height: 140 })), Pt = Ae.map((e) => Qe(e, 180)), Ne = Array.from({ length: 20 }, (e, t) => {
-  const a = Rt.indexOf(t), o = a % 3, s = { x: 76 + t % 4 * 216, y: 86 + Math.floor(t / 4) * 116, width: 144, height: 90 }, r = Qe(s, 60);
+const be = Ve.map((t, e) => ({ x: 92 + e * 254, y: 480 - e * 146, width: 224, height: 140 })), Ct = be.map((t) => Ye(t, 180)), Le = Array.from({ length: 20 }, (t, e) => {
+  const s = At.indexOf(e), o = s % 3, a = { x: 76 + e % 4 * 216, y: 86 + Math.floor(e / 4) * 116, width: 144, height: 90 }, n = Ye(a, 60);
   return {
-    index: t,
-    frame: s,
+    index: e,
+    frame: a,
     group: o,
-    delay: re(t + 8) * 0.12,
-    pixels: r.map((d, u) => ({
-      ...d,
-      target: a < 0 ? d : Pt[o][Math.floor(a / 3) * r.length + u],
-      driftX: (re(t * r.length + u + 1) - 0.4) * 180,
-      driftY: 36 + re(t * r.length + u + 2) * 180,
-      delay: re(t * r.length + u + 3) * 0.08
+    delay: J(e + 8) * 0.12,
+    pixels: n.map((i, r) => ({
+      ...i,
+      target: s < 0 ? i : Ct[o][Math.floor(s / 3) * n.length + r],
+      driftX: (J(e * n.length + r + 1) - 0.4) * 180,
+      driftY: 36 + J(e * n.length + r + 2) * 180,
+      delay: J(e * n.length + r + 3) * 0.08
     }))
   };
 });
-function It(e, t, a, o, s) {
-  const { index: r, frame: d, group: u } = a, q = r % 5 * 160, f = Math.floor(r / 5) * 100, l = pe((o - 0.4 - a.delay * 0.4) / 0.4), S = u >= 0, b = Lt[u] === r;
-  if (s === 1 || l === 1 && !b) return;
-  const v = S ? l : s;
-  if (v === 0 || l === 1 && b) {
-    const { x: w, y: m, width: M, height: n } = v === 0 ? d : Ae[u];
-    e.globalAlpha = 1, e.drawImage(t, q, f, 160, 100, w, m, M, n);
+function Tt(t, e, s, o, a) {
+  const { index: n, frame: i, group: r } = s, b = n % 5 * 160, y = Math.floor(n / 5) * 100, l = te((o - 0.4 - s.delay * 0.4) / 0.4), k = r >= 0, h = Rt[r] === n;
+  if (a === 1 || l === 1 && !h) return;
+  const f = k ? l : a;
+  if (f === 0 || l === 1 && h) {
+    const { x, y: w, width: L, height: c } = f === 0 ? i : be[r];
+    t.globalAlpha = 1, t.drawImage(e, b, y, 160, 100, x, w, L, c);
     return;
   }
-  const y = Ae[u] ?? d, k = Math.sin(l * Math.PI);
-  e.globalAlpha = S ? b ? 1 : 1 - l : 1 - s, He.forEach(({ column: w, row: m }, M) => {
-    const n = r * He.length + M, i = d.x + w * d.width / 8, p = d.y + m * d.height / 5, h = y.x + (b ? w * y.width / 8 : y.width / 2), $ = y.y + (b ? m * y.height / 5 : y.height / 2), A = S ? k : s, x = (re(n + 1) - 0.5) * 160 * A, E = (40 + re(n + 2) * 140) * A, j = 1 - (S && b ? k * 0.5 : v * 0.85), F = ie(d.width, y.width, l) / 8 * j, P = ie(d.height, y.height, l) / 5 * j;
-    e.drawImage(
-      t,
-      q + w * 20,
-      f + m * 20,
+  const m = be[r] ?? i, $ = Math.sin(l * Math.PI);
+  t.globalAlpha = k ? h ? 1 : 1 - l : 1 - a, Re.forEach(({ column: x, row: w }, L) => {
+    const c = n * Re.length + L, p = i.x + x * i.width / 8, u = i.y + w * i.height / 5, g = m.x + (h ? x * m.width / 8 : m.width / 2), S = m.y + (h ? w * m.height / 5 : m.height / 2), M = k ? $ : a, q = (J(c + 1) - 0.5) * 160 * M, A = (40 + J(c + 2) * 140) * M, F = 1 - (k && h ? $ * 0.5 : f * 0.85), O = Q(i.width, m.width, l) / 8 * F, H = Q(i.height, m.height, l) / 5 * F;
+    t.drawImage(
+      e,
+      b + x * 20,
+      y + w * 20,
       20,
       20,
-      Math.round(ie(i, h, l) + x),
-      Math.round(ie(p, $, l) - E),
-      F,
-      P
+      Math.round(Q(p, g, l) + q),
+      Math.round(Q(u, S, l) - A),
+      O,
+      H
     );
   });
 }
-function Ft(e, t) {
-  const a = e.querySelector(".method-scroll"), o = a.querySelector(".method-sticky"), s = a.querySelector(".record-selection canvas"), r = s.getContext("2d");
-  if (!r) return;
-  const d = new Image();
-  let u = -1;
-  const q = (f) => {
-    r.clearRect(0, 0, s.width, s.height);
-    const l = pe((f - 0.08) / 0.2);
-    if (d.naturalWidth)
-      for (const S of Ne) {
-        const b = S.group < 0 ? pe((f - 0.14 - S.delay) / 0.24) : 0;
-        It(r, d, S, f, b);
+function It(t, e) {
+  const s = t.querySelector(".method-scroll"), o = s.querySelector(".method-sticky"), a = s.querySelector(".record-selection canvas"), n = a.getContext("2d");
+  if (!n) return;
+  const i = new Image();
+  let r = -1;
+  const b = (y) => {
+    n.clearRect(0, 0, a.width, a.height);
+    const l = te((y - 0.08) / 0.2);
+    if (i.naturalWidth)
+      for (const k of Le) {
+        const h = k.group < 0 ? te((y - 0.14 - k.delay) / 0.24) : 0;
+        Tt(n, i, k, y, h);
       }
-    for (const S of Ne) {
-      const b = S.group >= 0, v = b ? 0 : pe((f - 0.14 - S.delay) / 0.24);
-      if (v !== 1) {
-        r.fillStyle = b ? Ze[S.group] : "#7a739f";
-        for (const y of S.pixels) {
-          const k = pe((f - 0.4 - y.delay) / 0.42), w = Math.sin(k * Math.PI), m = ie(y.x, y.target.x, k) + y.driftX * (b ? w * 0.6 : v), M = ie(y.y, y.target.y, k) - y.driftY * (b ? w : v), n = b ? 0.6 + l * 0.4 : (1 - v) * 0.65, i = b ? 2.8 + k * 0.6 : 3.4 * (1 - v * 0.7);
-          r.globalAlpha = n * 0.12, r.fillRect(Math.round(m) - 2, Math.round(M) - 2, i + 4, i + 4), r.globalAlpha = n, r.fillRect(Math.round(m), Math.round(M), i, i);
+    for (const k of Le) {
+      const h = k.group >= 0, f = h ? 0 : te((y - 0.14 - k.delay) / 0.24);
+      if (f !== 1) {
+        n.fillStyle = h ? Ve[k.group] : "#7a739f";
+        for (const m of k.pixels) {
+          const $ = te((y - 0.4 - m.delay) / 0.42), x = Math.sin($ * Math.PI), w = Q(m.x, m.target.x, $) + m.driftX * (h ? x * 0.6 : f), L = Q(m.y, m.target.y, $) - m.driftY * (h ? x : f), c = h ? 0.6 + l * 0.4 : (1 - f) * 0.65, p = h ? 2.8 + $ * 0.6 : 3.4 * (1 - f * 0.7);
+          n.globalAlpha = c * 0.12, n.fillRect(Math.round(w) - 2, Math.round(L) - 2, p + 4, p + 4), n.globalAlpha = c, n.fillRect(Math.round(w), Math.round(L), p, p);
         }
       }
     }
-    r.globalAlpha = 1, s.dataset.progress = f.toFixed(3);
+    n.globalAlpha = 1, a.dataset.progress = y.toFixed(3);
   };
-  d.addEventListener("load", () => {
-    u >= 0 && q(u);
-  }, { once: !0 }), d.src = Tt, t.watch(a, () => {
-    if (t.paused && !t.reduced && u >= 0) return;
-    const f = Number.parseFloat(getComputedStyle(o).top) || 0, l = Math.max(1, a.offsetHeight - o.offsetHeight), S = t.reduced ? 1 : Je((f - a.getBoundingClientRect().top) / l);
-    S !== u && q(S), u = S;
+  i.addEventListener("load", () => {
+    r >= 0 && b(r);
+  }, { once: !0 }), i.src = Lt, e.watch(s, () => {
+    if (e.paused && !e.reduced && r >= 0) return;
+    const y = Number.parseFloat(getComputedStyle(o).top) || 0, l = Math.max(1, s.offsetHeight - o.offsetHeight), k = e.reduced ? 1 : Ge((y - s.getBoundingClientRect().top) / l);
+    k !== r && b(k), r = k;
   });
 }
-const Re = (e, t = 0, a = 1) => Math.max(t, Math.min(a, e)), Bt = (e) => {
-  const t = Re(e);
-  return t * t * (3 - 2 * t);
+const ve = (t, e = 0, s = 1) => Math.max(e, Math.min(s, t)), Pt = (t) => {
+  const e = ve(t);
+  return e * e * (3 - 2 * e);
 };
-function jt(e) {
-  var v;
-  const t = matchMedia("(prefers-reduced-motion: reduce)"), a = e.querySelector("#motion-toggle"), o = /* @__PURE__ */ new Map();
-  let s = !1, r = 0, d = 0, u = 0;
-  function q(y) {
-    r = 0;
-    const k = d ? Math.min(0.08, (y - d) / 1e3) : 0;
-    if (d && y - d < 32 && !f()) {
-      r = requestAnimationFrame(q);
+function Ft(t) {
+  var f;
+  const e = matchMedia("(prefers-reduced-motion: reduce)"), s = t.querySelector("#motion-toggle"), o = /* @__PURE__ */ new Map();
+  let a = !1, n = 0, i = 0, r = 0;
+  function b(m) {
+    n = 0;
+    const $ = i ? Math.min(0.08, (m - i) / 1e3) : 0;
+    if (i && m - i < 32 && !y()) {
+      n = requestAnimationFrame(b);
       return;
     }
-    d = y, f() || (u += k), o.forEach((w) => {
-      w.visible && w.draw(u, f() ? 0 : k);
-    }), !f() && [...o.values()].some((w) => w.visible) && (r = requestAnimationFrame(q));
+    i = m, y() || (r += $), o.forEach((x) => {
+      x.visible && x.draw(r, y() ? 0 : $);
+    }), !y() && [...o.values()].some((x) => x.visible) && (n = requestAnimationFrame(b));
   }
-  function f() {
-    return s || t.matches || document.hidden || !b;
+  function y() {
+    return a || e.matches || document.hidden || !h;
   }
   function l() {
-    r || (d = 0, r = requestAnimationFrame(q));
+    n || (i = 0, n = requestAnimationFrame(b));
   }
-  function S() {
-    e.dataset.motion = f() ? "paused" : "running", a.textContent = s ? "Resume motion" : t.matches || !b ? "Motion reduced" : "Pause motion", a.setAttribute("aria-pressed", String(s || t.matches || !b)), a.disabled = t.matches || !b, l();
+  function k() {
+    t.dataset.motion = y() ? "paused" : "running", s.textContent = a ? "Resume motion" : e.matches || !h ? "Motion reduced" : "Pause motion", s.setAttribute("aria-pressed", String(a || e.matches || !h)), s.disabled = e.matches || !h, l();
   }
-  const b = typeof IntersectionObserver > "u" ? null : new IntersectionObserver((y) => {
-    y.forEach((k) => {
-      const w = o.get(k.target);
-      w && (w.visible = k.isIntersecting);
+  const h = typeof IntersectionObserver > "u" ? null : new IntersectionObserver((m) => {
+    m.forEach(($) => {
+      const x = o.get($.target);
+      x && (x.visible = $.isIntersecting);
     }), l();
   }, { rootMargin: "60px 0px" });
-  return a.addEventListener("click", () => {
-    s = !s, S();
-  }), (v = t.addEventListener) == null || v.call(t, "change", S), document.addEventListener("visibilitychange", S), S(), {
+  return s.addEventListener("click", () => {
+    a = !a, k();
+  }), (f = e.addEventListener) == null || f.call(e, "change", k), document.addEventListener("visibilitychange", k), k(), {
     get reduced() {
-      return t.matches || !b;
+      return e.matches || !h;
     },
     get paused() {
-      return f();
+      return y();
     },
     refresh: l,
-    watch(y, k) {
-      o.set(y, { draw: k, visible: !b }), b == null || b.observe(y), k(u, 0);
+    watch(m, $) {
+      o.set(m, { draw: $, visible: !h }), h == null || h.observe(m), $(r, 0);
     }
   };
 }
-function Ot(e, t) {
-  const a = (o) => {
-    const s = Math.sin(o * 127.1 + 311.7) * 43758.5453;
-    return s - Math.floor(s);
+function Ot(t, e) {
+  const s = (o) => {
+    const a = Math.sin(o * 127.1 + 311.7) * 43758.5453;
+    return a - Math.floor(a);
   };
   ["context", "results"].forEach((o) => {
-    const s = e.querySelector(`#${o} .section-head`), r = document.createElement("canvas");
-    r.width = 360, r.height = 240, r.className = "particle-glyph", r.setAttribute("aria-hidden", "true"), s.append(r), s.classList.add("has-glyph");
-    const d = document.createElement("canvas");
-    d.width = 60, d.height = 40;
-    const u = d.getContext("2d");
-    u.strokeStyle = "#fff", u.fillStyle = "#fff", u.lineWidth = 2, [10, 23, 36, 49].forEach((v, y) => u.fillRect(v, 32 - (y + 1) * 6, 6, (y + 1) * 6)), u.fillRect(7, 34, 50, 1);
-    const q = u.getImageData(0, 0, 60, 40).data, f = [];
-    for (let v = 0; v < 40; v++) for (let y = 0; y < 60; y++) {
-      if (q[(v * 60 + y) * 4 + 3] < 100) continue;
-      const k = v * 60 + y, w = Math.sqrt(-2 * Math.log(Math.max(1e-4, a(k + 1)))) * 90, m = a(k + 2) * Math.PI * 2;
-      f.push({ x: y * 6, y: v * 6, x0: 180 + Math.cos(m) * w, y0: 120 + Math.sin(m) * w, delay: a(k + 3) * 0.24 });
+    const a = t.querySelector(`#${o} .section-head`), n = document.createElement("canvas");
+    n.width = 360, n.height = 240, n.className = "particle-glyph", n.setAttribute("aria-hidden", "true"), a.append(n), a.classList.add("has-glyph");
+    const i = document.createElement("canvas");
+    i.width = 60, i.height = 40;
+    const r = i.getContext("2d");
+    r.strokeStyle = "#fff", r.fillStyle = "#fff", r.lineWidth = 2, [10, 23, 36, 49].forEach((f, m) => r.fillRect(f, 32 - (m + 1) * 6, 6, (m + 1) * 6)), r.fillRect(7, 34, 50, 1);
+    const b = r.getImageData(0, 0, 60, 40).data, y = [];
+    for (let f = 0; f < 40; f++) for (let m = 0; m < 60; m++) {
+      if (b[(f * 60 + m) * 4 + 3] < 100) continue;
+      const $ = f * 60 + m, x = Math.sqrt(-2 * Math.log(Math.max(1e-4, s($ + 1)))) * 90, w = s($ + 2) * Math.PI * 2;
+      y.push({ x: m * 6, y: f * 6, x0: 180 + Math.cos(w) * x, y0: 120 + Math.sin(w) * x, delay: s($ + 3) * 0.24 });
     }
-    const l = r.getContext("2d"), S = getComputedStyle(s).getPropertyValue("--ink").trim() || "#eef0ff";
-    let b = 0;
-    t.watch(s, (v, y) => {
-      const k = r.getBoundingClientRect().top, w = t.reduced ? 1 : Re((innerHeight * 0.95 - k) / Math.max(1, innerHeight * 0.6));
-      b += (w - b) * (y ? 1 - Math.exp(-y / 0.14) : 1), l.clearRect(0, 0, 360, 240), l.fillStyle = S;
-      for (let m = 0; m < 180; m++) {
-        const M = a(m + Math.floor(v * 2) * 53);
-        M < 0.65 || (l.globalAlpha = (0.08 + M * 0.1) * (1 - b * 0.6), l.fillRect(Math.floor(a(m) * 60) * 6, Math.floor(a(m + 9) * 40) * 6, 3, 3));
+    const l = n.getContext("2d"), k = getComputedStyle(a).getPropertyValue("--ink").trim() || "#eef0ff";
+    let h = 0;
+    e.watch(a, (f, m) => {
+      const $ = n.getBoundingClientRect().top, x = e.reduced ? 1 : ve((innerHeight * 0.95 - $) / Math.max(1, innerHeight * 0.6));
+      h += (x - h) * (m ? 1 - Math.exp(-m / 0.14) : 1), l.clearRect(0, 0, 360, 240), l.fillStyle = k;
+      for (let w = 0; w < 180; w++) {
+        const L = s(w + Math.floor(f * 2) * 53);
+        L < 0.65 || (l.globalAlpha = (0.08 + L * 0.1) * (1 - h * 0.6), l.fillRect(Math.floor(s(w) * 60) * 6, Math.floor(s(w + 9) * 40) * 6, 3, 3));
       }
-      f.forEach((m, M) => {
-        const n = Bt((b - m.delay) / (1 - m.delay)), i = m.x0 + (m.x - m.x0) * n, p = m.y0 + (m.y - m.y0) * n;
-        l.fillStyle = M % 11 === 0 ? "#0f9d87" : S, l.globalAlpha = 0.35 + n * 0.6, l.fillRect(i, p, 1.5 + n * 2, 1.5 + n * 2), n > 0 && n < 0.95 && (l.strokeStyle = "#0f9d87", l.globalAlpha = 0.1 * Math.sin(n * Math.PI), l.beginPath(), l.moveTo(m.x0, m.y0), l.lineTo(i, p), l.stroke());
-      }), l.globalAlpha = 1, r.dataset.progress = b.toFixed(2);
+      y.forEach((w, L) => {
+        const c = Pt((h - w.delay) / (1 - w.delay)), p = w.x0 + (w.x - w.x0) * c, u = w.y0 + (w.y - w.y0) * c;
+        l.fillStyle = L % 11 === 0 ? "#0f9d87" : k, l.globalAlpha = 0.35 + c * 0.6, l.fillRect(p, u, 1.5 + c * 2, 1.5 + c * 2), c > 0 && c < 0.95 && (l.strokeStyle = "#0f9d87", l.globalAlpha = 0.1 * Math.sin(c * Math.PI), l.beginPath(), l.moveTo(w.x0, w.y0), l.lineTo(p, u), l.stroke());
+      }), l.globalAlpha = 1, n.dataset.progress = h.toFixed(2);
     });
   });
 }
-function Ht(e, t) {
+function jt(t, e) {
   if (typeof IntersectionObserver > "u") return;
-  const a = new IntersectionObserver((o) => o.forEach((s) => {
-    s.isIntersecting && (s.target.classList.add("is-revealed"), a.unobserve(s.target), s.target.matches(".results") && s.target.querySelectorAll("dd").forEach((r) => {
-      const d = r.textContent, u = d.match(/^([−+]?)(\d+(?:\.\d+)?)(.*)$/);
-      if (!u || d.includes("→") || t.reduced || t.paused) return;
-      const q = performance.now(), f = u[2].includes(".") ? 1 : 0;
-      function l(S) {
-        const b = t.paused ? 1 : Re((S - q) / 1100);
-        r.textContent = u[1] + (Number(u[2]) * (1 - Math.pow(1 - b, 3))).toFixed(f) + u[3], b < 1 ? requestAnimationFrame(l) : r.textContent = d;
+  const s = new IntersectionObserver((o) => o.forEach((a) => {
+    a.isIntersecting && (a.target.classList.add("is-revealed"), s.unobserve(a.target), a.target.matches(".results") && a.target.querySelectorAll("dd").forEach((n) => {
+      const i = n.textContent, r = i.match(/^([−+]?)(\d+(?:\.\d+)?)(.*)$/);
+      if (!r || i.includes("→") || e.reduced || e.paused) return;
+      const b = performance.now(), y = r[2].includes(".") ? 1 : 0;
+      function l(k) {
+        const h = e.paused ? 1 : ve((k - b) / 1100);
+        n.textContent = r[1] + (Number(r[2]) * (1 - Math.pow(1 - h, 3))).toFixed(y) + r[3], h < 1 ? requestAnimationFrame(l) : n.textContent = i;
       }
       requestAnimationFrame(l);
     }));
   }), { threshold: 0.16 });
-  e.querySelectorAll(".section-head h2, .results").forEach((o) => {
+  t.querySelectorAll(".section-head h2, .results").forEach((o) => {
     if (o.matches("h2")) {
-      const s = o.textContent.match(/[^.]+\.?/g) ?? [];
-      o.textContent = "", s.forEach((r, d) => {
-        const u = document.createElement("span");
-        u.className = "reveal-line";
-        const q = document.createElement("span");
-        q.textContent = r.trim() + " ", q.style.setProperty("--line-index", String(d)), u.append(q), o.append(u);
+      const a = o.textContent.match(/[^.]+\.?/g) ?? [];
+      o.textContent = "", a.forEach((n, i) => {
+        const r = document.createElement("span");
+        r.className = "reveal-line";
+        const b = document.createElement("span");
+        b.textContent = n.trim() + " ", b.style.setProperty("--line-index", String(i)), r.append(b), o.append(r);
       });
     }
-    o.classList.add("scroll-reveal"), a.observe(o);
+    o.classList.add("scroll-reveal"), s.observe(o);
   });
 }
-function Nt(e) {
-  const t = jt(e);
-  lt(e, t), Ot(e, t), Ft(e, t), Ht(e, t);
+function Bt(t) {
+  const e = Ft(t);
+  rt(t, e), Ot(t, e), It(t, e), jt(t, e);
 }
-const zt = ["a", "d", "e", "f"], Kt = {
-  glance: "next request",
-  method: "useful records",
-  experiments: "runs",
-  results: "Less context",
-  context: "context consumption"
-}, de = (e) => e.replace(/[&<>]/g, (t) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[t]);
-function Wt(e) {
-  const t = new URLSearchParams(location.search).get("h"), a = zt.find((m) => m === t);
-  if (Dt(a), !a) return;
-  e.classList.add("openers-a", `openers-${a}`);
-  const o = [];
-  e.querySelectorAll(".section-head").forEach((m) => {
-    const M = m.closest("section"), n = m.querySelector("h2");
-    if (!M || !n || M.hidden) return;
-    const i = m.querySelector(".eyebrow"), p = n.textContent.replace(/\s+/g, " ").trim(), h = i ? i.textContent.split("·")[0].trim() : p;
-    o.push({ section: M, head: m, h2: n, label: h, title: p });
-    const $ = Kt[M.id];
-    let A = de(p);
-    $ && p.includes($) && (A = A.replace(de($), `<em>${de($)}</em>`));
-    const x = document.createElement("div");
-    x.innerHTML = A;
-    const E = [];
-    x.childNodes.forEach((j) => {
-      const F = j.nodeType === 1;
-      j.textContent.split(/(\s+)/).forEach((P) => E.push(P.trim() ? `<span class="w">${F ? `<em>${de(P)}</em>` : de(P)}</span>` : P));
-    }), n.innerHTML = E.join(""), n.querySelectorAll(".w").forEach((j, F) => j.style.setProperty("--wi", String(F))), n.style.setProperty("--wn", String(n.querySelectorAll(".w").length));
+const Ce = (t) => t.replace(/[&<>]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[e]);
+function Ht(t) {
+  t.classList.add("openers-c");
+  const e = [];
+  t.querySelectorAll(".section-head").forEach((n) => {
+    const i = n.closest("section"), r = n.querySelector(".eyebrow"), b = n.querySelector("h2");
+    if (!i || !b) return;
+    const y = b.textContent.replace(/\s+/g, " ").trim(), [l, k = ""] = r ? r.textContent.split("·").map((f) => f.trim()) : [y], h = document.createElement("div");
+    h.className = "opener-side", h.innerHTML = `<b>${Ce(l)}</b>${k ? `<small>${Ce(k)}</small>` : ""}<i class="opener-track" aria-hidden="true"><i></i></i>`, r ? r.replaceWith(h) : (n.prepend(h), b.classList.add("opener-hidden")), n.parentElement === i && i.classList.add("opener-grid"), e.push({ section: i, line: h.querySelector(".opener-track > i") });
   });
-  const s = e.querySelector(".content-nav"), r = [...s.querySelectorAll("nav a")], d = s.querySelector(".wordmark");
-  let u = null, q = null, f = null, l = null;
-  const S = document.createElement("i");
-  S.className = "opener-progress", (a === "d" || a === "f") && (u = document.createElement("span"), u.className = "opener-crumb", u.innerHTML = '<span class="opener-crumb-sep">/</span><span class="opener-crumb-text"><span></span></span>', q = u.querySelector(".opener-crumb-text"), d == null || d.after(u), s.append(S)), a === "e" && (f = document.createElement("div"), f.className = "opener-bar", f.innerHTML = '<div class="opener-bar-inner"><b></b><span></span></div>', f.append(S), e.append(f)), a === "f" && (l = document.createElement("div"), l.className = "opener-rail", l.innerHTML = '<span class="opener-rail-text"></span><i class="opener-rail-line"><i></i></i>', e.append(l));
-  let b = -1, v = 0;
-  const y = (m, M) => {
-    const n = document.createElement("span");
-    n.textContent = M, n.className = "in", m.querySelectorAll("span").forEach((i) => {
-      i.className = "out", setTimeout(() => i.remove(), 450);
-    }), m.append(n), requestAnimationFrame(() => requestAnimationFrame(() => {
-      n.className = "";
-    }));
-  };
-  function k() {
-    v = 0;
-    const m = s.getBoundingClientRect().bottom;
-    let M = -1;
-    o.forEach((h, $) => {
-      h.section.getBoundingClientRect().top <= m + 24 && (M = $);
-    }), M >= 0 && o[M].section.getBoundingClientRect().bottom < m && (M = -1);
-    const n = o[M], i = n == null ? void 0 : n.section.getBoundingClientRect(), p = i ? Math.min(1, Math.max(0, (m - i.top) / Math.max(1, i.height - (innerHeight - m)))) : 0;
-    if (S.style.transform = `scaleX(${p.toFixed(4)})`, M !== b && (b = M, r.forEach((h) => h.classList.toggle("is-current", !!n && h.getAttribute("href") === `#${n.section.id}`)), u && q && (u.classList.toggle("on", !!n), n && y(q, n.label)), f && n && (f.querySelector("b").textContent = n.label, f.querySelector("span").textContent = n.title), l && n && (l.querySelector(".opener-rail-text").textContent = n.label)), f) {
-      const h = !!n && n.h2.getBoundingClientRect().bottom < m;
-      f.classList.toggle("on", h), f.style.top = `${Math.max(0, m).toFixed(1)}px`;
+  let s = 0;
+  const o = () => {
+    s = 0;
+    for (const { section: n, line: i } of e) {
+      const r = n.getBoundingClientRect(), b = Math.min(1, Math.max(0, (innerHeight * 0.35 - r.top) / Math.max(1, r.height - innerHeight * 0.5)));
+      i.style.transform = `scaleY(${b.toFixed(4)})`;
     }
-    if (l) {
-      const h = n ? n.section.getBoundingClientRect().left + parseFloat(getComputedStyle(n.section).paddingLeft) : 0;
-      l.classList.toggle("on", !!n && h >= 56), l.style.left = `${(h / 2).toFixed(1)}px`, l.style.top = `${m.toFixed(1)}px`, l.querySelector(".opener-rail-line > i").style.transform = `scaleY(${p.toFixed(4)})`, u == null || u.classList.toggle("wide", h >= 56);
-    }
-  }
-  const w = () => {
-    v || (v = requestAnimationFrame(k));
+  }, a = () => {
+    s || (s = requestAnimationFrame(o));
   };
-  addEventListener("scroll", w, { passive: !0 }), addEventListener("resize", w), k();
+  addEventListener("scroll", a, { passive: !0 }), addEventListener("resize", a), o();
 }
-function Dt(e) {
-  if (!new URLSearchParams(location.search).has("h")) return;
-  const t = document.createElement("nav");
-  t.className = "opener-switch", t.setAttribute("aria-label", "Section opener preview");
-  const a = [["", "Current"], ["a", "A"], ["d", "D · Breadcrumb"], ["e", "E · Title bar"], ["f", "F · Margin"]];
-  t.innerHTML = a.map(([o, s]) => {
-    const r = new URL(location.href);
-    return r.searchParams.set("h", o || "none"), r.hash = "glance", `<a href="${r.pathname}${r.search}${r.hash}"${(e ?? "") === o ? ' aria-current="true"' : ""}>${s}</a>`;
-  }).join(""), document.body.append(t);
+function Nt(t) {
+  if (typeof IntersectionObserver > "u" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const e = [
+    [".request-demo", "rise"],
+    [".paper-teaser", "wipe"],
+    ["#method .grid > .panel", "rise"],
+    [".experiment-workspace", "rise"],
+    [".simulation-results", "rise"],
+    [".paper-results", "rise"],
+    [".citation", "rise"],
+    [".footer", "rise"]
+  ], s = new IntersectionObserver((o) => o.forEach((a) => {
+    a.isIntersecting && (a.target.classList.add("is-in"), s.unobserve(a.target));
+  }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  for (const [o, a] of e)
+    t.querySelectorAll(o).forEach((n, i) => {
+      var r;
+      n.getBoundingClientRect().top < innerHeight || (n.classList.add("enter", `enter-${a}`), (r = n.parentElement) != null && r.classList.contains("grid") && n.style.setProperty("--enter-delay", `${i * 90}ms`), s.observe(n));
+    });
 }
-const _ = document.querySelector("#app");
-if (!_) throw new Error("Missing #app root element.");
-const Vt = [
-  Et,
+const B = document.querySelector("#app");
+if (!B) throw new Error("Missing #app root element.");
+const zt = [
+  Mt,
   { title: "Real world", numbers: [["−71.9%", "Input tokens"], ["−52.5%", "Latency"], ["69.7% → 85.0%", "Success rate"]] }
-], Ut = {
+], Dt = {
   tokens: { label: "Input tokens", values: [20.1, 4.3], unit: "M", reduction: "78.6%" },
   latency: { label: "Latency", values: [81.7, 20.2], unit: " min", reduction: "75.3%" }
 };
-_.innerHTML = `
+B.innerHTML = `
   <header class="content-nav"><div class="shell header">
     <a class="wordmark" href="#top">SKIM<span>.</span></a>
     <nav aria-label="Project sections">
@@ -1243,8 +1173,8 @@ _.innerHTML = `
     <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
   </div></header>
   <section class="shell section" id="glance" aria-labelledby="glance-title">
-    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">Watch memory blocks collect, then follow the same history through Full, Sliding Window and SKIM as each request takes shape.</p></header>
-    ${it}
+    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
+    ${nt}
   </section>
   <section class="shell section" id="method">
     <div class="method-scroll">
@@ -1271,7 +1201,7 @@ _.innerHTML = `
       <article class="panel"><h3>Retention Policy</h3><p>SKIM-Zero uses a preset coverage threshold. SKIM-Adapt adjusts the threshold to the task stage.</p></article>
     </div>
   </section>
-  ${xt}
+  ${St}
   <section class="shell section" id="context" hidden>
     <header class="section-head">
       <p class="eyebrow">Context Consumption</p><h2>Real-robot context consumption</h2>
@@ -1290,13 +1220,13 @@ _.innerHTML = `
       <p class="eyebrow">Results</p><h2>Less context, higher task success.</h2>
       <p class="section-intro">Simulation across LIBERO-PRO and RoboCasa365, plus real-world evaluation from Section IV of the paper.</p>
     </header>
-    <div class="grid two">${Vt.map((e) => `
-      <article class="panel results"><h3>${e.title}</h3>
-        <dl>${e.numbers.map(([t, a]) => `<div><dt>${a}</dt><dd>${t}</dd></div>`).join("")}</dl>
-        ${e.note ? `<p>${e.note}</p>` : ""}
+    <div class="grid two">${zt.map((t) => `
+      <article class="panel results"><h3>${t.title}</h3>
+        <dl>${t.numbers.map(([e, s]) => `<div><dt>${s}</dt><dd>${e}</dd></div>`).join("")}</dl>
+        ${t.note ? `<p>${t.note}</p>` : ""}
       </article>`).join("")}
     </div>
-    ${Ct}
+    ${Et}
     <details class="paper-results"><summary>Adaptive retention · Paper Table II</summary>
       <p>On in-distribution LIBERO-10 tasks, SKIM-Adapt matches the high-coverage preset’s 100% success (331.57k → 277.54k input tokens; 234.13 → 174.34 s). Out of distribution, the corresponding comparison is 66.67% → 62.96% success, 287.96k → 255.54k input tokens, and 250.25 → 241.91 s.</p>
     </details>
@@ -1310,36 +1240,37 @@ _.innerHTML = `
   </section>
   <footer class="shell footer"><a class="wordmark" href="#top">SKIM<span>.</span></a><a href="#top">Back to top ↑</a></footer>
 `;
-Nt(_);
-Wt(_);
-const Yt = _.querySelector("#comparison");
-function et(e) {
-  const { label: t, values: a, unit: o, reduction: s } = Ut[e];
-  Yt.innerHTML = `
-    <p class="chart-summary"><strong>${s} lower</strong> <span>${t.toLowerCase()} with SKIM</span></p>
-    ${a.map((r, d) => `
+Bt(B);
+Ht(B);
+Nt(B);
+const Kt = B.querySelector("#comparison");
+function _e(t) {
+  const { label: e, values: s, unit: o, reduction: a } = Dt[t];
+  Kt.innerHTML = `
+    <p class="chart-summary"><strong>${a} lower</strong> <span>${e.toLowerCase()} with SKIM</span></p>
+    ${s.map((n, i) => `
       <div class="bar-row">
-        <span>${d === 0 ? "Full History" : "SKIM"}</span><strong>${r.toFixed(1)}${o}</strong>
-        <div class="track" aria-hidden="true"><div class="bar ${d === 1 ? "skim-bar" : ""}" style="width:${r / Math.max(...a) * 100}%"></div></div>
+        <span>${i === 0 ? "Full History" : "SKIM"}</span><strong>${n.toFixed(1)}${o}</strong>
+        <div class="track" aria-hidden="true"><div class="bar ${i === 1 ? "skim-bar" : ""}" style="width:${n / Math.max(...s) * 100}%"></div></div>
       </div>`).join("")}`;
 }
-const ze = _.querySelectorAll("[data-metric]");
-ze.forEach((e) => e.addEventListener("click", () => {
-  ze.forEach((t) => t.setAttribute("aria-pressed", String(t === e))), et(e.dataset.metric === "latency" ? "latency" : "tokens");
+const Te = B.querySelectorAll("[data-metric]");
+Te.forEach((t) => t.addEventListener("click", () => {
+  Te.forEach((e) => e.setAttribute("aria-pressed", String(e === t))), _e(t.dataset.metric === "latency" ? "latency" : "tokens");
 }));
-const Gt = wt(_, Le);
-et("tokens");
-function Le() {
-  var o, s;
-  const e = location.hash.slice(1);
-  Gt(e);
-  const t = document.getElementById(e);
-  if (!t || !(_ != null && _.contains(t))) return;
-  const a = t.closest(".replay-information-dialog");
-  a && !a.open && ((s = (o = a.parentElement) == null ? void 0 : o.querySelector("[data-information-open]")) == null || s.click());
-  for (let r = t.parentElement; r && r !== _; r = r.parentElement)
-    r instanceof HTMLDetailsElement && (r.open = !0);
-  requestAnimationFrame(() => t.scrollIntoView({ behavior: "instant" }));
+const Wt = wt(B, ke);
+_e("tokens");
+function ke() {
+  var o, a;
+  const t = location.hash.slice(1);
+  Wt(t);
+  const e = document.getElementById(t);
+  if (!e || !(B != null && B.contains(e))) return;
+  const s = e.closest(".replay-information-dialog");
+  s && !s.open && ((a = (o = s.parentElement) == null ? void 0 : o.querySelector("[data-information-open]")) == null || a.click());
+  for (let n = e.parentElement; n && n !== B; n = n.parentElement)
+    n instanceof HTMLDetailsElement && (n.open = !0);
+  requestAnimationFrame(() => e.scrollIntoView({ behavior: "instant" }));
 }
-Le();
-window.addEventListener("hashchange", Le);
+ke();
+window.addEventListener("hashchange", ke);
