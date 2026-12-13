@@ -7,7 +7,7 @@
 <title>SKIM Opening Sequence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
@@ -19,8 +19,8 @@
   --faint: #262a33;
   --signal: #f0d9a8;
   --signal-soft: #f3e2bd;
-  --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Geist', 'Inter', system-ui, sans-serif;
+  --body: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 html { background: var(--void); }
@@ -37,7 +37,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none;
 }
 .topbar > * { pointer-events: auto; }
-.mark { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 20px/1 var(--display); letter-spacing: -.02em; }
+.mark { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 20px/1 var(--display); letter-spacing: -.035em; }
 .mark svg { width: 16px; height: auto; }
 .skip {
   background: rgba(3,5,9,.5); border: 1px solid var(--faint); border-radius: 99px; padding: 9px 16px;
@@ -77,11 +77,11 @@ button { font: inherit; color: inherit; }
 .solo svg { width: 100%; height: auto; display: block; }
 .titlecard { position: absolute; inset: 0; z-index: 5; visibility: hidden; pointer-events: none; }
 .t-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + clamp(76px, 12vh, 136px)); left: max(16px, 4vw, env(safe-area-inset-left, 0px)); display: grid; gap: 20px; }
-.t-sel { margin: 0; font: 500 clamp(56px, 10.4vw, 210px)/.9 var(--display); letter-spacing: -.045em; }
+.t-sel { margin: 0; font: 600 clamp(56px, 10.4vw, 210px)/.9 var(--display); letter-spacing: -.05em; }
 .t-blurb { margin: 0 0 0 .3em; max-width: 34ch; font: 400 clamp(14px, 1.1vw, 17px)/1.55 var(--body); color: var(--dim); }
 .t-blurb strong { color: var(--signal-soft); font-weight: 600; }
 .t-bottom { position: absolute; right: max(16px, 4vw, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(44px, 9vh, 104px)); display: grid; justify-items: end; gap: 14px; text-align: right; }
-.t-not { margin: 0; font: 500 clamp(36px, 6vw, 124px)/.95 var(--display); letter-spacing: -.04em; color: var(--ink); }
+.t-not { margin: 0; font: 600 clamp(36px, 6vw, 124px)/.95 var(--display); letter-spacing: -.045em; color: var(--ink); }
 .t-not span { color: var(--dim); }
 
 /* the paper block after the intro: it continues the paper the screen shrank onto */
@@ -90,7 +90,7 @@ button { font: inherit; color: inherit; }
 .hero .wrap { padding-block: clamp(36px, 7vh, 90px) clamp(80px, 12vh, 140px); display: grid; justify-items: center; gap: 30px; text-align: center; }
 .eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: #0b7a69; text-transform: uppercase; }
 .hero h1 { margin: 0; display: grid; gap: 24px; justify-items: center; }
-.hero .h-main { font: 500 clamp(44px, 6.6vw, 104px)/1.02 'Space Grotesk', 'Inter Tight', system-ui, sans-serif; letter-spacing: -.035em; color: #16161e; }
+.hero .h-main { font: 600 clamp(44px, 6.6vw, 104px)/1.02 var(--display); letter-spacing: -.045em; color: #16161e; }
 .hero .h-sub { max-width: 30ch; font: 400 clamp(19px, 2.1vw, 28px)/1.35 var(--body); letter-spacing: -.01em; color: #4a4c5c; text-wrap: balance; }
 .authors { margin: 0; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--body); color: #16161e; }
 .affil { margin: -14px 0 0; font: 400 14px/1.6 var(--body); color: #6a6c7a; }
@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=ebf99bc0daab">
+<link rel="stylesheet" href="./site-content/content.css?v=3c68e3ae431e">
 </head>
 <body>
 
