@@ -31,3 +31,19 @@
 }
 :where(#app) .real-replay-cues img { aspect-ratio: 16 / 9; object-fit: cover; }
 :where(#app) .real-replay-note { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
+:where(#app) .desk-results {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(12px, 2.1cqw, 15px);
+  font-variant-numeric: tabular-nums;
+}
+:where(#app) .desk-results caption {
+  padding: 12px 0 6px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font: 600 17px/1.4 var(--display);
+}
+:where(#app) .desk-results :is(th, td) { padding: 7px 0; text-align: right; border-bottom: 1px solid var(--line); }
+:where(#app) .desk-results th:first-child { text-align: left; }
+:where(#app) .desk-results tbody th { color: var(--muted); font-weight: 400; }
+:where(#app) .desk-results tr > :nth-child(2) { color: var(--signal); font-weight: 600; }

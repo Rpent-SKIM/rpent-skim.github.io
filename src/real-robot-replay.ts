@@ -10,6 +10,29 @@ type RobotCase = {
   durations: readonly string[];
 };
 
+const deskCases = {
+  'robot-desk-marker': {
+    label: 'Desk · Marker', title: 'Put the marker away', stage: 'Stage 1 of 4',
+    description: 'The robot picks up the whiteboard marker and drops it into the mesh holder beside the laptop.',
+    durations: ['5:58.3', '8:20'],
+  },
+  'robot-desk-tissue': {
+    label: 'Desk · Tissue', title: 'Discard the tissue', stage: 'Stage 2 of 4',
+    description: 'The robot lifts the tissue from the desk and releases it into the yellow bin.',
+    durations: ['3:45', '8:36.7'],
+  },
+  'robot-desk-laptop': {
+    label: 'Desk · Laptop', title: 'Close the laptop', stage: 'Stage 3 of 4',
+    description: 'The gripper presses the lid down until the laptop is closed, then lifts away.',
+    durations: ['5:16.7', '10:33.3'],
+  },
+  'robot-desk-pens': {
+    label: 'Desk · Pen case', title: 'Stand the pen case upright', stage: 'Stage 4 of 4',
+    description: 'The robot lifts the pink case of colored pens, rotates it and sets it upright on the desk.',
+    durations: ['6:32.1', '22:40'],
+  },
+} as const satisfies Record<string, RobotCase>;
+
 export const realRobotCases = {
   'real-robot': {
     label: 'Green bowl handoff', title: 'A two-arm handoff', stage: 'Stage 1',
@@ -46,6 +69,7 @@ export const realRobotCases = {
     description: 'The robot packs the pink plate and completes the second stage.',
     durations: ['0:27.6', '1:39.9'],
   },
+  ...deskCases,
 } as const satisfies Record<string, RobotCase>;
 
 export type RobotCaseId = keyof typeof realRobotCases;
@@ -60,15 +84,28 @@ const cues = [
   { name: 'Place in tray', image: 'place.jpg', times: [32, 35] },
 ] as const;
 
+const deskResults = `
+  <table class="desk-results">
+    <caption>Full four-stage task · 10 trials per method</caption>
+    <thead><tr><th scope="col">Metric</th><th scope="col">SKIM</th><th scope="col">Full History</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Success rate</th><td>50% (5/10)</td><td>40% (4/10)</td></tr>
+      <tr><th scope="row">Mean input tokens</th><td>3.76M</td><td>8.87M</td></tr>
+      <tr><th scope="row">Mean runtime</th><td>22m 52s</td><td>54m 02s</td></tr>
+    </tbody>
+  </table>
+  <p class="replay-note">Input tokens and runtime are averaged over successful trials for each method.</p>`;
+
 function realRobotReplayMarkup(id: RobotCaseId) {
   const replay = realRobotCases[id];
   const assets = `./assets/replays/${id}/`;
   const runs = runModes.slice(0, replay.durations.length);
   const edited = id === 'real-robot';
+  const desk = id in deskCases;
   return `
   <div class="robot-replay-panel">
     <header class="experiment-case-heading">
-      <p class="eyebrow">Real-robot replay · Task 7 · ${replay.stage}</p>
+      <p class="eyebrow">Real-robot replay · ${desk ? 'Desk organization' : 'Task 7'} · ${replay.stage}</p>
       <h3 id="${id}-title">${replay.title}</h3>
       <p>${replay.description}</p>
     </header>
@@ -77,19 +114,19 @@ function realRobotReplayMarkup(id: RobotCaseId) {
       <div class="real-replay-videos">
         ${runs.map((run, i) => `<figure data-run-panel="${i}" ${i ? `id="${id}-full"` : ''}>
           <figcaption><strong>${run.name}</strong><span>${replay.durations[i]}</span></figcaption>
-          <video muted playsinline preload="metadata" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${run.file}.mp4"></video>
+          <video muted playsinline preload="metadata" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${desk && run.file === 'nc' ? 'skim' : run.file}.mp4"></video>
         </figure>`).join('')}
       </div>
     </div>
-    <div class="experiment-log">
+    ${desk ? '' : `<div class="experiment-log">
       <div data-robot-log><p role="status">Loading request log…</p></div>
-    </div>
+    </div>`}
     <div class="experiment-playback">
       <div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false" disabled></button><label for="${id}-time"><output data-replay-clock>0:00.0</output></label><input id="${id}-time" type="range" min="0" max="0" step="0.05" value="0" aria-label="播放进度" disabled></div>
       <p class="replay-note" data-playback-error role="status" hidden>播放失败，请重试。</p>
       ${replayVideoRetryMarkup}
-      <p class="replay-note">${edited ? 'Log times are approximately aligned to the original recording. Dashed lines mark cuts. The totals include recorded requests before and between the excerpts.' : 'Log times are approximately aligned to the recording. Cumulative totals include requests before this chapter. Each comparison starts at the same subtask in its own run.'}</p>
-      <p class="replay-note" data-usage-note hidden></p>
+      ${desk ? deskResults : `<p class="replay-note">${edited ? 'Log times are approximately aligned to the original recording. Dashed lines mark cuts. The totals include recorded requests before and between the excerpts.' : 'Log times are approximately aligned to the recording. Cumulative totals include requests before this chapter. Each comparison starts at the same subtask in its own run.'}</p>
+      <p class="replay-note" data-usage-note hidden></p>`}
       <p class="real-replay-note">${edited ? 'Edited excerpts at original speed. Cuts skip intervening portions of each recording.' : 'Continuous chapter at original speed.'}</p>
       ${edited ? `<div class="replay-frames real-replay-cues" role="group" aria-label="Jump to an action">
         ${cues.map((cue, i) => `<button type="button" aria-pressed="${i === 0}"><img src="${assets}${cue.image}" width="320" height="180" loading="lazy" alt=""><span>${cue.name}</span></button>`).join('')}
@@ -195,8 +232,8 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
     });
   });
   mountReplayVideoRetry(root, videos, pause);
-  const chartHost = root.querySelector<HTMLElement>('[data-robot-log]')!;
-  fetch(`${assets}request-log.json`).then(async response => {
+  const chartHost = root.querySelector<HTMLElement>('[data-robot-log]');
+  if (chartHost) fetch(`${assets}request-log.json`).then(async response => {
     if (!response.ok) throw new Error('Could not load robot request log');
     const data: RobotLog = await response.json();
     chartHost.innerHTML = replayLogChartMarkup;

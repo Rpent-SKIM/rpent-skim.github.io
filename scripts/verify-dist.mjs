@@ -97,6 +97,13 @@ for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 
     });
   }
 }
+for (const stage of ['marker', 'tissue', 'laptop', 'pens']) {
+  const replay = 'robot-desk-' + stage;
+  assert.ok(script.includes(replay), `Missing desk replay ${stage}`);
+  for (const file of ['skim.mp4', 'full.mp4', 'cover.webp', 'full-cover.webp']) {
+    assert.ok(existsSync(`assets/replays/${replay}/${file}`), `Missing ${replay} asset ${file}`);
+  }
+}
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
 assert.match(script, /role="tabpanel"/);
 assert.match(script, /id="context" hidden/);

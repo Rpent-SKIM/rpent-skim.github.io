@@ -27,7 +27,7 @@ export const experimentPlayerMarkup = `
     <header class="section-head">
       <p class="eyebrow">Experiments</p>
       <h2 id="experiments-title">Watch the runs</h2>
-      <p class="section-intro">Compare the recordings and follow the model’s request log as each task unfolds.</p>
+      <p class="section-intro">Compare SKIM and Full History side by side. Follow the request log where available.</p>
     </header>
     <div class="experiment-workspace">
       <aside class="experiment-playlist" aria-label="Recording playlist">
