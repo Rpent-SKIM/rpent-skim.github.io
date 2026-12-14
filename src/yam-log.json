@@ -1,0 +1,239 @@
+[
+  {
+    "trial": 2,
+    "cuts": [
+      0,
+      219.866667,
+      463.8,
+      593.533333
+    ],
+    "run": {
+      "seconds": 585.3313,
+      "requests": 29,
+      "total": 773524,
+      "uncachedPlusOutput": 110356,
+      "cached": 663168,
+      "output": 2630,
+      "idle": 265.2,
+      "input": 770894
+    },
+    "median": {
+      "seconds": 586.6337,
+      "requests": 29.0,
+      "total": 771108.0,
+      "uncachedPlusOutput": 116752.0,
+      "cached": 652288.0,
+      "output": 2790.0,
+      "idle": 254.53,
+      "input": 768293.0
+    },
+    "gaps": [
+      {
+        "end": 100.2,
+        "seconds": 37.183,
+        "still": 37.18,
+        "from": "open",
+        "to": "over"
+      },
+      {
+        "end": 150.8,
+        "seconds": 25.1532,
+        "still": 25.16,
+        "from": "trial",
+        "to": "up"
+      },
+      {
+        "end": 218.3,
+        "seconds": 28.0791,
+        "still": 28.08,
+        "from": "drop",
+        "to": "release"
+      },
+      {
+        "end": 249.1,
+        "seconds": 29.0466,
+        "still": 29.04,
+        "from": "release",
+        "to": "backclear"
+      },
+      {
+        "end": 340,
+        "seconds": 41.7542,
+        "still": 41.76,
+        "from": "observe",
+        "to": "over"
+      },
+      {
+        "end": 394.5,
+        "seconds": 27.5449,
+        "still": 27.54,
+        "from": "trial",
+        "to": "up"
+      },
+      {
+        "end": 462.1,
+        "seconds": 28.9026,
+        "still": 28.9,
+        "from": "drop",
+        "to": "release"
+      },
+      {
+        "end": 511.1,
+        "seconds": 47.5514,
+        "still": 47.54,
+        "from": "release",
+        "to": "backclear"
+      }
+    ]
+  },
+  {
+    "trial": 6,
+    "cuts": [
+      0,
+      354,
+      664.466667,
+      800.2
+    ],
+    "run": {
+      "seconds": 790.8828,
+      "requests": 49,
+      "total": 2203330,
+      "uncachedPlusOutput": 105666,
+      "cached": 2097664,
+      "output": 5134,
+      "idle": 460.02,
+      "input": 2198196
+    },
+    "median": {
+      "seconds": 806.2901,
+      "requests": 47.0,
+      "total": 2016255.5,
+      "uncachedPlusOutput": 105739.5,
+      "cached": 1910528.0,
+      "output": 5003.5,
+      "idle": 478.74,
+      "input": 2011252.0
+    },
+    "gaps": [
+      {
+        "end": 156.1,
+        "seconds": 65.8013,
+        "still": 65.8,
+        "from": "open",
+        "to": "over"
+      },
+      {
+        "end": 196.8,
+        "seconds": 28.676,
+        "still": 28.66,
+        "from": "over",
+        "to": "near"
+      },
+      {
+        "end": 230.4,
+        "seconds": 21.4471,
+        "still": 21.44,
+        "from": "trial",
+        "to": "up"
+      },
+      {
+        "end": 264.1,
+        "seconds": 20.876,
+        "still": 20.88,
+        "from": "high",
+        "to": "rotate"
+      },
+      {
+        "end": 307.3,
+        "seconds": 23.5322,
+        "still": 23.52,
+        "from": "align",
+        "to": "clear"
+      },
+      {
+        "end": 344,
+        "seconds": 28.3532,
+        "still": 28.36,
+        "from": "drop",
+        "to": "release"
+      },
+      {
+        "end": 363.3,
+        "seconds": 17.852,
+        "still": 17.86,
+        "from": "release",
+        "to": "clear"
+      },
+      {
+        "end": 399,
+        "seconds": 18.4922,
+        "still": 18.5,
+        "from": "rotate",
+        "to": "high"
+      },
+      {
+        "end": 476.5,
+        "seconds": 50.1481,
+        "still": 50.14,
+        "from": "view",
+        "to": "over"
+      },
+      {
+        "end": 520.3,
+        "seconds": 31.1022,
+        "still": 31.1,
+        "from": "over",
+        "to": "near"
+      },
+      {
+        "end": 555.4,
+        "seconds": 22.89,
+        "still": 22.88,
+        "from": "trial",
+        "to": "up"
+      },
+      {
+        "end": 587.2,
+        "seconds": 19.4517,
+        "still": 19.46,
+        "from": "high",
+        "to": "rotate"
+      },
+      {
+        "end": 627.7,
+        "seconds": 20.2883,
+        "still": 20.3,
+        "from": "align",
+        "to": "clear"
+      },
+      {
+        "end": 662.2,
+        "seconds": 26.8592,
+        "still": 26.86,
+        "from": "drop",
+        "to": "release"
+      },
+      {
+        "end": 689.6,
+        "seconds": 25.6237,
+        "still": 25.62,
+        "from": "release",
+        "to": "clear"
+      },
+      {
+        "end": 725.4,
+        "seconds": 19.2876,
+        "still": 19.12,
+        "from": "rotate",
+        "to": "high"
+      },
+      {
+        "end": 771.2,
+        "seconds": 19.5157,
+        "still": 19.52,
+        "from": "view",
+        "to": "close_empty"
+      }
+    ]
+  }
+]

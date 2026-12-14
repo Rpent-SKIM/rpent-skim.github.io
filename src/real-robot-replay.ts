@@ -1,4 +1,5 @@
 import './real-robot-replay.css';
+import { mountYamTimeline, yamCases, yamResults, yamTimeline } from './yam-replay';
 import { mountReplayAutoplay, mountReplayVideoRetry, preciseClock, replayVideoRetryMarkup } from './replay-media';
 import { mountReplayLogChart, replayLogChartMarkup, type LogPoint } from './replay-log-chart';
 
@@ -70,6 +71,7 @@ export const realRobotCases = {
     durations: ['0:27.6', '1:39.9'],
   },
   ...deskCases,
+  ...yamCases,
 } as const satisfies Record<string, RobotCase>;
 
 export type RobotCaseId = keyof typeof realRobotCases;
@@ -102,32 +104,37 @@ function realRobotReplayMarkup(id: RobotCaseId) {
   const runs = runModes.slice(0, replay.durations.length);
   const edited = id === 'real-robot';
   const desk = id in deskCases;
+  const yam = 'chapter' in replay;
+  const summary = yam ? yamResults : desk ? deskResults : '';
+  const scrub = `<div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false" disabled></button><label for="${id}-time"><output data-replay-clock>0:00.0</output></label><input id="${id}-time" type="range" min="0" max="0" step="0.05" value="0" aria-label="播放进度" disabled></div>`;
+  const category = yam ? 'YAM · Two-bottle sorting' : desk ? 'Desk organization' : 'Task 7';
   return `
   <div class="robot-replay-panel">
     <header class="experiment-case-heading">
-      <p class="eyebrow">Real-robot replay · ${desk ? 'Desk organization' : 'Task 7'} · ${replay.stage}</p>
+      <p class="eyebrow">Real-robot replay · ${category} · ${replay.stage}</p>
       <h3 id="${id}-title">${replay.title}</h3>
       <p>${replay.description}</p>
     </header>
     <div class="experiment-layout">
     <div class="real-replay experiment-media">
-      <div class="real-replay-videos">
+      <div class="real-replay-videos${yam ? ' yam-videos' : ''}">
         ${runs.map((run, i) => `<figure data-run-panel="${i}" ${i ? `id="${id}-full"` : ''}>
-          <figcaption><strong>${run.name}</strong><span>${replay.durations[i]}</span></figcaption>
-          <video muted playsinline preload="metadata" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${desk && run.file === 'nc' ? 'skim' : run.file}.mp4"></video>
+          <figcaption><strong>${run.name}${yam ? (i === 0 ? ' v7.5.1 · Trial 02' : ' · Trial 06') : ''}</strong><span>${replay.durations[i]}</span></figcaption>
+          <video muted playsinline preload="metadata" poster="${assets}${run.file === 'nc' ? 'cover' : 'full-cover'}.webp" aria-label="${run.name} · ${replay.label}${edited ? ' excerpt' : ' continuous recording'}" src="${assets}${(desk || yam) && run.file === 'nc' ? 'skim' : run.file}.mp4"></video>
         </figure>`).join('')}
       </div>
     </div>
-    ${desk ? '' : `<div class="experiment-log">
+    ${yam ? yamTimeline(replay.chapter) : desk ? '' : `<div class="experiment-log">
       <div data-robot-log><p role="status">Loading request log…</p></div>
     </div>`}
     <div class="experiment-playback">
-      <div class="replay-scrub"><button class="button replay-play" type="button" data-play-both aria-label="播放" aria-pressed="false" disabled></button><label for="${id}-time"><output data-replay-clock>0:00.0</output></label><input id="${id}-time" type="range" min="0" max="0" step="0.05" value="0" aria-label="播放进度" disabled></div>
+      ${yam ? '' : scrub}
       <p class="replay-note" data-playback-error role="status" hidden>播放失败，请重试。</p>
       ${replayVideoRetryMarkup}
-      ${desk ? deskResults : `<p class="replay-note">${edited ? 'Log times are approximately aligned to the original recording. Dashed lines mark cuts. The totals include recorded requests before and between the excerpts.' : 'Log times are approximately aligned to the recording. Cumulative totals include requests before this chapter. Each comparison starts at the same subtask in its own run.'}</p>
+      ${summary || `<p class="replay-note">${edited ? 'Log times are approximately aligned to the original recording. Dashed lines mark cuts. The totals include recorded requests before and between the excerpts.' : 'Log times are approximately aligned to the recording. Cumulative totals include requests before this chapter. Each comparison starts at the same subtask in its own run.'}</p>
       <p class="replay-note" data-usage-note hidden></p>`}
-      <p class="real-replay-note">${edited ? 'Edited excerpts at original speed. Cuts skip intervening portions of each recording.' : 'Continuous chapter at original speed.'}</p>
+      ${yam ? scrub : ''}
+      ${yam ? '' : `<p class="real-replay-note">${edited ? 'Edited excerpts at original speed. Cuts skip intervening portions of each recording.' : 'Continuous chapter at original speed.'}</p>`}
       ${edited ? `<div class="replay-frames real-replay-cues" role="group" aria-label="Jump to an action">
         ${cues.map((cue, i) => `<button type="button" aria-pressed="${i === 0}"><img src="${assets}${cue.image}" width="320" height="180" loading="lazy" alt=""><span>${cue.name}</span></button>`).join('')}
       </div>` : ''}
@@ -150,6 +157,7 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
   const clock = root.querySelector<HTMLOutputElement>('[data-replay-clock]')!;
   const playbackError = root.querySelector<HTMLElement>('[data-playback-error]')!;
   const cueButtons = [...root.querySelectorAll<HTMLButtonElement>('.real-replay-cues button')];
+  const updateTimeline = id in yamCases ? mountYamTimeline(root, videos) : undefined;
   let playGeneration = 0;
   let cueIndex = 0;
   let chart: ReturnType<typeof mountReplayLogChart> | undefined;
@@ -158,6 +166,7 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId = 'real-
     chart?.(videos.map(video => video.currentTime));
     const duration = Math.max(...videos.map(video => Number.isFinite(video.duration) ? video.duration : 0));
     const time = Math.max(...videos.map(video => video.currentTime));
+    updateTimeline?.();
     range.max = String(duration);
     range.value = String(time);
     clock.value = `${preciseClock(time)} / ${preciseClock(duration)}`;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
 assert.match(html, /<section class="intro" id="intro"/);
@@ -102,6 +102,29 @@ for (const stage of ['marker', 'tissue', 'laptop', 'pens']) {
   assert.ok(script.includes(replay), `Missing desk replay ${stage}`);
   for (const file of ['skim.mp4', 'full.mp4', 'cover.webp', 'full-cover.webp']) {
     assert.ok(existsSync(`assets/replays/${replay}/${file}`), `Missing ${replay} asset ${file}`);
+  }
+}
+const yam = JSON.parse(readFileSync('src/yam-log.json', 'utf8'));
+assert.deepEqual(yam.map(log => [log.trial, log.run.requests, log.gaps.length]), [[2, 29, 8], [6, 49, 17]]);
+for (const { cuts, run, gaps } of yam) {
+  assert.equal(cuts.length, 4);
+  assert.equal(cuts[0], 0);
+  assert.ok(cuts.every((cut, i) => i === 0 || cut > cuts[i - 1]));
+  assert.equal(run.input + run.output, run.total);
+  assert.equal(run.total - run.cached, run.uncachedPlusOutput);
+  assert.ok(Math.abs(gaps.reduce((sum, gap) => sum + gap.still, 0) - run.idle) < 0.01);
+  gaps.forEach(({ end, seconds, still, from, to }, i) => {
+    assert.match(from, /^[a-z_]+$/);
+    assert.match(to, /^[a-z_]+$/);
+    assert.ok(still >= 0 && still <= seconds + 0.02);
+    assert.ok(seconds > 0 && end <= cuts.at(-1) && end - seconds >= (gaps[i - 1]?.end ?? 0));
+  });
+}
+for (const replay of ['robot-yam-double-bottle', 'robot-yam-coca-cola', 'robot-yam-home']) {
+  assert.ok(script.includes(replay));
+  for (const file of ['skim.mp4', 'full.mp4', 'cover.webp', 'full-cover.webp']) {
+    const size = statSync(`assets/replays/${replay}/${file}`).size;
+    assert.ok(size > 0 && size < 100 * 1024 ** 2);
   }
 }
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);

@@ -12,7 +12,7 @@ const experiments: Experiment[] = [
     id, kind: 'Simulation' as const, label: replayCases[id].label, coverSize: [256, 256] as const,
   })),
   ...(Object.keys(realRobotCases) as RobotCaseId[]).map(id => ({
-    id, kind: 'Real robot' as const, label: realRobotCases[id].label, coverSize: [640, 360] as const,
+    id, kind: 'Real robot' as const, label: realRobotCases[id].label, coverSize: id.startsWith('robot-yam-') ? [620, 440] as const : [640, 360] as const,
   })),
 ];
 
