@@ -192,7 +192,6 @@
 :where(#app) .results dd { margin: 0; color: var(--ink); font: 650 clamp(36px, 4.5vw, 68px)/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 :where(#app) .results dl > div:last-child dd { color: var(--ok); font-size: clamp(32px, 3.4vw, 52px); white-space: nowrap; }
 :where(#app) #results .grid { gap: clamp(32px, 6vw, 90px); }
-:where(#app) #conclusion .section-head { max-width: 850px; }
 :where(#app) .citation { padding-block: 28px 0; border-top: 1px solid var(--line); }
 :where(#app) .citation h3 { font: 500 12.5px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 :where(#app) .citation p { margin: 12px 0 0; color: var(--faint); font-size: 14.5px; }

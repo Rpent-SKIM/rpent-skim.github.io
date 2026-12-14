@@ -2,7 +2,7 @@
 body #app .opener-side b { display: block; color: var(--ink); font: 600 clamp(20px, 1.7vw, 24px)/1.15 var(--display); letter-spacing: -.03em; }
 body #app .opener-side small { display: block; margin-top: 8px; color: var(--signal); font: 500 11.5px/1.45 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 body #app .opener-track { display: none; }
-body #app :is(#glance, #method, #experiments, #results, #context, #conclusion) .section-head h2 { max-width: 26ch; font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; line-height: 1.25; letter-spacing: -.025em; }
+body #app :is(#glance, #method, #experiments, #results, #context) .section-head h2 { max-width: 26ch; font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; line-height: 1.25; letter-spacing: -.025em; }
 body #app .section-head .section-intro { margin-top: 10px; }
 body #app .method-heading .opener-side { margin-bottom: 20px; }
 body #app .opener-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

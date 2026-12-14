@@ -116,7 +116,10 @@ assert.match(script, />More information<\/button>/);
 assert.doesNotMatch(script, /<details class="replay-more"|<summary[^>]*>View request data/);
 assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
-for (const section of ['glance', 'method', 'experiments', 'context', 'results', 'conclusion']) {
+assert.match(script, /href="#glance">Abstraction</);
+assert.match(script, /id="citation"/);
+assert.doesNotMatch(script, /At a Glance|id="conclusion"/i);
+for (const section of ['glance', 'method', 'experiments', 'context', 'results']) {
   assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);
 }
 console.log('Verified the static intro, content assets and migrated sections.');
