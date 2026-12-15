@@ -6,7 +6,7 @@ const stages = [
   ['Score', 'Score records within each modality.', 'This image example gives frame 03 a relevance score of 0.90 and a novelty score of 0.70. Their equal-weight mean is 0.80.'],
   ['Select', 'Stop when cumulative coverage reaches ρ.', 'This example isolates image selection. SKIM applies the same coverage rule separately to each modality. Adjust ρ to see which frames enter the request.'],
   ['Render', 'Rebuild the next request in time order.', 'Keep the stable prefix first, restore selected records to their original order, then append the full current observation.'],
-  ['Repeat', 'Feed the action result back into history.', 'The frozen agent acts on the compact request. The illustrative policy trace raises retention during recovery, then returns to routine levels.'],
+  ['Repeat', 'Feed the action result back into history.', 'The agent acts on the compact request. The illustrative policy trace raises retention during recovery, then returns to routine levels.'],
 ] as const;
 
 const scores = [{id:1,value:.43},{id:2,value:.88},{id:3,value:.80},{id:4,value:.17},{id:5,value:.78}];
