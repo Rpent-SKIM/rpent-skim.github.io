@@ -1749,7 +1749,7 @@ const Ya = {
   numbers: [
     [Fe(2), "Input tokens"],
     [Fe(3), "Latency"],
-    [Fe(1), "Success rate"]
+    [Fe(1), "Success rate change"]
   ],
   note: `Equal-weight averages of per-setting changes for SKIM-Zero vs. Full History across all ${Ve.length} settings in Table 1.`
 }, Ne = ["Success rate (%)", "Input tokens (k)", "Wall-clock latency (s)"];
@@ -1937,7 +1937,7 @@ const ae = document.querySelector("#app");
 if (!ae) throw new Error("Missing #app root element.");
 const no = [
   Ya,
-  { title: "Real world", numbers: [["−71.9%", "Input tokens"], ["−52.5%", "Latency"], ["69.7% → 85.0%", "Success rate"]] }
+  { title: "Real world", numbers: [["−71.9%", "Input tokens"], ["−52.5%", "Latency"], ["+15.3 pp", "Success rate change"]] }
 ], io = {
   tokens: { label: "Input tokens", values: [20.1, 4.3], unit: "M", reduction: "78.6%" },
   latency: { label: "Latency", values: [81.7, 20.2], unit: " min", reduction: "75.3%" }
@@ -2000,7 +2000,7 @@ ae.innerHTML = `
     </div>
     ${Qa}
     <details class="paper-results"><summary>Adaptive retention · Paper Table II</summary>
-      <p>On in-distribution LIBERO-10 tasks, SKIM-Adapt matches the high-coverage preset’s 100% success (331.57k → 277.54k input tokens; 234.13 → 174.34 s). Out of distribution, the corresponding comparison is 66.67% → 62.96% success, 287.96k → 255.54k input tokens, and 250.25 → 241.91 s.</p>
+      <p>On in-distribution LIBERO-10 tasks, SKIM-Adapt matches the high-coverage preset at 100% success (331.57k → 277.54k input tokens; 234.13 → 174.34 s). Out of distribution, average success is 3.71 percentage points lower (66.67% to 62.96%), with 287.96k → 255.54k input tokens and 250.25 → 241.91 s.</p>
     </details>
   </section>
   <div class="shell citation" id="citation"><h3>BibTeX</h3><p>Camera-ready citation pending.</p></div>

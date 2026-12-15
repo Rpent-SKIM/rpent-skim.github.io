@@ -60,7 +60,7 @@ export const simulationSummary = {
   numbers: [
     [formatAverageChange(2), 'Input tokens'],
     [formatAverageChange(3), 'Latency'],
-    [formatAverageChange(1), 'Success rate'],
+    [formatAverageChange(1), 'Success rate change'],
   ],
   note: `Equal-weight averages of per-setting changes for SKIM-Zero vs. Full History across all ${simulationSettings.length} settings in Table 1.`,
 };
