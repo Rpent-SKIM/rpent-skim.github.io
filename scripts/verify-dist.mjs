@@ -22,6 +22,10 @@ assert.doesNotMatch(script, /Paired replay logs|Ten selected successful|simulati
 const simulationCases = JSON.parse(readFileSync('assets/replays/cases.json', 'utf8'));
 const simulations = Object.keys(simulationCases);
 assert.equal(simulations.length, 10);
+for (const replay of ['libero-stove', 'libero-basket', 'robocasa-egg', 'robocasa']) {
+  const legacyVideos = readdirSync(`assets/replays/${replay}`).filter(file => file.endsWith('.mp4'));
+  assert.deepEqual(legacyVideos, [], `Legacy simulation videos remain in ${replay}`);
+}
 let simulationRequests = 0;
 for (const replay of simulations) {
   const base = `assets/replays/${replay}/`;
