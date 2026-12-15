@@ -2,7 +2,7 @@ import logs from './yam-log.json';
 
 // Controller gaps from the two-bottle trials, in playback order. The workbook
 // reports durations, not video timestamps. Each end is aligned to motion resuming
-// in the overhead view. A pause can straddle the cut after a bottle release.
+// in the overhead view. The marker follows the original clock across both bottle releases.
 const methods = ['SKIM', 'Full History'];
 const displayNumber = (n: number) => n.toLocaleString('en-US');
 const clock = (seconds: number) => {
@@ -10,40 +10,16 @@ const clock = (seconds: number) => {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 };
 
-export const yamCases = {
-  'robot-yam-double-bottle': {
-    label: 'YAM · Pepsi', title: 'Pepsi to the left bag', stage: 'Stage 1 of 3', chapter: 0,
-    description: 'The right arm picks up the blue-label bottle and releases it at the opening of the left bag.',
-    durations: ['3:39.9', '5:54'],
-  },
-  'robot-yam-coca-cola': {
-    label: 'YAM · Coca-Cola', title: 'Coca-Cola to the right bag', stage: 'Stage 2 of 3', chapter: 1,
-    description: 'The arm withdraws from the left bag, grasps the red-label bottle and releases it at the right bag.',
-    durations: ['4:03.9', '5:10.5'],
-  },
-  'robot-yam-home': {
-    label: 'YAM · Return home', title: 'Return to the home position', stage: 'Stage 3 of 3', chapter: 2,
-    description: 'The empty gripper clears the right bag and the controller checks the arm’s final position.',
-    durations: ['2:09.7', '2:15.7'],
-  },
-} as const;
-
-export function yamTimeline(chapter: number) {
-  const lengths = logs.map(log => log.cuts[chapter + 1] - log.cuts[chapter]);
+export function yamTimeline() {
+  const lengths = logs.map(log => log.cuts.at(-1)!);
   const scale = Math.max(...lengths);
   const percent = (seconds: number) => (seconds / scale * 100).toFixed(4) + '%';
-  return `<section class="yam-log" aria-label="Batch timing for this stage" data-yam-duration="${scale}">
+  return `<section class="yam-log" aria-label="Batch timing for the full task" data-yam-duration="${scale}">
     <h4>Time between action batches</h4>
     ${logs.map((log, i) => {
-      const start = log.cuts[chapter];
-      const stop = log.cuts[chapter + 1];
       const bars = log.gaps.map(({ end, seconds, still, from, to }, j) => {
-        const left = Math.max(start, end - seconds);
-        const right = Math.min(stop, end);
-        if (right <= left) return '';
-        const partial = left > end - seconds || right < end;
-        const title = `${methods[i]} · gap ${j + 1} · ${from} → ${to} · ${seconds.toFixed(2)} s gap · ${still.toFixed(2)} s stationary${partial ? ' (partial view)' : ''}`;
-        return `<i role="img" aria-label="${title}" title="${title}" style="left:${percent(left - start)};width:${percent(right - left)}"></i>`;
+        const title = `${methods[i]} · gap ${j + 1} · ${from} → ${to} · ${seconds.toFixed(2)} s gap · ${still.toFixed(2)} s stationary`;
+        return `<i role="img" aria-label="${title}" title="${title}" style="left:${percent(end - seconds)};width:${percent(seconds)}"></i>`;
       }).join('');
       return `<div class="yam-lane">
         <span>${methods[i]}</span>
@@ -58,14 +34,14 @@ export function yamTimeline(chapter: number) {
   </section>`;
 }
 
-export function mountYamTimeline(root: HTMLElement, videos: HTMLVideoElement[]) {
+export function mountYamTimeline(root: HTMLElement) {
   const scale = Number(root.querySelector<HTMLElement>('[data-yam-duration]')!.dataset.yamDuration);
   const lanes = [...root.querySelectorAll<HTMLElement>('.yam-lane')].map(lane => ({
     marker: lane.querySelector<HTMLElement>('[data-yam-marker]')!,
     time: lane.querySelector('output')!,
   }));
-  return () => lanes.forEach(({ marker, time }, i) => {
-    const t = videos[i].currentTime;
+  return (times: number[]) => lanes.forEach(({ marker, time }, i) => {
+    const t = times[i];
     marker.style.left = `${100 * Math.min(1, t / scale)}%`;
     time.value = clock(t);
   });
@@ -91,7 +67,7 @@ function resultsTable(scope: 'run' | 'median') {
 }
 
 export const yamResults = `
-  <p class="replay-note">Both recordings play at original speed. Gaps in camera capture can leave a frame on screen for about six seconds.</p>
+  <p class="replay-note">The camera occasionally held a single frame for up to six seconds of recording time.</p>
   ${resultsTable('median')}
   <p class="replay-note">Task time runs from the first home-position reading to the last. Stationary time counts only the pauses within batch gaps. Total tokens include all input (including cached tokens) and output. All 20 trials passed the 40 mm endpoint check. The team did not verify where the bottles landed.</p>
   <details class="yam-details">

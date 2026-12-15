@@ -19,13 +19,19 @@ assert.match(script, /title: "Simulation"/);
 assert.doesNotMatch(script, /Simulation overall|actions completed|data-video-state/);
 assert.doesNotMatch(script, /Long-horizon LIBERO-10/);
 assert.doesNotMatch(script, /Paired replay logs|Ten selected successful|simulation-log-cards/i);
-const simulations = ['libero', 'libero-mug', 'libero-bowl', 'libero-stove', 'libero-basket',
-  'robocasa-fridge', 'robocasa-egg', 'robocasa-scrub', 'robocasa-toast', 'robocasa'];
+const simulationCases = JSON.parse(readFileSync('assets/replays/cases.json', 'utf8'));
+const simulations = Object.keys(simulationCases);
+assert.equal(simulations.length, 10);
 let simulationRequests = 0;
 for (const replay of simulations) {
   const base = `assets/replays/${replay}/`;
   for (const file of ['episode.json', 'frame-map.json', 'memory.json', 'full.mp4', 'nc_new.mp4', 'cover.webp', 'nc-cover.webp']) {
     assert.ok(existsSync(base + file), `Missing ${replay} replay asset ${file}`);
+  }
+  const { label, chapters } = simulationCases[replay];
+  assert.ok(script.includes(label), 'Missing playlist entry ' + replay);
+  for (const time of chapters) {
+    assert.ok(existsSync(`${base}frame-${time}.jpg`), `Missing ${replay} chapter frame at ${time}`);
   }
   const episode = JSON.parse(readFileSync(base + 'episode.json', 'utf8'));
   const maps = JSON.parse(readFileSync(base + 'frame-map.json', 'utf8'));
@@ -67,7 +73,7 @@ for (const replay of simulations) {
     simulationRequests += run.requests.length;
   }
 }
-assert.equal(simulationRequests, 663);
+assert.equal(simulationRequests, 478);
 assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
 assert.match(script, /data-method-process/);
 assert.match(script, /data-method-step/);
@@ -114,37 +120,43 @@ for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 
     });
   }
 }
-for (const stage of ['marker', 'tissue', 'laptop', 'pens']) {
-  const replay = 'robot-desk-' + stage;
-  assert.ok(script.includes(replay), `Missing desk replay ${stage}`);
-  for (const file of ['skim.mp4', 'full.mp4', 'cover.webp', 'full-cover.webp']) {
-    assert.ok(existsSync(`assets/replays/${replay}/${file}`), `Missing ${replay} asset ${file}`);
+// Every published task uses the metadata and request logs shipped with its recordings.
+for (const task of ['handoff','packing','desktop','bottles']) {
+  const base = 'assets/replays/complete/' + task + '/';
+  const { title, seconds, rate } = JSON.parse(readFileSync(base + 'recording.json', 'utf8'));
+  assert.ok(script.includes(title), 'Missing task ' + task);
+  assert.equal(seconds.length, 2);
+  assert.equal(rate, Math.ceil(Math.max(...seconds) / 300));
+  for (const file of ['skim.mp4','full.mp4','cover.webp','full-cover.webp']) {
+    const size = statSync(base + file).size;
+    assert.ok(size > 0 && size < 100 * 1024 ** 2, base + file);
   }
-}
-const yam = JSON.parse(readFileSync('src/yam-log.json', 'utf8'));
-assert.deepEqual(yam.map(log => [log.trial, log.run.requests, log.gaps.length]), [[2, 29, 8], [6, 49, 17]]);
-for (const { cuts, run, gaps } of yam) {
-  assert.equal(cuts.length, 4);
-  assert.equal(cuts[0], 0);
-  assert.ok(cuts.every((cut, i) => i === 0 || cut > cuts[i - 1]));
-  assert.equal(run.input + run.output, run.total);
-  assert.equal(run.total - run.cached, run.uncachedPlusOutput);
-  assert.ok(Math.abs(gaps.reduce((sum, gap) => sum + gap.still, 0) - run.idle) < 0.01);
-  gaps.forEach(({ end, seconds, still, from, to }, i) => {
-    assert.match(from, /^[a-z_]+$/);
-    assert.match(to, /^[a-z_]+$/);
-    assert.ok(still >= 0 && still <= seconds + 0.02);
-    assert.ok(seconds > 0 && end <= cuts.at(-1) && end - seconds >= (gaps[i - 1]?.end ?? 0));
+  const logs = JSON.parse(readFileSync(base + 'request-log.json', 'utf8'));
+  assert.equal(logs.length, 2);
+  if (task === 'desktop' || task === 'bottles') {
+    const expected = task === 'desktop' ? [[112, 3627364, 2595072, 2], [101, 8470102, 8312832, 1]]
+      : [[29, 770894, 663168, 0], [49, 2198196, 2097664, 0]];
+    assert.deepEqual(logs.map(({ points, missingUsageRequests }) =>
+      [points.length, points.at(-1).input, points.at(-1).cached, missingUsageRequests]), expected);
+  }
+  logs.forEach(({duration, points, missingUsageRequests}, i) => {
+    assert.equal(duration, seconds[i]);
+    assert.ok(points.length && missingUsageRequests >= 0);
+    points.forEach((point, j) => {
+      assert.equal(point.requests, j + 1);
+      assert.ok(point.time >= 0 && point.time <= duration);
+      for (const key of ['time','input','cached','latency']) {
+        assert.ok(point[key] >= (points[j-1]?.[key] ?? 0), task + ' ' + key);
+      }
+    });
   });
 }
-for (const replay of ['robot-yam-double-bottle', 'robot-yam-coca-cola', 'robot-yam-home']) {
-  assert.ok(script.includes(replay));
-  for (const file of ['skim.mp4', 'full.mp4', 'cover.webp', 'full-cover.webp']) {
-    const size = statSync(`assets/replays/${replay}/${file}`).size;
-    assert.ok(size > 0 && size < 100 * 1024 ** 2);
-  }
-}
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
+assert.match(script, /class="experiment-playlist" aria-label="Recording playlist"/);
+assert.match(script, /data-playlist-position/);
+assert.match(script, /class="pixel-vessels replay-sim-pair"/);
+assert.match(script, /<p data-instruction><\/p>/);
+assert.match(script, /class="recording-speed"/);
 assert.match(script, /role="tabpanel"/);
 assert.match(script, /id="context" hidden/);
 assert.match(script, /class="button replay-play"/);
