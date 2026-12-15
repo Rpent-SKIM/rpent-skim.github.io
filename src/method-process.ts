@@ -1,8 +1,7 @@
-import type { MotionRuntime } from './site-motion';
 import './method-process.css';
 
 const stages = [
-  ['History', 'One task creates a mixed history.', 'Views, plans, actions, results and experience accumulate over time. These five numbered views come from the supplied Dual-Franka recording.'],
+  ['History', 'One task creates a mixed history.', 'Views, plans, actions, results and experience accumulate over time. These five numbered views come from the Dual-Franka recording.'],
   ['Score', 'Score records within each modality.', 'This image example gives frame 03 a relevance score of 0.90 and a novelty score of 0.70. Their equal-weight mean is 0.80.'],
   ['Select', 'Stop when cumulative coverage reaches ρ.', 'This example isolates image selection. SKIM applies the same coverage rule separately to each modality. Adjust ρ to see which frames enter the request.'],
   ['Render', 'Rebuild the next request in time order.', 'Keep the stable prefix first, restore selected records to their original order, then append the full current observation.'],
@@ -60,7 +59,7 @@ stages.map((stage,i)=>'<li><button type="button" data-method-step="'+i+'" aria-c
 '<section class="method-request-history"><header><strong>Selected history · original time order</strong><small data-request-frame-order></small></header><ol data-selected-history></ol></section>',
 '<p class="method-request-context-label">Other illustrative history records</p><div class="method-request-context"><article><small>TEXT PLAN</small><strong>Place remaining items in the bin</strong></article><article><small>ACTION + RESULT</small><strong>grasp(item) → grip slipped</strong></article><article><small>EXPERIENCE</small><strong>Grip the thin package at its center</strong></article></div>',
 '<figure class="method-current-observation"><figcaption><span>Current observation</span><small>Appended last · not filtered with history</small></figcaption><img src="'+asset('now.jpg')+'" width="854" height="478" loading="lazy" decoding="async" alt="Current view of the items and robot arms"></figure></section>',
-'<section class="method-visual" data-method-visual="4" aria-label="Adaptive retention and robot feedback"><div class="method-repeat-layout">',
+'<section class="method-visual" hidden data-method-visual="4" aria-label="Adaptive retention and robot feedback"><div class="method-repeat-layout">',
 '<figure class="method-policy-chart"><header><strong>Retention policy</strong><small>Illustrative task stages</small></header><svg viewBox="0 0 560 200" role="img" aria-label="Illustrative adaptive threshold rises during recovery">',
 '<line x1="32" y1="148" x2="548" y2="148" class="method-chart-axis"></line><line x1="32" y1="28" x2="32" y2="148" class="method-chart-axis"></line>',
 '<line x1="32" y1="82" x2="548" y2="82" class="method-policy-fixed"></line><text x="34" y="75" class="method-chart-threshold-label">SKIM-Zero · preset ρ</text>',
@@ -69,13 +68,13 @@ stages.map((stage,i)=>'<li><button type="button" data-method-step="'+i+'" aria-c
 '</svg><figcaption>Keep more history during recovery. Reduce retention after the task returns to routine.</figcaption></figure>',
 '<figure class="method-repeat-video"><video controls playsinline preload="none" poster="'+asset('late.jpg')+'"><source src="'+asset('end.webm')+'" type="video/webm">Video playback is unavailable.</video><figcaption><span>Robot feedback</span><strong>9 / 12 → 10 / 12 objects placed</strong></figcaption></figure></div>',
 '<div class="method-loop-result"><span aria-hidden="true">↩</span><strong>Action + result + new observation → next history</strong></div></section>',
-'<p class="method-process-note">Robot images and the video clip come from the supplied recording. Frame scores, history records and policy trace are illustrative.</p></section></div></div>',
+'<p class="method-process-note">Robot images and the video clip come from the recording. Frame scores, history records and policy trace are illustrative.</p></section></div></div>',
 ].join('');
 
-export function mountMethodProcess(root: HTMLElement, motion: MotionRuntime) {
+export function mountMethodProcess(root: HTMLElement) {
   const host = root.querySelector<HTMLElement>('[data-method-scroll]')!;
   const get = (selector: string) => host.querySelector<HTMLElement>(selector)!;
-  const sticky = get('.method-sticky');
+  const clip = host.querySelector('video');
   const process = get('[data-method-process]');
   const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-method-step]')];
   const visuals = [...host.querySelectorAll<HTMLElement>('[data-method-visual]')];
@@ -152,6 +151,7 @@ export function mountMethodProcess(root: HTMLElement, motion: MotionRuntime) {
 
   function render(index:number) {
     if(index===previous)return;
+    if (index !== 4) clip?.pause();
     previous=index;
     process.dataset.stage=String(index);
     get('[data-method-title]').textContent=stages[index][1];
@@ -168,21 +168,9 @@ export function mountMethodProcess(root: HTMLElement, motion: MotionRuntime) {
   slider.addEventListener('change',applyCoverage);
   applyCoverage();
 
-  const manual=()=>motion.reduced||getComputedStyle(sticky).position!=='sticky';
-  const offset=()=>Number.parseFloat(getComputedStyle(sticky).top)||0;
-  const travel=()=>Math.max(1,host.offsetHeight-sticky.offsetHeight);
-  buttons.forEach((button,index)=>button.addEventListener('click',()=>{
-    if(manual()){render(index);return}
-    if(motion.paused)render(index);
-    window.scrollTo({
-      top:window.scrollY+host.getBoundingClientRect().top-offset()+travel()*((index+.35)/stages.length),
-      behavior:motion.paused?'instant':'smooth',
-    });
-  }));
+  // The supplementary example is controlled locally, without pinning the page.
+  buttons.forEach((button, index) => button.addEventListener('click', () => render(index)));
+  const example = host.closest('details');
+  example?.addEventListener('toggle', () => { if (!example.open) clip?.pause(); });
   render(0);
-  motion.watch(host,()=>{
-    if(motion.paused||manual())return;
-    const progress=(offset()-host.getBoundingClientRect().top)/travel();
-    render(Math.min(stages.length-1,Math.max(0,Math.floor(progress*stages.length))));
-  });
 }

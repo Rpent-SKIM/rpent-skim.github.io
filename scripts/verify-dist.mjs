@@ -13,7 +13,10 @@ for (const file of ['content.css', 'content.js']) {
 for (const asset of ['history.json', 'history_images.jpg', 'history_kept.jpg']) {
   assert.ok(existsSync('assets/' + asset), `Missing intro asset ${asset}`);
 }
-assert.ok(existsSync('assets/figure1-overview.png'), 'Missing paper teaser');
+assert.ok(existsSync('assets/method-source/slides/slide1.xml'), 'Missing source PowerPoint slide XML');
+assert.ok(existsSync('assets/method-source/slides/_rels/slide1.xml.rels'), 'Missing slide relationships');
+assert.ok(existsSync('assets/method-source/charts/chart1.xml'), 'Missing token chart data');
+assert.ok(existsSync('assets/method-source/charts/chart2.xml'), 'Missing latency chart data');
 const script = readFileSync('site-content/content.js', 'utf8');
 assert.match(script, /title: "Simulation"/);
 assert.doesNotMatch(script, /Simulation overall|actions completed|data-video-state/);
@@ -98,8 +101,21 @@ for (const asset of ['rank-0.jpg', 'rank-1.jpg', 'rank-2.jpg', 'rank-3.jpg', 'ra
   assert.ok(existsSync('assets/method-robot/' + asset), `Missing Method example asset ${asset}`);
 }
 assert.doesNotMatch(script, /Twenty screenshots from one LIBERO task appear in pixel frames/);
-assert.match(script, /assets\/figure1-overview\.png/);
 assert.doesNotMatch(script, /context-compose|compose-replay/);
+assert.match(script, /method-figure/);
+assert.ok(existsSync('assets/method-source/theme/theme1.xml'));
+assert.ok(existsSync('assets/method-source/presentation.xml'));
+const methodSlide = readFileSync('assets/method-source/slides/slide1.xml', 'utf8');
+const methodLinks = readFileSync('assets/method-source/slides/_rels/slide1.xml.rels', 'utf8');
+for (const [, file] of methodLinks.matchAll(/Target="\.\.\/((?:media|charts)\/[^"]+)"/g)) {
+  assert.ok(existsSync('assets/method-source/' + file), 'Missing slide resource ' + file);
+}
+assert.equal((methodSlide.match(/prst="isometricRightUp"/g) || []).length, 32);
+assert.match(script, /isometricRightUp/);
+assert.match(script, /data-figure-play/);
+assert.match(script, /data-figure-expand/);
+assert.doesNotMatch(script, /figure1-overview\.png/);
+assert.doesNotMatch(script, /paper-teaser/);
 for (const asset of ['nc.mp4', 'full.mp4', 'nc.jpg', 'full-cover.webp', 'grasp.jpg', 'place.jpg', 'request-log.json']) {
   assert.ok(existsSync(`assets/replays/real-robot/${asset}`), `Missing real-robot replay asset ${asset}`);
 }

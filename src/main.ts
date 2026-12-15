@@ -1,5 +1,7 @@
 import { requestDemoMarkup } from './request-demo';
 import { methodProcessMarkup } from './method-process';
+import { methodFigureMarkup, mountMethodFigure } from './method-figure';
+import './method-figure.css';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
 import { simulationResultsMarkup, simulationSummary } from './simulation-results';
 import './styles.css';
@@ -33,14 +35,15 @@ root.innerHTML = `
     <header class="section-head"><p class="eyebrow">Abstraction · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
     ${requestDemoMarkup}
   </section>
-  <section class="shell section" id="method">
-    ${methodProcessMarkup}
-    <figure class="paper-teaser">
-      <a href="./assets/figure1-overview.png" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size paper teaser">
-        <img src="./assets/figure1-overview.png" width="1320" height="707" loading="lazy" decoding="async" alt="SKIM overview. As a tabletop task progresses, selective key information management retains relevant images, text, actions and memories. A stable prefix, selected history and current observation form the next agent context. The example uses 20.1M versus 4.3M input tokens and 81.7 versus 20.2 minutes.">
-      </a>
-      <figcaption>Figure 1. Selective Key Information Management across a long-horizon tabletop task.</figcaption>
-    </figure>
+  <section class="shell section" id="method" aria-labelledby="method-figure-heading">
+    ${methodFigureMarkup}
+    <section class="method-example" aria-labelledby="method-example-heading">
+      <header class="method-example-heading">
+        <h3 id="method-example-heading">Explore scoring and selection</h3>
+        <p>See how SKIM scores records, applies coverage, and rebuilds the next request.</p>
+      </header>
+      ${methodProcessMarkup}
+    </section>
     <div class="method-policy" aria-label="Retention policies">
       <p><strong>SKIM-Zero</strong><span>Uses a preset coverage threshold.</span></p>
       <p><strong>SKIM-Adapt</strong><span>Adjusts the coverage threshold by task stage.</span></p>
@@ -81,6 +84,7 @@ root.innerHTML = `
 `;
 
 createSiteMotion(root);
+mountMethodFigure(root);
 mountSectionOpeners(root);
 mountEnterMotion(root);
 

@@ -1,7 +1,5 @@
-#method .method-scroll { position: relative; height: 410svh; margin-bottom: 48px; }
-#method { scroll-margin-top: 112px; }
+#method .method-scroll { margin-block: 20px 30px; }
 #method .method-sticky {
-  position: sticky; top: 82px; height: calc(100svh - 94px);
   display: grid; align-items: center; grid-template-columns: minmax(260px, .82fr) minmax(0, 1.7fr);
   gap: clamp(20px, 3vw, 50px);
 }
@@ -146,7 +144,7 @@
   .method-process { font-size: 11px; }
 }
 @media (max-width: 900px) {
-  #method .method-sticky { top: 103px; height: calc(100svh - 116px); grid-template-columns: minmax(0,1fr); gap: 14px; align-content: center; }
+  #method .method-sticky { grid-template-columns: minmax(0,1fr); gap: 14px; align-content: center; }
   #method .method-heading .eyebrow { margin-bottom: 7px; font-size: 10px; letter-spacing: .07em; }
   body #app #method .method-heading h2 { max-width: none; font-size: clamp(24px,6.4vw,34px); }
   #method .method-step-nav { margin: 12px 0 10px; }
@@ -196,7 +194,7 @@
   .method-process-note { font-size: 9px; margin-top: 8px; }
   .method-policy { grid-template-columns: 1fr; gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce), (max-height: 685px), (max-width: 900px) {
-  #method .method-scroll { height: auto; }
-  #method .method-sticky { position: static; height: auto; padding-block: 12px; }
-}
+#app .method-example { margin-top: clamp(28px, 4vw, 48px); padding-top: clamp(18px, 2.5vw, 30px); border-top: 1px solid var(--line); }
+#app .method-example-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 8px; }
+#app .method-example-heading h3 { margin: 0; font-size: clamp(19px, 1.8vw, 25px); }
+#app .method-example-heading p { margin: 0; color: var(--muted); font-size: 13px; }

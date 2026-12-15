@@ -164,6 +164,6 @@ export function createSiteMotion(root: HTMLElement) {
   const motion = createMotionRuntime(root);
   mountRequestDemo(root, motion);
   createGlyphs(root, motion);
-  mountMethodProcess(root, motion);
+  mountMethodProcess(root);
   createReveals(root, motion);
 }
