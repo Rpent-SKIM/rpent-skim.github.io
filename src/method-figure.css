@@ -1,5 +1,5 @@
 #app #method {
-  padding-block: 24px 32px;
+  padding-block: clamp(90px, 13vh, 170px) 32px;
   scroll-margin-top: 63px;
 }
 #app #method-figure {
@@ -16,7 +16,8 @@
   margin: 0 0 10px;
 }
 #app #method-figure-heading {
-  font: 600 clamp(19px, 1.8vw, 26px)/1 var(--headline);
+  margin: 0;
+  font: 600 clamp(16px, 1.35vw, 19px)/1 var(--headline);
   letter-spacing: -.035em;
 }
 #app .method-toolbar button {

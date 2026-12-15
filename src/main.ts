@@ -35,7 +35,12 @@ root.innerHTML = `
     <header class="section-head"><p class="eyebrow">Abstraction · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
     ${requestDemoMarkup}
   </section>
-  <section class="shell section" id="method" aria-labelledby="method-figure-heading">
+  <section class="shell section" id="method" aria-labelledby="method-title">
+    <header class="section-head">
+      <p class="eyebrow">Method</p>
+      <h2 id="method-title">Selective context for long-horizon manipulation.</h2>
+      <p class="section-intro">Trace how SKIM filters multimodal history, restores selected records in order, and rebuilds the next request.</p>
+    </header>
     ${methodFigureMarkup}
     <section class="method-example" aria-labelledby="method-example-heading">
       <header class="method-example-heading">

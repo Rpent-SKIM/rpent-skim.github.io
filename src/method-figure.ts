@@ -31,7 +31,7 @@ export const methodFigureMarkup = `
   <div class="method-figure" id="method-figure">
     <figure class="method-reader" aria-labelledby="method-figure-heading">
       <header class="method-toolbar">
-        <h2 id="method-figure-heading">Method</h2>
+        <h3 id="method-figure-heading">Framework overview</h3>
         <div class="method-buttons" role="group" aria-label="Figure playback">
           <button type="button" data-figure-play aria-label="Play sequence" disabled>${startIcon} Play</button>
           <button type="button" data-figure-previous title="Previous step" aria-label="Previous step" disabled>${icon('M15 5L8 12L15 19')}</button>

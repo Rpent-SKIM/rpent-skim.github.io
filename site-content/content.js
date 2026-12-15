@@ -93,7 +93,7 @@ const we = [
   ["Select", "Stop when cumulative coverage reaches ρ.", "This example isolates image selection. SKIM applies the same coverage rule separately to each modality. Adjust ρ to see which frames enter the request."],
   ["Render", "Rebuild the next request in time order.", "Keep the stable prefix first, restore selected records to their original order, then append the full current observation."],
   ["Repeat", "Feed the action result back into history.", "The agent acts on the compact request. The illustrative policy trace raises retention during recovery, then returns to routine levels."]
-], We = [{ id: 1, value: 0.43 }, { id: 2, value: 0.88 }, { id: 3, value: 0.8 }, { id: 4, value: 0.17 }, { id: 5, value: 0.78 }], xe = [...We].sort((e, t) => t.value - e.value), ie = We.reduce((e, t) => e + t.value, 0), pe = (e) => "./assets/method-robot/" + e, ne = (e) => String(e).padStart(2, "0"), It = We.map((e, t) => '<figure class="method-history-frame" style="--order:' + t + '"><img src="' + pe("rank-" + (e.id - 1) + ".jpg") + '" width="258" height="142" loading="lazy" decoding="async" alt="Frame ' + ne(e.id) + ' from the robot recording"><figcaption><b>Frame ' + ne(e.id) + "</b></figcaption></figure>").join(""), Ft = xe.map((e, t) => '<figure class="method-rank-card" data-image-id="' + e.id + '"><small>' + ne(t + 1) + " · frame " + ne(e.id) + '</small><img src="' + pe("rank-" + (e.id - 1) + ".jpg") + '" width="258" height="142" loading="lazy" decoding="async" alt="Frame ' + ne(e.id) + ' in score order"><figcaption><b>' + e.value.toFixed(2) + "</b><small data-selection-mark></small></figcaption></figure>").join(""), De = [34, 36, 32, 36, 89, 90, 84, 65, 39, 35, 34, 33], Nt = De.map((e, t) => 32 + t * 47 + "," + (148 - e * 1.12)).join(" "), jt = De.map((e, t) => '<circle cx="' + (32 + t * 47) + '" cy="' + (148 - e * 1.12) + '" r="3" class="method-policy-point"></circle>').join(""), Ot = De.map((e, t) => {
+], We = [{ id: 1, value: 0.43 }, { id: 2, value: 0.88 }, { id: 3, value: 0.8 }, { id: 4, value: 0.17 }, { id: 5, value: 0.78 }], xe = [...We].sort((e, t) => t.value - e.value), ie = We.reduce((e, t) => e + t.value, 0), pe = (e) => "./assets/method-robot/" + e, ne = (e) => String(e).padStart(2, "0"), It = We.map((e, t) => '<figure class="method-history-frame" style="--order:' + t + '"><img src="' + pe("rank-" + (e.id - 1) + ".jpg") + '" width="258" height="142" loading="lazy" decoding="async" alt="Frame ' + ne(e.id) + ' from the robot recording"><figcaption><b>Frame ' + ne(e.id) + "</b></figcaption></figure>").join(""), Ft = xe.map((e, t) => '<figure class="method-rank-card" data-image-id="' + e.id + '"><small>' + ne(t + 1) + " · frame " + ne(e.id) + '</small><img src="' + pe("rank-" + (e.id - 1) + ".jpg") + '" width="258" height="142" loading="lazy" decoding="async" alt="Frame ' + ne(e.id) + ' in score order"><figcaption><b>' + e.value.toFixed(2) + "</b><small data-selection-mark></small></figcaption></figure>").join(""), Ke = [34, 36, 32, 36, 89, 90, 84, 65, 39, 35, 34, 33], Nt = Ke.map((e, t) => 32 + t * 47 + "," + (148 - e * 1.12)).join(" "), jt = Ke.map((e, t) => '<circle cx="' + (32 + t * 47) + '" cy="' + (148 - e * 1.12) + '" r="3" class="method-policy-point"></circle>').join(""), Ot = Ke.map((e, t) => {
   const a = Math.max(1, xe.findIndex((r, s) => xe.slice(0, s + 1).reduce((i, d) => i + d.value, 0) / ie >= e / 100) + 1), o = 55 + t * 42;
   return [0, 1, 2, 3, 4].filter((r) => r < a).map((r) => '<rect x="' + o + '" y="' + (195 - r * 6) + '" width="18" height="4" rx="2" class="method-policy-stack"' + (e >= 80 ? ' data-high-retention="true"' : "") + "></rect>").join("");
 }).join(""), Ht = (e) => '<li class="method-request-record" data-history-id="' + e.id + '" style="--order:' + e.id + '"><span class="method-request-frame-id">' + ne(e.id) + '</span><img src="' + pe("rank-" + (e.id - 1) + ".jpg") + '" width="92" height="51" alt="" aria-hidden="true"><small>IMAGE</small><strong>' + (e.id === 2 ? "Grip begins" : e.id === 3 ? "Package placed" : e.id === 5 ? "Table check" : "Image history") + "</strong></li>", Bt = [
@@ -146,24 +146,24 @@ function zt(e) {
     return { chosen: c, mass: p };
   }
   function n() {
-    const f = Number(d.value), c = u(f), { chosen: p, mass: b } = c, S = new Set(p.map((K) => K.id)), k = [...p].sort((K, P) => K.id - P.id);
+    const f = Number(d.value), c = u(f), { chosen: p, mass: b } = c, S = new Set(p.map((D) => D.id)), k = [...p].sort((D, P) => D.id - P.id);
     a("[data-threshold-output]").textContent = f + "%", d.setAttribute("aria-valuetext", f + "% coverage"), a("[data-selection-result]").textContent = "Keep " + p.length + " of 5 frames · " + (b / ie * 100).toFixed(1) + "% coverage";
     const v = p.length === 1 ? 0 : (b - p[p.length - 1].value) / ie * 100;
-    a("[data-selection-minimum]").textContent = "One fewer · " + v.toFixed(1) + "% < " + f + "%", a("[data-selection-math]").textContent = b.toFixed(2) + " / " + ie.toFixed(2) + " = " + (b / ie * 100).toFixed(1) + "%", a("[data-request-frame-order]").textContent = k.map((K) => ne(K.id)).join(" → "), t.querySelectorAll("[data-image-id]").forEach((K) => {
-      const P = S.has(Number(K.dataset.imageId));
-      K.dataset.selected = String(P), K.querySelector("[data-selection-mark]").textContent = P ? "KEEP" : "OUT";
-    }), a("[data-selected-history]").innerHTML = k.map((K) => Ht(K)).join("");
+    a("[data-selection-minimum]").textContent = "One fewer · " + v.toFixed(1) + "% < " + f + "%", a("[data-selection-math]").textContent = b.toFixed(2) + " / " + ie.toFixed(2) + " = " + (b / ie * 100).toFixed(1) + "%", a("[data-request-frame-order]").textContent = k.map((D) => ne(D.id)).join(" → "), t.querySelectorAll("[data-image-id]").forEach((D) => {
+      const P = S.has(Number(D.dataset.imageId));
+      D.dataset.selected = String(P), D.querySelector("[data-selection-mark]").textContent = P ? "KEEP" : "OUT";
+    }), a("[data-selected-history]").innerHTML = k.map((D) => Ht(D)).join("");
     const l = t.querySelector(".method-coverage-chart"), $ = l.querySelector("[data-score-bars]"), w = l.querySelector("[data-coverage-points]"), x = l.querySelector("[data-coverage-line]"), M = l.querySelector("[data-threshold-line]"), L = l.querySelector("[data-threshold-label]"), R = 176, A = 160, N = 45, T = 106, j = 36;
     let B = 0;
     const G = [], U = [], Q = [], I = [];
-    xe.forEach((K, P) => {
-      const D = N + P * T, H = K.value / ie * A, _ = P < p.length;
+    xe.forEach((D, P) => {
+      const K = N + P * T, H = D.value / ie * A, _ = P < p.length;
       if (_) {
-        B += K.value;
+        B += D.value;
         const J = R - B / ie * A;
-        G.push(D + j / 2 + "," + J), Q.push('<circle cx="' + (D + j / 2) + '" cy="' + J + '" r="4.5" class="method-coverage-point"></circle><text x="' + (D + j / 2) + '" y="' + (J - 10) + '" text-anchor="middle" class="method-chart-value">' + (B / ie * 100).toFixed(1) + "%</text>");
+        G.push(K + j / 2 + "," + J), Q.push('<circle cx="' + (K + j / 2) + '" cy="' + J + '" r="4.5" class="method-coverage-point"></circle><text x="' + (K + j / 2) + '" y="' + (J - 10) + '" text-anchor="middle" class="method-chart-value">' + (B / ie * 100).toFixed(1) + "%</text>");
       }
-      I.push("Frame " + ne(K.id) + ": " + (K.value / ie * 100).toFixed(1) + "% of the score total, " + (P < p.length ? "selected" : "omitted") + "."), U.push('<rect x="' + D + '" y="' + (R - H) + '" width="' + j + '" height="' + H + '" rx="3" class="method-chart-bar"' + (_ ? "" : ' data-omitted="true"') + '></rect><text x="' + (D + j / 2) + '" y="' + (R + 16) + '" text-anchor="middle" class="method-chart-frame">' + ne(K.id) + "</text>");
+      I.push("Frame " + ne(D.id) + ": " + (D.value / ie * 100).toFixed(1) + "% of the score total, " + (P < p.length ? "selected" : "omitted") + "."), U.push('<rect x="' + K + '" y="' + (R - H) + '" width="' + j + '" height="' + H + '" rx="3" class="method-chart-bar"' + (_ ? "" : ' data-omitted="true"') + '></rect><text x="' + (K + j / 2) + '" y="' + (R + 16) + '" text-anchor="middle" class="method-chart-frame">' + ne(D.id) + "</text>");
     }), $.innerHTML = U.join(""), w.innerHTML = Q.join(""), x.setAttribute("points", G.join(" ")), a("[data-coverage-description]").textContent = I.join(" ");
     const X = R - f / 100 * A;
     M.setAttribute("y1", String(X)), M.setAttribute("y2", String(X)), L.setAttribute("y", String(Math.min(Math.max(X - 7, 22), R - 8))), L.textContent = "ρ = " + f + "%";
@@ -209,7 +209,7 @@ function W(e, t, a = 0) {
 function Wt(e) {
   return Array.from(e.children).filter((t) => t.namespaceURI === q.presentation);
 }
-function Dt(e, t) {
+function Kt(e, t) {
   let a = null;
   if (t === "group") a = O(e, q.presentation, "grpSpPr");
   else {
@@ -218,7 +218,7 @@ function Dt(e, t) {
   }
   return O(a, q.drawing, "xfrm");
 }
-function Kt(e) {
+function Dt(e) {
   const t = O(e, q.drawing, "off") ?? O(e, q.presentation, "off"), a = O(e, q.drawing, "ext") ?? O(e, q.presentation, "ext");
   return {
     x: Z(W(t, "x")),
@@ -258,7 +258,7 @@ function ye(e) {
   const a = Array.from(t.children).find((o) => o.namespaceURI === q.drawing) ?? null;
   return je(a);
 }
-function Ke(e, t, a) {
+function De(e, t, a) {
   var d;
   const o = { fill: "none", stroke: "none" };
   if (!e) return o;
@@ -470,7 +470,7 @@ function ea(e, t, a, o, r, s) {
       for (const I of T) {
         const X = Ee(I);
         if (I.value.trim()) {
-          const K = V("text", {
+          const D = V("text", {
             x: U,
             y: Q,
             "font-family": lt,
@@ -481,7 +481,7 @@ function ea(e, t, a, o, r, s) {
             textLength: X,
             lengthAdjust: "spacingAndGlyphs"
           });
-          I.shadow && K.setAttribute("filter", I.shadow), K.textContent = I.value, g.append(K);
+          I.shadow && D.setAttribute("filter", I.shadow), D.textContent = I.value, g.append(D);
         }
         U += X;
       }
@@ -515,11 +515,11 @@ function ta(e, t, a, o, r) {
     const x = V("clipPath", { id: "ppt-crop-" + r });
     x.append(V("rect", { width: g, height: m })), e.defs.append(x), k.setAttribute("clip-path", "url(#ppt-crop-" + r + ")");
   }
-  const v = Ke(h, e.defs, r);
+  const v = De(h, e.defs, r);
   v.fill !== "none" && n.append(V("rect", { width: g, height: m, fill: v.fill })), n.append(k), v.stroke !== "none" && n.append(V("rect", { width: g, height: m, ...v, fill: "none", class: "method-photo-edge" })), a.append(n), e.pictures.set(r, { ...o, group: a, projection: n, image: k });
 }
 function aa(e, t, a, o, r) {
-  const s = O(e, q.presentation, "spPr"), i = Ke(s, t.defs, r), d = Y(s, q.drawing, "tailEnd");
+  const s = O(e, q.presentation, "spPr"), i = De(s, t.defs, r), d = Y(s, q.drawing, "tailEnd");
   let h = 0;
   if ((d == null ? void 0 : d.getAttribute("type")) === "triangle") {
     h = 3 * Number(i["stroke-width"]);
@@ -581,7 +581,7 @@ function ct(e, t, a, o, r = 1, s = 1) {
   for (const i of Wt(e)) {
     const d = i.localName;
     if (!["sp", "pic", "cxnSp", "grpSp", "graphicFrame"].includes(d)) continue;
-    const h = Ut(i), u = h.getAttribute("id"), n = d === "grpSp", g = Dt(i, n ? "group" : d === "graphicFrame" ? "frame" : "shape"), m = Kt(g), f = o ?? _t(m, u), c = V("g", {
+    const h = Ut(i), u = h.getAttribute("id"), n = d === "grpSp", g = Kt(i, n ? "group" : d === "graphicFrame" ? "frame" : "shape"), m = Dt(g), f = o ?? _t(m, u), c = V("g", {
       "data-source-id": u,
       "data-source-type": d,
       "data-source-name": h.getAttribute("name") || d,
@@ -595,7 +595,7 @@ function ct(e, t, a, o, r = 1, s = 1) {
     else if (d === "graphicFrame") oa(i, a, c, m);
     else if (d === "cxnSp") aa(i, a, c, m, u);
     else {
-      const S = Ke(p, a.defs, u);
+      const S = De(p, a.defs, u);
       (S.fill !== "none" || S.stroke !== "none") && c.append(Xt(i, m, S)), ea(i, c, m, a.defs, r, s);
     }
     t.append(c);
@@ -713,7 +713,7 @@ const se = [
   <div class="method-figure" id="method-figure">
     <figure class="method-reader" aria-labelledby="method-figure-heading">
       <header class="method-toolbar">
-        <h2 id="method-figure-heading">Method</h2>
+        <h3 id="method-figure-heading">Framework overview</h3>
         <div class="method-buttons" role="group" aria-label="Figure playback">
           <button type="button" data-figure-play aria-label="Play sequence" disabled>${pt} Play</button>
           <button type="button" data-figure-previous title="Previous step" aria-label="Previous step" disabled>${ue("M15 5L8 12L15 19")}</button>
@@ -862,7 +862,7 @@ function ua(e) {
     [567, 1097.75, 793.95, 207],
     [22, 1293.1, 795, 260]
   ];
-  function K() {
+  function D() {
     var oe;
     if (!k) return;
     const E = b.matches && l >= 0, z = E && se[l].id === "request", F = z ? [0, 0, 350, 308] : E ? se[l].box : [0, 0, k.width, k.height];
@@ -881,14 +881,14 @@ function ua(e) {
   function P() {
     cancelAnimationFrame(w), x = w = 0, M = !1, I();
   }
-  function D(E) {
+  function K(E) {
     if (document.hidden || U() || !N && !i.open) {
       P();
       return;
     }
     x && ($ += Math.min(100, E - x)), x = E;
     const z = le($ / se[l].duration);
-    v == null || v.draw(z), p[l + 1].style.setProperty("--read", String(z)), z < 1 ? w = requestAnimationFrame(D) : M && l < se.length - 1 ? H(l + 1, !0) : M ? (A = !0, H(-1)) : (P(), v == null || v.remove(), v = void 0);
+    v == null || v.draw(z), p[l + 1].style.setProperty("--read", String(z)), z < 1 ? w = requestAnimationFrame(K) : M && l < se.length - 1 ? H(l + 1, !0) : M ? (A = !0, H(-1)) : (P(), v == null || v.remove(), v = void 0);
   }
   function H(E, z = !1) {
     if (!k) return;
@@ -900,7 +900,7 @@ function ua(e) {
       const ee = te.getAttribute("data-region");
       te.classList.toggle("is-muted", !!(F && ee !== "paper" && ee !== oe && ee !== F.id));
     }
-    K(), F && (A = !1, U() || (v = Ze(k, l), v.draw(0), M = z, w = requestAnimationFrame(D))), I();
+    D(), F && (A = !1, U() || (v = Ze(k, l), v.draw(0), M = z, w = requestAnimationFrame(K))), I();
   }
   function _() {
     if (w) {
@@ -915,18 +915,18 @@ function ua(e) {
       H(l < 0 ? 0 : l, !0);
       return;
     }
-    M = !0, w = requestAnimationFrame(D), I();
+    M = !0, w = requestAnimationFrame(K), I();
   }
   a.addEventListener("click", () => G()), p.forEach((E) => E.addEventListener("click", () => H(Number(E.dataset.step)))), n.addEventListener("click", _), m.addEventListener("click", () => H(l + 1)), g.addEventListener("click", () => H(l - 1)), f.addEventListener("click", () => {
-    R = !R, K(), I();
+    R = !R, D(), I();
   }), c.addEventListener("click", () => {
     if (i.open) {
       i.close();
       return;
     }
-    t.style.minHeight = t.offsetHeight + "px", i.append(a), i.showModal(), c.focus({ preventScroll: !0 }), K(), I();
+    t.style.minHeight = t.offsetHeight + "px", i.append(a), i.showModal(), c.focus({ preventScroll: !0 }), D(), I();
   }), i.addEventListener("close", () => {
-    t.prepend(a), t.style.removeProperty("min-height"), R = !1, K(), I(), c.focus({ preventScroll: !0 });
+    t.prepend(a), t.style.removeProperty("min-height"), R = !1, D(), I(), c.focus({ preventScroll: !0 });
   }), a.addEventListener("keydown", (E) => {
     if (!(!k || E.altKey || E.ctrlKey || E.metaKey)) {
       if (E.key === "ArrowLeft") H(l - 1);
@@ -950,13 +950,13 @@ function ua(e) {
   window.addEventListener("scroll", y, { passive: !0 }), window.addEventListener("resize", () => {
     var z;
     const E = J && (Math.abs(re - innerWidth) > 20 || Math.abs(be - innerHeight) > 100);
-    re = innerWidth, be = innerHeight, K(), k && v && ((z = se[l]) == null ? void 0 : z.id) === "request" && (v.remove(), v = Ze(k, l), v.draw($ / se[l].duration)), E && !i.open ? requestAnimationFrame(G) : y();
+    re = innerWidth, be = innerHeight, D(), k && v && ((z = se[l]) == null ? void 0 : z.id) === "request" && (v.remove(), v = Ze(k, l), v.draw($ / se[l].duration)), E && !i.open ? requestAnimationFrame(G) : y();
   });
   const C = () => {
     k && (U() || document.hidden) && (P(), S.matches && (v == null || v.remove(), v = void 0)), k && I();
   };
   S.addEventListener("change", C), new MutationObserver(C).observe(e, { attributes: !0, attributeFilter: ["data-motion"] }), document.addEventListener("visibilitychange", C), ia(r).then((E) => {
-    if (k = E, y(), s.hidden = !0, a.querySelectorAll("button").forEach((F) => F.disabled = !1), K(), I(), B) {
+    if (k = E, y(), s.hidden = !0, a.querySelectorAll("button").forEach((F) => F.disabled = !1), D(), I(), B) {
       const F = () => {
         !T && ["#method", "#method-figure"].includes(location.hash) && G();
       };
@@ -1142,49 +1142,49 @@ function bt(e, t, a = "input", o = "Video time") {
   let g = a, m = a, f = 0, c, p = t.map(() => 0), b = t.map(() => !0);
   const S = Math.max(...t.map((l) => l.duration));
   function k() {
-    const l = t.map((P, D) => ka(P.points, p[D]));
-    if (n.forEach(({ element: P, value: D, caption: H }, _) => {
+    const l = t.map((P, K) => ka(P.points, p[K]));
+    if (n.forEach(({ element: P, value: K, caption: H }, _) => {
       P.hidden = !b[_];
       const J = l[_];
-      P.dataset.requests = String(J.requests), P.dataset.time = p[_].toFixed(2), D.textContent = g === "latency" ? `${J.latency.toFixed(2)} s` : `${xa.format(J[g])} tokens`, H.textContent = `${J.requests} requests · ${Qe(p[_], !0)}`;
+      P.dataset.requests = String(J.requests), P.dataset.time = p[_].toFixed(2), K.textContent = g === "latency" ? `${J.latency.toFixed(2)} s` : `${xa.format(J[g])} tokens`, H.textContent = `${J.requests} requests · ${Qe(p[_], !0)}`;
     }), !s || r.clientWidth === 0) return;
     const $ = r.clientWidth, w = r.clientHeight, x = window.devicePixelRatio || 1, M = [Math.round($ * x), Math.round(w * x)];
     (r.width !== M[0] || r.height !== M[1]) && (r.width = M[0], r.height = M[1]), s.setTransform(x, 0, 0, x, 0, 0), s.clearRect(0, 0, $, w);
     const L = getComputedStyle(e), R = L.getPropertyValue("--muted").trim() || "#a5a6ba", A = L.getPropertyValue("--line-strong").trim() || "#4a4d62", N = 16, T = w - 45, j = 52, B = $ - 15, G = Math.max(1, ...t.map((P) => {
-      var D;
-      return ((D = P.points.at(-1)) == null ? void 0 : D[g]) ?? 0;
+      var K;
+      return ((K = P.points.at(-1)) == null ? void 0 : K[g]) ?? 0;
     })), U = (P) => j + (B - j) * P / S, Q = (P) => T - (T - N) * P / G;
     s.font = "11px ui-monospace, monospace", s.textBaseline = "middle", s.fillStyle = R, s.strokeStyle = A, s.lineWidth = 1, s.textAlign = "right";
     for (let P = 0; P <= 4; P++) {
-      const D = G * P / 4, H = Q(D);
-      s.beginPath(), s.moveTo(j, H), s.lineTo(B, H), s.stroke(), s.fillText(wa.format(D), j - 8, H);
+      const K = G * P / 4, H = Q(K);
+      s.beginPath(), s.moveTo(j, H), s.lineTo(B, H), s.stroke(), s.fillText(wa.format(K), j - 8, H);
     }
     s.textAlign = "center";
     const I = $ < 420 ? 2 : 4;
     for (let P = 0; P <= I; P++) {
-      const D = S * P / I;
-      s.fillText(Qe(D), U(D), T + 14);
+      const K = S * P / I;
+      s.fillText(Qe(K), U(K), T + 14);
     }
     s.fillText(o, (j + B) / 2, T + 32);
     function X(P) {
       s.beginPath(), s.moveTo(U(P), N), s.lineTo(U(P), T), s.stroke();
     }
-    t.forEach((P, D) => {
-      if (!b[D]) return;
-      const H = Math.max(0, Math.min(p[D], P.duration));
+    t.forEach((P, K) => {
+      if (!b[K]) return;
+      const H = Math.max(0, Math.min(p[K], P.duration));
       s.strokeStyle = P.color, s.fillStyle = P.color, s.globalAlpha = 0.33, s.lineWidth = 1, s.setLineDash([3, 4]);
       for (const _ of P.cuts ?? []) _ <= H && X(_);
-      s.setLineDash([]), s.globalAlpha = 0.65, X(H), s.globalAlpha = 1, K(P, H), s.beginPath(), s.arc(U(H), Q(l[D][g]), 4, 0, 2 * Math.PI), s.fill();
+      s.setLineDash([]), s.globalAlpha = 0.65, X(H), s.globalAlpha = 1, D(P, H), s.beginPath(), s.arc(U(H), Q(l[K][g]), 4, 0, 2 * Math.PI), s.fill();
     });
-    function K(P, D) {
+    function D(P, K) {
       var _, J;
       let H = 0;
       s.lineWidth = 2, s.beginPath(), s.moveTo(j, Q(((_ = P.points[0]) == null ? void 0 : _.time) === 0 ? P.points[0][g] : 0)), ((J = P.points[0]) == null ? void 0 : J.time) === 0 && (H = P.points[0][g]);
       for (const re of P.points) {
-        if (re.time > D + 1e-3) break;
-        s.lineTo(U(Math.min(re.time, D)), Q(H)), H = re[g], s.lineTo(U(Math.min(re.time, D)), Q(H));
+        if (re.time > K + 1e-3) break;
+        s.lineTo(U(Math.min(re.time, K)), Q(H)), H = re[g], s.lineTo(U(Math.min(re.time, K)), Q(H));
       }
-      s.lineTo(U(D), Q(H)), s.stroke();
+      s.lineTo(U(K), Q(H)), s.stroke();
     }
   }
   async function v(l, $ = !0) {
@@ -1307,7 +1307,7 @@ async function qa(e, t) {
     duration: c[C],
     points: $a(y.requests, U[C])
   })), s);
-  let I = 0, X = !1, K = 0;
+  let I = 0, X = !1, D = 0;
   function P(y = !1, C = !1) {
     x.value = String(I), M.value = `${de(I)} / ${de(p)}`, L.setAttribute("aria-pressed", String(X)), L.setAttribute("aria-label", X ? "暂停" : I >= p ? "重新播放" : "播放");
     const E = r.filter((z) => z <= I + 1e-3).length - 1;
@@ -1316,11 +1316,11 @@ async function qa(e, t) {
       T[F](oe, (ee == null ? void 0 : ee.step) ?? null, (ee == null ? void 0 : ee.input) ?? void 0, te, y && !j.matches && (B == null ? void 0 : B.getAttribute("aria-pressed")) !== "true", C || !y);
     });
   }
-  function D() {
-    K++, X = !1, l.forEach((y) => y.pause());
+  function K() {
+    D++, X = !1, l.forEach((y) => y.pause());
   }
   function H(y) {
-    D(), I = Math.max(0, Math.min(y, p)), l.forEach((C, E) => {
+    K(), I = Math.max(0, Math.min(y, p)), l.forEach((C, E) => {
       C.currentTime = Math.min(I, c[E]);
     }), P(!1, !0);
   }
@@ -1338,12 +1338,12 @@ async function qa(e, t) {
       return;
     }
     I >= p ? H(0) : H(I), N.hidden = !0;
-    const y = K;
+    const y = D;
     X = !0, P();
     try {
       await Promise.all(l.map((C, E) => I < c[E] ? C.play() : Promise.resolve()));
     } catch {
-      y === K && (D(), P(), _("Playback could not start. Try playing again."));
+      y === D && (K(), P(), _("Playback could not start. Try playing again."));
     }
   }
   L.addEventListener("click", () => {
@@ -1353,7 +1353,7 @@ async function qa(e, t) {
       y !== $ && (I >= c[C] ? (y.paused || y.pause(), y.currentTime !== c[C] && (y.currentTime = c[C])) : !y.seeking && Math.abs(y.currentTime - I) > 0.15 && (y.currentTime = I));
     }), P(!0));
   }), $.addEventListener("ended", () => {
-    X && (D(), I = p, P(!0, !0));
+    X && (K(), I = p, P(!0, !0));
   });
   function be() {
     if (!l.some((y) => y.readyState < 1)) {
@@ -1365,7 +1365,7 @@ async function qa(e, t) {
     }
   }
   return l.forEach((y) => y.addEventListener("loadedmetadata", be)), gt(e, l, () => {
-    D(), J(!1), N.hidden = !0, P();
+    K(), J(!1), N.hidden = !0, P();
   }), x.addEventListener("input", () => H(x.valueAsNumber)), w.forEach((y) => y.addEventListener("click", () => H(Number(y.dataset.chapter)))), A.addEventListener("click", () => {
     R.open || (R.showModal(), P(!1, !0));
   }), R.querySelector("[data-information-close]").addEventListener("click", () => R.close()), R.addEventListener("click", (y) => {
@@ -1477,15 +1477,15 @@ const Ra = "Clear Workspace", Ca = [993.3, 2986.9], Pa = 10, Ta = {
   title: Oa,
   seconds: Ha,
   rate: Ba
-}, Va = "Sort Bottles", Wa = [593.533333, 800.2], Da = 3, Ka = {
+}, Va = "Sort Bottles", Wa = [593.533333, 800.2], Ka = 3, Da = {
   title: Va,
   seconds: Wa,
-  rate: Da
+  rate: Ka
 }, qe = {
   "real-robot": { ...Ta, folder: "handoff" },
   "robot-packing": { ...ja, folder: "packing" },
   "robot-desk": { ...za, folder: "desktop" },
-  "robot-yam-double-bottle": { ...Ka, folder: "bottles" }
+  "robot-yam-double-bottle": { ...Da, folder: "bottles" }
 }, Te = [
   { name: "SKIM", file: "skim", color: "#346b59" },
   { name: "Full History", file: "full", color: "#646158" }
@@ -1954,7 +1954,12 @@ ae.innerHTML = `
     <header class="section-head"><p class="eyebrow">Abstraction · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
     ${Pt}
   </section>
-  <section class="shell section" id="method" aria-labelledby="method-figure-heading">
+  <section class="shell section" id="method" aria-labelledby="method-title">
+    <header class="section-head">
+      <p class="eyebrow">Method</p>
+      <h2 id="method-title">Selective context for long-horizon manipulation.</h2>
+      <p class="section-intro">Trace how SKIM filters multimodal history, restores selected records in order, and rebuilds the next request.</p>
+    </header>
     ${pa}
     <section class="method-example" aria-labelledby="method-example-heading">
       <header class="method-example-heading">
