@@ -72,9 +72,22 @@ assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
 assert.match(script, /data-method-process/);
 assert.match(script, /data-method-step/);
 assert.match(script, /stable prefix|Stable prefix/);
-assert.match(script, /illustrative task trace/i);
+assert.match(script, /real-robot visual example/i);
+assert.match(script, /Task relevance/);
+assert.match(script, /Novelty/);
+assert.match(script, /Cumulative coverage/);
+assert.match(script, /Image modality/);
+assert.match(script, /share of score total/);
+assert.match(script, /coverage-description/);
+assert.match(script, /same coverage rule separately to each modality/);
+assert.match(script, /data-method-coverage/);
+assert.match(script, /Frame scores illustrate the selection rule/);
+assert.match(script, /9 \/ 12 → 10 \/ 12 objects placed/);
+for (const asset of ['rank-0.jpg', 'rank-1.jpg', 'rank-2.jpg', 'rank-3.jpg', 'rank-4.jpg',
+  'focus.jpg', 'now.jpg', 'late.jpg', 'end.webm']) {
+  assert.ok(existsSync('assets/method-robot/' + asset), `Missing Method example asset ${asset}`);
+}
 assert.doesNotMatch(script, /Twenty screenshots from one LIBERO task appear in pixel frames/);
-assert.ok(existsSync('assets/replays/libero/selection-frames.jpg'), 'Missing illustrative LIBERO frames for the Method sequence');
 assert.match(script, /assets\/figure1-overview\.png/);
 assert.doesNotMatch(script, /context-compose|compose-replay/);
 for (const asset of ['nc.mp4', 'full.mp4', 'nc.jpg', 'full-cover.webp', 'grasp.jpg', 'place.jpg', 'request-log.json']) {
