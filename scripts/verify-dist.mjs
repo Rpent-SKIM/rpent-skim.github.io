@@ -69,8 +69,12 @@ for (const replay of simulations) {
 }
 assert.equal(simulationRequests, 663);
 assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
-assert.match(script, /class="record-selection"/);
-assert.ok(existsSync('assets/replays/libero/selection-frames.jpg'), 'Missing LIBERO screenshots for the Method animation');
+assert.match(script, /data-method-process/);
+assert.match(script, /data-method-step/);
+assert.match(script, /stable prefix|Stable prefix/);
+assert.match(script, /illustrative task trace/i);
+assert.doesNotMatch(script, /Twenty screenshots from one LIBERO task appear in pixel frames/);
+assert.ok(existsSync('assets/replays/libero/selection-frames.jpg'), 'Missing illustrative LIBERO frames for the Method sequence');
 assert.match(script, /assets\/figure1-overview\.png/);
 assert.doesNotMatch(script, /context-compose|compose-replay/);
 for (const asset of ['nc.mp4', 'full.mp4', 'nc.jpg', 'full-cover.webp', 'grasp.jpg', 'place.jpg', 'request-log.json']) {

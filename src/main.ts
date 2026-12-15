@@ -1,4 +1,5 @@
 import { requestDemoMarkup } from './request-demo';
+import { methodProcessMarkup } from './method-process';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
 import { simulationResultsMarkup, simulationSummary } from './simulation-results';
 import './styles.css';
@@ -33,28 +34,16 @@ root.innerHTML = `
     ${requestDemoMarkup}
   </section>
   <section class="shell section" id="method">
-    <div class="method-scroll">
-      <div class="method-sticky">
-        <header class="section-head method-heading">
-          <p class="eyebrow">Method</p><h2>Select the useful records. Keep the prefix stable.</h2>
-          <p class="section-intro">SKIM scores a mixed history, preserves the order of the selected records, and adjusts how much to keep as the task changes.</p>
-        </header>
-        <figure class="record-selection" role="img" aria-label="Twenty screenshots from one LIBERO task appear in pixel frames. As you scroll, some dissolve and the retained pixels regroup around three larger screenshots.">
-          <canvas width="960" height="720" aria-hidden="true"></canvas>
-        </figure>
-      </div>
-    </div>
+    ${methodProcessMarkup}
     <figure class="paper-teaser">
       <a href="./assets/figure1-overview.png" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size paper teaser">
         <img src="./assets/figure1-overview.png" width="1320" height="707" loading="lazy" decoding="async" alt="SKIM overview. As a tabletop task progresses, selective key information management retains relevant images, text, actions and memories. A stable prefix, selected history and current observation form the next agent context. The example uses 20.1M versus 4.3M input tokens and 81.7 versus 20.2 minutes.">
       </a>
       <figcaption>Figure 1. Selective Key Information Management across a long-horizon tabletop task.</figcaption>
     </figure>
-    <div class="grid four">
-      <article class="panel"><h3>Mixed History</h3><p>Collect visual history, plans, action feedback and experience as the task progresses.</p></article>
-      <article class="panel"><h3>Select</h3><p>Score records within each modality and retain the smallest ranked subset that reaches the relevance coverage threshold.</p></article>
-      <article class="panel"><h3>Render</h3><p>Keep the prefix stable for KV cache reuse, preserve the order of selected records and keep tool calls paired with their results.</p></article>
-      <article class="panel"><h3>Retention Policy</h3><p>SKIM-Zero uses a preset coverage threshold. SKIM-Adapt adjusts the threshold to the task stage.</p></article>
+    <div class="method-policy" aria-label="Retention policies">
+      <p><strong>SKIM-Zero</strong><span>Uses a preset coverage threshold.</span></p>
+      <p><strong>SKIM-Adapt</strong><span>Adjusts the coverage threshold by task stage.</span></p>
     </div>
   </section>
   ${experimentPlayerMarkup}

@@ -1,5 +1,5 @@
 import './motion.css';
-import { createRecordSelection } from './record-selection';
+import { mountMethodProcess } from './method-process';
 import { mountRequestDemo } from './request-demo';
 
 export type SceneImage = { full: string; thumbnail: string };
@@ -164,6 +164,6 @@ export function createSiteMotion(root: HTMLElement) {
   const motion = createMotionRuntime(root);
   mountRequestDemo(root, motion);
   createGlyphs(root, motion);
-  createRecordSelection(root, motion);
+  mountMethodProcess(root, motion);
   createReveals(root, motion);
 }
