@@ -1,4 +1,4 @@
-import { methodProcessMarkup, mountMethodProcess } from './method-process';
+import { methodFilmMarkup, mountMethodFilm } from './method-film';
 import { methodFigureMarkup, mountMethodFigure } from './method-figure';
 import './method-figure.css';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
@@ -26,7 +26,7 @@ root.innerHTML = `
   </section>
   <section class="shell section section-tint" id="method" aria-labelledby="method-title">
     ${sectionHeading('method', 'Method', 'How SKIM <em>scores and selects</em> records.')}
-    ${methodProcessMarkup}
+    ${methodFilmMarkup}
   </section>
   ${experimentPlayerMarkup}
   <section class="shell section" id="context" hidden>
@@ -53,7 +53,7 @@ root.innerHTML = `
 createSiteMotion(root);
 mountSectionNavigation();
 mountMethodFigure(root);
-mountMethodProcess(root);
+mountMethodFilm(root);
 mountEnterMotion(root);
 
 const comparison = root.querySelector<HTMLDivElement>('#comparison')!;

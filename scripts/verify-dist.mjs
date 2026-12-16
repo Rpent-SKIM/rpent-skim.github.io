@@ -94,6 +94,11 @@ for (const replay of simulations) {
 assert.equal(simulationRequests, 478);
 assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
 assert.match(script, /data-method-process/);
+assert.match(script, /data-film-chapter/);
+for (const file of ['method-animation.mp4', 'method-poster.jpg', 'method-seek.jpg']) {
+  const asset = 'assets/method-robot/' + file;
+  assert.ok(script.includes(asset) && statSync(asset).size > 0, 'Missing animation asset ' + asset);
+}
 assert.match(script, /data-method-step/);
 assert.match(script, /Stable Prefix/);
 assert.match(script, /Dual-Franka/);
