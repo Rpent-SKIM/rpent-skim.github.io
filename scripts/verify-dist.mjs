@@ -141,13 +141,32 @@ for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 
     });
   }
 }
+// FFmpeg writes a fast-start MP4. Check its movie header so an old encode
+// cannot silently pass validation after only the playback rate has changed.
+function movieSeconds(path) {
+  const data = readFileSync(path);
+  const header = data.indexOf('mvhd');
+  assert.ok(header > 0 && header < data.indexOf('mdat'), 'Missing fast-start movie header in ' + path);
+  const version = data[header + 4];
+  assert.ok(version === 0 || version === 1, 'Invalid movie header in ' + path);
+  const timescale = data.readUInt32BE(header + (version === 1 ? 24 : 16));
+  const duration = version === 1 ? Number(data.readBigUInt64BE(header + 28)) : data.readUInt32BE(header + 20);
+  return duration / timescale;
+}
+
 // Every published task uses the metadata and request logs shipped with its recordings.
+const maxPlaybackSeconds = 60;
 for (const task of ['handoff','packing','desktop','bottles']) {
   const base = 'assets/replays/complete/' + task + '/';
   const { title, seconds, rate } = JSON.parse(readFileSync(base + 'recording.json', 'utf8'));
   assert.ok(script.includes(title), 'Missing task ' + task);
   assert.equal(seconds.length, 2);
-  assert.equal(rate, Math.ceil(Math.max(...seconds) / 300));
+  assert.equal(rate, Math.ceil(Math.max(...seconds) / maxPlaybackSeconds));
+  for (const [i, file] of ['skim.mp4', 'full.mp4'].entries()) {
+    const duration = movieSeconds(base + file);
+    assert.ok(duration > 0 && duration <= maxPlaybackSeconds, `${task}/${file} lasts ${duration}s`);
+    assert.ok(Math.abs(duration - seconds[i] / rate) < .05, `${task}/${file} does not match the camera timeline`);
+  }
   for (const file of ['skim.mp4','full.mp4','cover.webp','full-cover.webp']) {
     const size = statSync(base + file).size;
     assert.ok(size > 0 && size < 100 * 1024 ** 2, base + file);

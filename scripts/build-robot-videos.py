@@ -6,6 +6,8 @@ FFmpeg and ffprobe must be on PATH. Run in the repository root.
 import csv, json, math, subprocess, sys
 from pathlib import Path
 
+MAX_PLAYBACK_SECONDS = 60
+
 downloads, extracted = map(Path, sys.argv[1:3])
 replays = Path('assets/replays')
 source = Path('assets/real-world')
@@ -57,7 +59,7 @@ def encode(path, stream, rate, target, seconds):
         '-threads','6','-crf','21','-maxrate','2300k','-bufsize','4200k','-g','60','-movflags','+faststart',
         '-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709',str(out)], check=True)
     actual, output = probe(out)
-    if actual > 300 or abs(actual-seconds/rate) >= .05 or out.stat().st_size >= 100*1024**2:
+    if actual > MAX_PLAYBACK_SECONDS or abs(actual-seconds/rate) >= .05 or out.stat().st_size >= 100*1024**2:
         raise ValueError((out, actual,seconds/rate,out.stat().st_size))
     out.replace(target)
     poster = 'cover.webp' if target.stem == 'skim' else 'full-cover.webp'
@@ -83,7 +85,7 @@ for key in [arg for arg in options if arg != '--metadata-only'] or tasks:
         paths = [next((extracted/'yam_rjj').glob(prefix+'*.mp4')) for prefix in ('04_', '03_')]
     videos = [probe(path) for path in paths]
     seconds = [v[0] for v in videos]
-    rate = max(1,math.ceil(max(seconds)/300))
+    rate = max(1,math.ceil(max(seconds)/MAX_PLAYBACK_SECONDS))
     print(key, seconds,rate,'x',flush=True)
     folder = replays/'complete'/key
     folder.mkdir(exist_ok=True,parents=True)

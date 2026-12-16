@@ -1,6 +1,6 @@
 # Complete real-world recordings
 
-The website uses the eight H.264 files under `assets/replays/complete/`. Each pair starts at the beginning of the two original recordings. The shared integer speed is the ceiling of the longer camera duration in seconds divided by 300. The page plays the exported MP4 files at their native speed.
+The website uses the eight H.264 files under `assets/replays/complete/`. Each pair starts at the beginning of both original recordings. Both videos use the lowest integer speed that fits the longer recording into one minute, calculated as `ceil(longer_camera_seconds / 60)`. The page plays the exported MP4 files at their native speed.
 
 To regenerate them, use Python 3 and an FFmpeg build with libx264, libwebp, zscale and tonemap. Run this from the checkout with the paths to the original MOV files and the extracted archives.
 
@@ -12,10 +12,10 @@ The MOV folder may contain subfolders. The names and method assignments come fro
 
 | Task | Key | SKIM | Full History | Speed |
 | --- | --- | --- | --- | --- |
-| Clear Workspace | handoff | Task 7 nc | Task 7 full | 10× |
-| Arrange Objects | packing | Task 10 nc | Task 10 full | 17× |
-| Organize Tabletop | desktop | nc1.mkv | nonc1.mkv | 11× |
-| Sort Bottles | bottles | 04, trial 02 | 03, trial 06 | 3× |
+| Clear Workspace | handoff | Task 7 nc | Task 7 full | 50× |
+| Arrange Objects | packing | Task 10 nc | Task 10 full | 82× |
+| Organize Tabletop | desktop | nc1.mkv | nonc1.mkv | 51× |
+| Sort Bottles | bottles | 04, trial 02 | 03, trial 06 | 14× |
 
 All videos retain the complete visual timeline. The export resamples to 30 frames per second, omits audio and converts HLG footage to SDR. The time above each video is the original camera time. The shared control below shows viewing time.
 

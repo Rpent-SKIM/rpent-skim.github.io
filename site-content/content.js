@@ -1450,19 +1450,19 @@ function Aa(e, t, a) {
     (f || c) && l(!0);
   };
 }
-const Ea = "Clear Workspace", qa = [993.3, 2986.9], La = 10, Ra = {
+const Ea = "Clear Workspace", qa = [993.3, 2986.9], La = 50, Ra = {
   title: Ea,
   seconds: qa,
   rate: La
-}, Ca = "Arrange Objects", Pa = [1296.066667, 4908.745], Ta = 17, Ia = {
+}, Ca = "Arrange Objects", Pa = [1296.066667, 4908.745], Ta = 82, Ia = {
   title: Ca,
   seconds: Pa,
   rate: Ta
-}, Fa = "Organize Tabletop", Na = [1292.1, 3009.966], Oa = 11, ja = {
+}, Fa = "Organize Tabletop", Na = [1292.1, 3009.966], Oa = 51, ja = {
   title: Fa,
   seconds: Na,
   rate: Oa
-}, Ha = "Sort Bottles", Ba = [593.533333, 800.2], za = 3, Va = {
+}, Ha = "Sort Bottles", Ba = [593.533333, 800.2], za = 14, Va = {
   title: Ha,
   seconds: Ba,
   rate: za
@@ -1495,7 +1495,7 @@ function Wa(e, t) {
                 </figcaption>
                 <div class="replay-picture">
                   <video muted playsinline preload="metadata" poster="${i}${m ? "full-cover" : "cover"}.webp"
-                    aria-label="${f} · ${o} · ${s}×" src="${i}${c}.mp4"></video>
+                    aria-label="${f} · ${o} · ${s}×" src="${i}${c}.mp4?v=${s}x"></video>
                   <span class="clip-end" hidden>Completed · ${de(r[m])}</span>
                 </div>
               </figure>`).join("")}

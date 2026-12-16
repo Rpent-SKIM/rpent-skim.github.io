@@ -41,7 +41,7 @@ export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId) {
                 </figcaption>
                 <div class="replay-picture">
                   <video muted playsinline preload="metadata" poster="${assets}${i ? 'full-cover' : 'cover'}.webp"
-                    aria-label="${name} · ${title} · ${rate}×" src="${assets}${file}.mp4"></video>
+                    aria-label="${name} · ${title} · ${rate}×" src="${assets}${file}.mp4?v=${rate}x"></video>
                   <span class="clip-end" hidden>Completed · ${preciseClock(seconds[i])}</span>
                 </div>
               </figure>`).join('')}
