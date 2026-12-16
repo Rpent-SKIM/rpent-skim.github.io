@@ -1,465 +1,407 @@
-import { drawSourceScene, svgElement, type FigureScene } from './method-slide';
+import { drawSourceScene, svgElement, swooshPath, type FigureScene } from './method-slide';
 
-const steps = [
-  { id: 'task', label: 'Task', title: 'Task progress', duration: 3800, box: [74, 85, 316, 771],
-    copy: 'As the robot fills the tray, each observation and action becomes part of its history.' },
-  { id: 'early-history', label: 'Early', title: 'Early history', duration: 3600, box: [389, 88, 368, 317],
-    copy: 'The early history already holds 33 images, 36 texts, 10 actions and 3 memories.' },
-  { id: 'early-selection', label: 'Select', title: 'Early selection', duration: 4700, box: [389, 88, 368, 645],
-    copy: 'SKIM keeps two images, the rim clearance note, a correction and one memory.' },
-  { id: 'late-history', label: 'Late', title: 'Late history', duration: 3800, box: [764, 88, 700, 317],
-    copy: 'Later, the history has grown to 123 images, 102 texts, 39 actions and 3 memories.' },
-  { id: 'late-selection', label: 'Select', title: 'Late selection', duration: 5300, box: [764, 88, 700, 645],
-    copy: 'Four images, two texts, two actions and one memory now describe what matters for the next move.' },
-  { id: 'request', label: 'Request', title: 'Build the request', duration: 4200, box: [384, 720, 1087, 136],
-    copy: 'The selected records stay in order, between a stable prefix and the current observation.' },
-  { id: 'agent', label: 'Action', title: 'Next action', duration: 3000, box: [1452, 733, 285, 123],
-    copy: 'The agent reads the assembled request and chooses the next action. The cycle repeats.' },
-  { id: 'cost', label: 'Cost', title: 'Cost per task', duration: 4800, box: [1468, 85, 314, 652],
-    copy: 'In this example, input falls from 18.54M to 4.33M tokens and latency from 51.7 to 22.8 minutes.' },
-];
-const overview = 'SKIM selects the records needed for the next action. Play the sequence or select a region to explore it.';
-const icon = (path: string) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`;
-const startIcon = icon('M7 4L20 12L7 20Z');
-const pauseIcon = icon('M8 5V19M16 5V19');
-const expandIcon = icon('M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15');
-const closeIcon = icon('M5 5L19 19M5 19L19 5');
-const fitIcon = icon('M8 10H16M21 21L16.7 16.7M19 10.5A8.5 8.5 0 1 1 2 10.5A8.5 8.5 0 1 1 19 10.5');
-const zoomIcon = icon('M7 10.5H14M10.5 7V14M21 21L16.7 16.7M19 10.5A8.5 8.5 0 1 1 2 10.5A8.5 8.5 0 1 1 19 10.5');
+const early = .55, mid = 8.85, late = 10.25, cost = 18.55, latency = cost + 1.76, end = 23;
+const chapters = [['Overview', 0], ['Early', early + .35], ['Late', late + .35], ['Cost', cost + .38]] as const;
+const playIcon = 'M3 1.5 14 8 3 14.5Z';
+const pauseIcon = 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z';
+const expandIcon = 'M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15';
+const closeIcon = 'M5 5L19 19M5 19L19 5';
 
 export const methodFigureMarkup = `
   <div class="method-figure" id="method-figure">
-    <figure class="method-reader" aria-labelledby="method-figure-heading">
-      <header class="method-toolbar">
-        <h3 id="method-figure-heading">Framework overview</h3>
-        <div class="method-buttons" role="group" aria-label="Figure playback">
-          <button type="button" data-figure-play aria-label="Play sequence" disabled>${startIcon} Play</button>
-          <button type="button" data-figure-previous title="Previous step" aria-label="Previous step" disabled>${icon('M15 5L8 12L15 19')}</button>
-          <button type="button" data-figure-next title="Next step" aria-label="Next step" disabled>${icon('M9 5L16 12L9 19')}</button>
+    <figure class="method-reader" aria-label="SKIM framework">
+      <p class="method-loading" role="status">Loading figure…</p>
+      <svg class="method-scene" role="img" aria-label="Early and late in the task, SKIM selects images, text, actions and memories. A stable prefix, selected history and the current observation go to the agent for its next action. The charts compare input tokens and latency." focusable="false"></svg>
+      <figcaption class="method-toolbar">
+        <button type="button" data-figure-play disabled>
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="${playIcon}"/></svg><span>Play</span>
+        </button>
+        <div class="chapters" role="group" aria-label="Task stage">
+          ${chapters.map(([title], i) => `<button type="button" aria-pressed="${i === 0}" disabled>${title}</button>`).join('')}
         </div>
-        <div class="method-index" role="group" aria-label="Figure steps">
-          <button type="button" data-step="-1" aria-pressed="true" disabled>All</button>
-          ${steps.map((step, i) => `<button type="button" data-step="${i}" title="${step.title}" aria-label="${i + 1}. ${step.title}" aria-pressed="false" disabled><span>${i + 1}</span><b>${step.label}</b><i></i></button>`).join('')}
-        </div>
-        <div class="method-actions">
-          <button type="button" data-figure-zoom aria-label="Zoom in" title="Zoom in" disabled>${zoomIcon}</button>
-          <button type="button" data-figure-expand aria-label="Expand figure" title="Expand figure" disabled>${expandIcon}</button>
-        </div>
-      </header>
-      <div class="method-paper">
-        <p class="method-loading" role="status">Loading figure…</p>
-        <svg class="method-scene" role="img" aria-label="SKIM selects records from early and late history and uses them to build the agent’s next request." focusable="false"></svg>
-      </div>
-      <figcaption class="method-caption" aria-live="polite" aria-atomic="true">
-        <strong data-figure-title>Fig. 1</strong>
-        <span data-figure-copy>${overview}</span>
+        <label class="scrub">
+          <input type="range" min="0" max="${end}" step="0.01" value="0" aria-label="Playback position in seconds" disabled>
+          <span>0:00 / 0:${end}</span>
+        </label>
+        <div class="figure-stage" role="status" aria-atomic="true"><b>SKIM</b><span> · Overview</span></div>
+        <button type="button" data-figure-expand aria-label="Expand figure" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${expandIcon}"/></svg>
+        </button>
       </figcaption>
+      <svg class="method-focus" aria-hidden="true">
+        <defs><clipPath id="sc-window"><rect/></clipPath></defs>
+        <use href="#sc-figure" clip-path="url(#sc-window)"/>
+      </svg>
     </figure>
-    <dialog class="method-dialog" aria-label="Interactive method figure"></dialog>
+    <dialog class="method-dialog" aria-label="Expanded SKIM figure"></dialog>
   </div>`;
 
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const ease = (x: number) => x * x * (3 - 2 * x);
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+type Curve = (time: number) => number;
+type SelectedLine = { from: number[]; to: number[]; at: number[]; dest: number[] };
 
-function animateStep(scene: FigureScene, index: number) {
-  const { layer, pictures } = scene;
-  const overlay = svgElement('g', { class: 'method-ink', 'aria-hidden': 'true', 'pointer-events': 'none' });
-  layer.after(overlay);
-  const get = (id: number) => layer.querySelector<SVGGraphicsElement>(`[data-source-id="${id}"]`)!;
-  const frames: ((t: number) => void)[] = [];
-  const restore: (() => void)[] = [];
-  const during = (start: number, end: number, draw: (p: number) => void) => {
-    frames.push(t => draw(clamp((t - start) / (end - start))));
+// Every effect is evaluated from a single time, including when seeking backwards.
+function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: MediaQueryList) {
+  const viewport = scene.layer.parentElement!;
+  viewport.id = 'sc-figure';
+  const focusCrop = focus.querySelector('rect')!;
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  const ramp = (t: number, a: number, b: number) => { const p = clamp((t - a) / (b - a)); return p * p * (3 - 2 * p) };
+  const span = (t: number, a: number, b: number, c: number, d: number) => ramp(t, a, b) * (1 - ramp(t, c, d));
+  const mix = (a: number, b: number, f: number) => a + (b - a) * f;
+  const tracks: Array<(time: number) => void> = [];
+  const put = <K extends keyof SVGElementTagNameMap>(parent: Element, tag: K, attributes: Record<string, string | number>) => {
+    const el = svgElement(tag, attributes) as SVGElementTagNameMap[K];
+    parent.append(el);
+    return el;
   };
-  const set = (el: Element, prop: string, value: number | string) => el.setAttribute(prop, String(value));
-  function pulse(id: number, start: number, end: number, color = '#147c72', weight = 3) {
-    const src = get(id);
-    const shape = src.querySelector('rect,ellipse,path') ?? src.querySelector('image');
-    if (!shape) return;
-    const projected = src.querySelector('[data-projection]');
-    const outer = svgElement('g', { transform: src.getAttribute('transform')! });
-    const mark = svgElement('g', { transform: projected?.getAttribute('transform') ?? '' });
-    const outline = shape.tagName === 'image'
-      ? svgElement('rect', { width: pictures.get(String(id))!.width, height: pictures.get(String(id))!.height })
-      : shape.cloneNode(false) as SVGElement;
-    for (const key of ['filter', 'stroke-dasharray', 'class', 'stroke-opacity']) outline.removeAttribute(key);
-    set(outline, 'fill', 'none');
-    set(outline, 'stroke', color);
-    set(outline, 'stroke-width', weight);
-    set(outline, 'stroke-linejoin', 'round');
-    mark.append(outline);
-    outer.append(mark);
-    overlay.append(outer);
-    during(start, end, p => set(outer, 'opacity', .86 * Math.sin(Math.PI * p)));
+  const masks = put(viewport, 'g', { 'aria-hidden': 'true', 'pointer-events': 'none' });
+  const ink = put(viewport, 'g', { 'aria-hidden': 'true', 'pointer-events': 'none' });
+  const opacity = (el: Element, v: number) => {
+    const value = clamp(v).toFixed(3);
+    if (el.getAttribute('opacity') !== value) el.setAttribute('opacity', value);
+  };
+  const pine = '#117560', red = '#c02943', blue = '#226b9d', purple = '#983b88';
+  const dim = (t: number) => .81 * span(t, early, early + .38, end - .65, end - .05);
+  const source = (id: number) => scene.layer.querySelector<SVGElement>('[data-source-id="' + id + '"]')!;
+  const box = ([x, y, width, height]: number[], pad = 0) => ({ x: x - pad, y: y - pad, width: width + pad * 2, height: height + pad * 2 });
+
+  function shade(bounds: number[], light: Curve) {
+    const veil = put(masks, 'rect', { ...box(bounds), fill: 'white' });
+    tracks.push(t => opacity(veil, dim(t) * (1 - light(t))));
   }
-  function underline(id: number, start: number, end: number, color = '#11796c') {
-    const source = get(id);
-    const text = source.querySelector<SVGGraphicsElement>('.method-source-text');
-    if (!text) return;
-    const box = text.getBBox();
-    const group = svgElement('g', { transform: source.getAttribute('transform')! });
-    const line = svgElement('path', {
-      d: `M${box.x} ${box.y + box.height - 1}q${box.width * .5} -2 ${box.width} 0`,
-      'stroke-width': 2.75, 'stroke-linecap': 'round', stroke: color, fill: 'none', pathLength: 1, 'stroke-dasharray': 1,
-    });
-    group.append(line);
-    overlay.append(group);
-    during(start, end, p => {
-      set(line, 'stroke-dashoffset', 1 - ease(clamp(p * 2.4)));
-      set(line, 'opacity', .86 * clamp((1 - p) * 5));
-    });
+
+  function ring(bounds: number[], light: Curve, tint = pine, pad = 3, weight = 5, rx = 12) {
+    const line = put(ink, 'rect', { ...box(bounds, pad), rx, fill: 'none', stroke: tint, 'stroke-width': weight });
+    tracks.push(t => opacity(line, light(t)));
   }
-  function trace(x: number, y: number, endX: number, endY: number, start: number, end: number, color = '#147c72') {
-    const dot = svgElement('circle', { r: 4.5, fill: color, stroke: '#fff', 'stroke-width': 1.2 });
-    const line = svgElement('line', { x1: x, y1: y, stroke: color, 'stroke-width': 2.25, 'stroke-linecap': 'round' });
-    const group = svgElement('g');
-    group.append(line, dot);
-    overlay.append(group);
-    during(start, end, p => {
-      const progress = ease(p);
-      const cx = mix(x, endX, progress), cy = mix(y, endY, progress);
-      set(dot, 'cx', cx);
-      set(dot, 'cy', cy);
-      set(line, 'x2', cx);
-      set(line, 'y2', cy);
-      set(group, 'opacity', clamp(p * 7) * clamp((1 - p) * 4));
+
+  function trace(d: string, start: number, finish: number, tint: string) {
+    const group = put(ink, 'g', { fill: tint });
+    const path = put(group, 'path', { d, fill: 'none', stroke: tint, 'stroke-width': 5.5, 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': '1 1' });
+    const dot = put(group, 'circle', { r: 8.5, stroke: 'white', 'stroke-width': 2.5 });
+    const length = path.getTotalLength();
+    tracks.push(t => {
+      const a = span(t, start - .04, start + .10, finish, finish + .32);
+      opacity(group, reduced.matches ? 0 : a);
+      if (!a || reduced.matches) return;
+      const p = ramp(t, start, finish);
+      path.setAttribute('stroke-dashoffset', String(1 - p));
+      const pos = path.getPointAtLength(length * p);
+      dot.setAttribute('cx', String(pos.x));
+      dot.setAttribute('cy', String(pos.y));
     });
   }
-  function transfer(from: number, to: number, start: number, end: number) {
-    const a = pictures.get(String(from))!, b = pictures.get(String(to))!;
-    const ghost = svgElement('g', { 'data-from': from, 'data-to': to });
-    const card = a.projection.cloneNode(true) as SVGElement;
-    card.removeAttribute('data-projection');
-    card.querySelector('rect:last-child')?.setAttribute('stroke', '#147c72');
+
+  function moveRecord(from: number, to: number, start: number, finish: number) {
+    const a = scene.pictures.get(String(from))!, b = scene.pictures.get(String(to))!;
+    const ghost = put(ink, 'g', {}), card = a.projection.cloneNode(true) as SVGElement;
+    card.querySelector('image')!.setAttribute('opacity', String(1));
+    const edge = card.querySelector('.method-photo-edge') || put(card, 'rect', { fill: 'none', width: a.width, height: a.height });
+    edge.setAttribute('stroke', pine);
+    edge.setAttribute('stroke-width', String(4));
     ghost.append(card);
-    overlay.append(ghost);
-    pulse(from, start - .08, start + .1);
-    pulse(to, end - .06, end + .16);
-    restore.push(() => b.group.style.removeProperty('opacity'));
-    during(start, end, p => {
-      const f = ease(p);
+    tracks.push(t => {
+      opacity(b.group, 1 - .92 * span(t, early, early + .4, finish - .24, finish));
+      const a1 = span(t, start - .22, start + .04, finish - .10, finish + .08);
+      opacity(ghost, reduced.matches ? 0 : a1);
+      if (!a1 || reduced.matches) return;
+      const f = ramp(t, start, finish);
       const w = mix(a.width, b.width, f), h = mix(a.height, b.height, f);
-      const shrink = 1 - .34 * Math.sin(Math.PI * p);
-      const x = mix(a.x, b.x, f) + w * (1 - shrink) / 2;
-      const y = mix(a.y, b.y, f) + h * (1 - shrink) / 2;
-      set(ghost, 'transform', `translate(${x} ${y}) scale(${w * shrink / a.width} ${h * shrink / a.height})`);
-      set(ghost, 'opacity', .92 * clamp(p * 9) * clamp((1 - p) * 7));
-      b.group.style.opacity = String(.32 + .68 * ease(clamp((p - .78) * 4.55)));
+      const k = 1 - .36 * Math.sin(Math.PI * f);
+      const x = mix(a.x, b.x, f) + w * (1 - k) / 2, y = mix(a.y, b.y, f) + h * (1 - k) / 2;
+      ghost.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + w * k / a.width + ' ' + h * k / a.height + ')');
     });
   }
-  switch (index) {
-    case 0:
-      pulse(71, 0, .36); pulse(150, .08, .31);
-      trace(230, 340, 230, 382, .19, .39, '#b84455');
-      pulse(278, .3, .68); pulse(489, .37, .64);
-      trace(230, 595, 230, 637, .51, .71, '#b84455');
-      pulse(318, .61, 1); pulse(545, .7, .98);
-      break;
-    case 1:
-      underline(132, 0, .6);
-      [8, 9, 10, 27].forEach((id, i) => pulse(id, .02 + i * .08, .3 + i * .08));
-      underline(96, .38, .93);
-      [2, 47, 50].forEach((id, i) => pulse(id, .4 + i * .14, .72 + i * .14));
-      break;
-    case 2:
-      pulse(230, 0, .47, '#b8202d');
-      transfer(8, 467, .11, .41); transfer(10, 468, .25, .55);
-      underline(140, .43, .63); pulse(307, .51, .73);
-      underline(151, .55, .77); pulse(311, .63, .86);
-      pulse(56, .68, .86); pulse(526, .76, 1);
-      underline(465, .49, .95);
-      break;
-    case 3:
-      trace(748, 115, 772, 115, 0, .17);
-      underline(64, .1, .95);
-      for (const [id, pic] of pictures) {
-        if (pic.group.dataset.region === 'late-history') {
-          const start = .09 + (pic.x - 777) / 650 + (pic.y > 300 ? .23 : 0);
-          pulse(Number(id), start, start + .15, '#226e86', 2);
-        }
-      }
-      pulse(119, .51, .8); pulse(122, .61, .9); pulse(481, .71, 1);
-      break;
-    case 4:
-      pulse(234, 0, .52, '#b8202d');
-      [[80, 512], [81, 16], [85, 19], [93, 20]].forEach(([from, to], i) =>
-        transfer(from, to, .09 + i * .108, .34 + i * .108));
-      underline(75, .59, .99);
-      underline(45, .52, .7); underline(46, .55, .73); pulse(472, .59, .8);
-      underline(138, .65, .82); underline(139, .68, .85); pulse(475, .71, .93);
-      pulse(505, .76, .94); pulse(555, .83, 1);
-      break;
-    case 5:
-      pulse(17, 0, .38);
-      if (!layer.classList.contains('is-stack')) trace(902, 728, 902, 762, .2, .43);
-      pulse(13, .29, .68); pulse(22, .58, 1);
-      break;
-    case 6:
-      trace(1466, 765, 1538, 765, 0, .4, '#9a398b');
-      pulse(74, .25, .63, '#9a398b');
-      trace(1626, 785, 1626, 806, .48, .73, '#9a398b');
-      pulse(78, .61, 1, '#9a398b');
-      break;
-    case 7:
-      [5, 454].forEach((id, i) => {
-        const start = i * .45;
-        const bars = get(id).querySelectorAll<SVGRectElement>('.method-bar');
-        bars.forEach((bar, j) => {
-          // Spotlight each result without changing the data encoded by bar height.
-          const begin = start + j * .08;
-          during(begin, begin + .33, p => {
-            set(bar, 'stroke', j ? '#bc2a4c' : '#4683b0');
-            set(bar, 'stroke-width', 2.5 * Math.sin(Math.PI * p));
-          });
-          restore.push(() => {
-            bar.removeAttribute('stroke');
-            bar.removeAttribute('stroke-width');
-          });
-        });
-        underline(i ? 466 : 453, start + .23, start + .55, '#c31342');
-      });
+
+  // Selected lines keep their source typography in flight, then open into the longer context entries.
+
+  function selectLine({ from, to, at, dest }: SelectedLine, start: number) {
+    const [x, y, w, h] = at, [dx, dy, dw, dh] = dest;
+    const rows = from.map(source), outputs = to.map(source);
+    const card = put(ink, 'g', {});
+    const border = put(card, 'rect', { rx: 5, fill: '#e2f6eb', stroke: pine, 'stroke-width': 3 });
+    const preview = put(card, 'g', {});
+    rows.forEach(row => preview.append(row.cloneNode(true)));
+    const bounds = preview.getBBox();
+    const fit = Math.min(1, (w - 9) / bounds.width, (h - 5) / bounds.height);
+    const left = (w - bounds.width * fit) / 2 - bounds.x * fit, top = (h - bounds.height * fit) / 2 - bounds.y * fit;
+    preview.setAttribute('transform', 'translate(' + left + ' ' + top + ') scale(' + fit + ')');
+    const finish = start + .95;
+    tracks.push(t => {
+      const selected = span(t, start - .42, start - .17, finish + .07, finish + .39);
+      const reveal = ramp(t, finish - .20, finish + .03);
+      const lift = span(t, start - .42, start - .17, start + .20, start + .53);
+      rows.forEach(node => opacity(node, 1 - lift));
+      outputs.forEach(node => opacity(node, 1 - span(t, early, early + .38, finish - .20, finish + .03)));
+      opacity(card, selected);
+      if (!selected) return;
+      const p = reduced.matches ? Number(t > finish - .16) : ramp(t, start, finish);
+      const scale = 1 - .19 * Math.sin(p * Math.PI);
+      const open = reduced.matches ? p : ramp(t, finish - .31, finish);
+      const width = mix(w, dw, open), height = mix(h, dh, open);
+      const cx = mix(x + w / 2, dx + dw / 2, p), cy = mix(y + h / 2, dy + dh / 2, p);
+      card.setAttribute('transform', 'translate(' + (cx - scale * width / 2) + ' ' + (cy - scale * height / 2) + ') scale(' + scale + ')');
+      border.setAttribute('width', String(width));
+      border.setAttribute('height', String(height));
+      border.setAttribute('fill-opacity', String(1 - .9 * reveal));
+      opacity(preview, 1 - ramp(t, finish - .32, finish - .10));
+    });
   }
+
+  // Coordinates and shape IDs refer to the original slide. Both rounds feed the same request.
+
+  const rounds = [
+    {
+      start: early, taskY: 137, x: 399, w: 348, center: 573, images: [[8, 467], [10, 468]],
+      records: [
+        { from: [140], to: [310], at: [411, 329, 104, 41], dest: [409, 660, 104, 48], delay: 1.67 },
+        { from: [151], to: [314], at: [534, 329, 104, 41], dest: [533, 660, 104, 48], delay: 1.91 },
+        { from: [56, 470], to: [526, 534], at: [655, 234, 83, 43], dest: [655, 564, 83, 145], delay: 2.22 }
+      ],
+      skipped: [6, 14, 448, 469, 471, 480],
+      route: 'M573 721 V727 Q573 736 583 736 H890 Q902 736 902 747 V761'
+    },
+    {
+      start: late, taskY: 645, x: 774, w: 678, center: 1113, images: [[80, 512], [81, 16], [85, 19], [93, 20]],
+      records: [
+        { from: [45], to: [488], at: [1080, 290, 127, 20], dest: [1081, 561, 125, 56], delay: 1.94 },
+        { from: [46], to: [493], at: [1080, 332, 127, 20], dest: [1081, 623, 125, 78], delay: 1.94 },
+        { from: [138], to: [495], at: [1218, 288, 127, 20], dest: [1219, 561, 125, 56], delay: 2.13 },
+        { from: [139], to: [496], at: [1218, 330, 127, 20], dest: [1219, 623, 125, 78], delay: 2.13 },
+        { from: [505, 508], to: [555, 558], at: [1357, 335, 83, 44], dest: [1358, 562, 83, 147], delay: 2.33 }
+      ],
+      skipped: [40, 48, 37, 38, 39, 125, 57, 137, 58, 59, 60, 254, 503, 504, 506, 507],
+      route: 'M1113 722 V727 Q1113 736 1103 736 H914 Q902 736 902 747 V761'
+    }
+  ];
+  const both = (fn: Curve): Curve => t => Math.max(fn(t - early), fn(t - late));
+  const on = (u: number, begin: number) => span(u, begin, begin + .36, 8.08, 8.48);
+  shade([85, 90, 291, 43], t => 1 - ramp(t, cost - .3, cost + .2));
+  shade([747, 94, 27, 44], t => span(t, mid, mid + .35, late, late + .35));
+  shade([747, 138, 26, 584], t => .12);
+  shade([88, 336, 286, 51], t => span(t, mid - .15, mid + .16, mid + .56, mid + .95));
+  shade([88, 387, 286, 203], t => span(t, mid + .05, mid + .47, late - .1, late + .28));
+  ring([91, 391, 279, 195], t => span(t, mid + .05, mid + .47, late - .1, late + .28));
+  shade([88, 590, 286, 51], t => span(t, mid + .61, mid + .98, late, late + .32));
+  trace('M230 340 V382', mid - .13, mid + .39, red);
+  trace('M230 595 V637', mid + .87, late + .11, red);
+  for (const { start: s, taskY, x, w, center, images, records, skipped, route } of rounds) {
+    const local = (fn: Curve): Curve => t => fn(t - s);
+    const active = local(u => on(u, 0));
+    shade([88, taskY - 4, 286, 203], active);
+    ring([91, taskY, 279, 195], active);
+    shade([x - 1, 91, w + 1, 45], active);
+    shade([x - 1, 136, w + 1, 259], local(u => on(u, 0) * (1 - .7 * ramp(u, 2.2, 3.72))));
+    ring([x, 100, w, 294], local(u => span(u, 0, .36, 1.34, 1.94)));
+    shade([x - 1, 395, w + 1, 60], local(u => span(u, 1, 1.35, 3.46, 4.1)));
+    ring([center - 97, 408, 194, 34], local(u => span(u, 1.1, 1.43, 2.98, 3.54)), red, 2, 4, 10);
+    shade([x - 1, 455, w + 1, 269], local(u => on(u, 1.99) * (1 - .36 * ramp(u, 5.32, 6.16))));
+    ring([x, 457, w, 264], local(u => span(u, 3.19, 3.57, 4.19, 4.68)));
+    images.forEach(([from, to], i) => {
+      const begin = s + 1.68 + i * .185;
+      moveRecord(from, to, begin, begin + 1.05);
+    });
+    const otherRows = skipped.map(source);
+    tracks.push(t => {
+      const alpha = 1 - .84 * span(t - s, 1.24, 1.69, 3.27, 3.9);
+      otherRows.forEach(row => opacity(row, alpha));
+    });
+    records.forEach(row => selectLine(row, s + row.delay));
+    trace(route, s + 4.08, s + 4.95, blue);
+    trace('M1466 765 H1535', s + 5.92, s + 6.42, purple);
+    trace('M1626 786 V805', s + 6.6, s + 7.06, purple);
+  }
+
+  // Both decisions use the same input and output path.
+  shade([390, 724, 1075, 34], both(u => on(u, 4.03)));
+  shade([390, 758, 326, 95], both(u => on(u, 3.78)));
+  shade([716, 758, 49, 95], both(u => on(u, 4.28)));
+  shade([765, 758, 308, 95], both(u => on(u, 4.57)));
+  shade([1073, 758, 50, 95], both(u => on(u, 4.99)));
+  shade([1123, 758, 342, 95], both(u => on(u, 5.17)));
+  for (const [x, w, begin] of [[400, 305, 3.78], [774, 289, 4.57], [1134, 317, 5.17]]) {
+    ring([x, 764, w, 62], both(u => span(u, begin, begin + .31, begin + .64, begin + 1)), blue, 2, 5, 10);
+  }
+  ring([391, 742, 1071, 107], both(u => span(u, 5.56, 5.91, 6.22, 6.62)), blue, 1, 4);
+  shade([1465, 736, 70, 57], both(u => on(u, 5.84)));
+  shade([1535, 736, 189, 52], both(u => on(u, 6.15)));
+  shade([1535, 788, 189, 15], both(u => on(u, 6.53)));
+  shade([1535, 803, 189, 55], both(u => on(u, 6.85)));
+  ring([1538, 744, 175, 41], both(u => span(u, 6.12, 6.44, 6.72, 7)), purple);
+  ring([1538, 806, 174, 40], both(u => span(u, 6.86, 7.17, 8.08, 8.42)), pine);
+  shade([1476, 90, 303, 81], t => ramp(t, cost, cost + .34));
+  shade([1476, 443, 303, 9], t => ramp(t, cost, cost + .34));
+  for (const [y, begin, arrowId, percentId] of [[175, cost, 63, 453], [456, latency, 459, 466]]) {
+    shade([1476, y - 4, 303, 272], t => ramp(t, begin, begin + .42));
+    ring([1484, y, 283, 262], t => span(t, begin, begin + .41, begin + 1.53, begin + 1.9), pine, 3, 4);
+    const arrow = source(arrowId).querySelector('[data-swoosh]')!, percent = source(percentId);
+    const [width, height, body, tip] = arrow.getAttribute('data-swoosh')!.split(' ').map(Number);
+    let previous = 1;
+    tracks.push(t => {
+      const intro = 1 - ramp(t, early, early + .38);
+      const p = t < begin ? 1 : ramp(t, begin + .30, begin + 1.23);
+      const shown = Math.max(intro, ramp(t, begin + .32, begin + .52));
+      opacity(arrow, shown);
+      opacity(percent, Math.max(intro, ramp(t, begin + 1.23, begin + 1.43)));
+      const fraction = reduced.matches ? 1 : p;
+      if (previous === fraction) return;
+      arrow.setAttribute('d', swooshPath(width, height, body, tip, fraction));
+      previous = fraction;
+    });
+  }
+
+  function current(t: number): [string, string, number] {
+    if (t < early || t >= end - .35) return ['SKIM', 'Overview', 0];
+    if (t >= cost) return ['Task cost', t < latency ? 'Input Tokens' : 'Wall-Clock Latency', 3];
+    if (t >= mid && t < late) return ['Mid', 'Task progress', -1];
+    const second = t >= late, u = t - (second ? late : early);
+    const name = u < 1.10 ? 'Full History' : u < 3.22 ? 'SKIM Select' : u < 3.78 ? 'SKIM Context' :
+      u < 4.57 ? 'Stable Prefix' : u < 5.17 ? 'Selected History' : u < 6.12 ? 'Current Observation' :
+        u < 6.86 ? 'Agent' : 'Next Action';
+    return [second ? 'Late' : 'Early', name, second ? 2 : 1];
+  }
+
+  // The overview remains in place on small screens while the lower window follows the active step.
+  function magnify(t: number, compact: boolean) {
+    const active = t >= early && t < end - .35;
+    if (focus.hasAttribute('data-active') !== active) focus.toggleAttribute('data-active', active);
+    if (!active || !compact) return;
+    let bounds;
+    if (t >= cost) bounds = [1473, t < latency ? 162 : 444, 308, 286];
+    else if (t >= mid && t < late) bounds = [75, 378, 312, 223];
+    else {
+      const { x, w, start } = rounds[t >= late ? 1 : 0], u = t - start;
+      if (u < 3.86) {
+        const p = reduced.matches ? Number(u >= 2.5) : ramp(u, 1.55, 3.25);
+        bounds = [x - 10, 90 + p * 324, w + 20, 322];
+      } else if (u < 6.09) {
+        const p = reduced.matches ? Number(u >= 5.16) : ramp(u, 4.15, 5.69);
+        bounds = [379 + 378 * p, 717, 712, 142];
+      } else bounds = [1464, 729, 266, 134];
+    }
+    const value = bounds.join(' ');
+    if (focus.getAttribute('viewBox') === value) return;
+    focus.setAttribute('viewBox', value);
+    for (const [key, v] of Object.entries(box(bounds))) focusCrop.setAttribute(key, String(v));
+  }
+
   return {
-    draw(progress: number) { frames.forEach(draw => draw(progress)); },
-    remove() { overlay.remove(); restore.forEach(fn => fn()); },
+    magnify,
+    draw(time: number, compact: boolean) {
+      tracks.forEach(track => track(time));
+      magnify(time, compact);
+      return current(time);
+    },
   };
 }
 
+const displayTime = (t: number) => '0:' + String(Math.floor(t)).padStart(2, '0');
+
 export function mountMethodFigure(root: HTMLElement) {
   const host = root.querySelector<HTMLElement>('#method-figure')!;
-  const reader = host.querySelector<HTMLElement>('.method-reader')!;
-  const paper = host.querySelector<HTMLElement>('.method-paper')!;
-  const svg = host.querySelector<SVGSVGElement>('.method-scene')!;
-  const loading = host.querySelector<HTMLElement>('.method-loading')!;
-  const dialog = host.querySelector<HTMLDialogElement>('.method-dialog')!;
-  const title = host.querySelector<HTMLElement>('[data-figure-title]')!;
-  const copy = host.querySelector<HTMLElement>('[data-figure-copy]')!;
-  const getButton = (key: string) => host.querySelector<HTMLButtonElement>('[data-figure-' + key + ']')!;
-  const play = getButton('play'), prev = getButton('previous'), next = getButton('next');
-  const zoom = getButton('zoom'), expand = getButton('expand');
-  const controls = [...host.querySelectorAll<HTMLButtonElement>('[data-step]')];
-  const mobile = matchMedia('(max-width: 680px)');
+  const reader = host.querySelector<HTMLElement>('figure')!;
+  const svg = reader.querySelector<SVGSVGElement>('.method-scene')!;
+  const loading = reader.querySelector<HTMLElement>('.method-loading')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let scene: FigureScene;
-  let active: ReturnType<typeof animateStep> | undefined;
-  let index = -1, elapsed = 0, frame = 0, previous = 0;
-  let continuous = false, started = false, zoomed = false, done = false;
-  let visible = true;
-  let interactedBeforeReady = false;
-  const noteInteraction = () => { interactedBeforeReady = true; };
-  for (const name of ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const) {
-    window.addEventListener(name, noteInteraction, { capture: true, once: true, passive: name !== 'keydown' });
-  }
-  const bookmarked = ['#method', '#method-figure'].includes(location.hash);
-  function alignFigure() {
-    if (dialog.open) return;
-    const top = reader.getBoundingClientRect().top;
-    const navHeight = root.querySelector('.content-nav')?.getBoundingClientRect().height ?? 0;
-    const bottom = reader.getBoundingClientRect().bottom;
-    if (top < navHeight + 4 || top > navHeight + 30 || (bottom > innerHeight && top > navHeight + 16)) {
-      window.scrollBy({ top: top - navHeight - 11, behavior: 'instant' });
-    }
-  }
-  const blocked = () => reduced.matches || root.dataset.motion === 'paused';
-  const label = (button: HTMLButtonElement, value: string, html: string) => {
-    button.title = value;
-    button.setAttribute('aria-label', value);
-    button.innerHTML = html;
-  };
-  function syncButtons() {
-    const playing = Boolean(continuous || frame);
-    const name = blocked() ? 'Next' : playing ? 'Pause' : done ? 'Replay' : 'Play';
-    label(play, name + (blocked() ? ' stage' : ' sequence'), (playing ? pauseIcon : startIcon) + name);
-    play.setAttribute('aria-pressed', String(playing));
-    prev.disabled = index === -1;
-    controls.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === index)));
-    label(zoom, zoomed ? 'Fit figure' : 'Zoom in', zoomed ? fitIcon : zoomIcon);
-    label(expand, dialog.open ? 'Close expanded figure' : 'Expand figure', dialog.open ? closeIcon : expandIcon);
-  }
-  // For the phone detail view, reflow the same three groups and two plus signs.
-  // Returning to the overview restores their unmodified DrawingML transforms.
-  const stackLayout = [
-    [17, 551.9, 795, 48], [566, 735.85, 793.85, 101],
-    [13, 918, 795, 154], [567, 1097.75, 793.95, 207],
-    [22, 1293.1, 795, 260],
-  ];
-  function fit() {
-    if (!scene) return;
-    const detail = mobile.matches && index >= 0;
-    const stack = detail && steps[index].id === 'request';
-    const box = stack ? [0, 0, 350, 308] : detail ? steps[index].box : [0, 0, scene.width, scene.height];
-    if (stack !== scene.layer.classList.contains('is-stack')) {
-      for (const [id, cx, cy, y] of stackLayout) {
-        const piece = scene.layer.querySelector<SVGElement>(`[data-source-id="${id}"]`)!;
-        const original = piece.dataset.originalTransform ?? piece.getAttribute('transform')!;
-        const scale = id > 500 ? .6 : 1;
-        piece.dataset.originalTransform = original;
-        piece.setAttribute('transform', stack
-          ? `translate(175 ${y}) scale(${scale}) translate(${-cx} ${-cy}) ${original}`
-          : original);
-      }
-      scene.layer.classList.toggle('is-stack', stack);
-    }
-    ['x', 'y', 'width', 'height'].forEach((key, i) => scene.crop.setAttribute(key, String(box[i])));
-    svg.setAttribute('viewBox', box.join(' '));
-    svg.setAttribute('width', String(box[2]));
-    svg.setAttribute('height', String(box[3]));
-    paper.classList.toggle('is-detail', detail);
-    paper.classList.toggle('is-zoomed', zoomed);
-    paper.style.setProperty('--detail-ratio', String(box[2] / box[3]));
-    if (zoomed) {
-      const focus = detail ? box : steps[index]?.box ?? [0, 0, 0, 0];
-      const factor = svg.clientWidth / box[2];
-      paper.scrollLeft = (focus[0] + focus[2] / 2 - box[0]) * factor - paper.clientWidth / 2;
-      paper.scrollTop = (focus[1] + focus[3] / 2 - box[1]) * factor - paper.clientHeight / 2;
-    } else paper.scrollTop = paper.scrollLeft = 0;
-  }
-  function pause() {
-    cancelAnimationFrame(frame);
-    previous = frame = 0;
-    continuous = false;
-    syncButtons();
-  }
-  function tick(time: number) {
-    if (document.hidden || blocked() || (!visible && !dialog.open)) { pause(); return; }
-    if (previous) elapsed += Math.min(100, time - previous);
-    previous = time;
-    const progress = clamp(elapsed / steps[index].duration);
-    active?.draw(progress);
-    controls[index + 1].style.setProperty('--read', String(progress));
-    if (progress < 1) frame = requestAnimationFrame(tick);
-    else if (continuous && index < steps.length - 1) show(index + 1, true);
-    else if (continuous) { done = true; show(-1); }
-    else { pause(); active?.remove(); active = undefined; }
-  }
-  function show(target: number, sequence = false) {
-    if (!scene) return;
-    started = true;
-    pause();
-    active?.remove();
-    active = undefined;
-    index = target >= steps.length || target < 0 ? -1 : target;
-    const step = steps[index];
-    elapsed = 0;
-    reader.dataset.stage = step?.id ?? 'all';
-    title.textContent = step ? step.title : 'Fig. 1';
-    copy.textContent = step?.copy ?? overview;
-    controls.forEach(button => button.style.removeProperty('--read'));
-    const related = step?.id.replace('selection', 'history');
-    for (const group of Array.from(scene.layer.children)) {
-      const region = group.getAttribute('data-region');
-      group.classList.toggle('is-muted', Boolean(step && region !== 'paper' && region !== related && region !== step.id));
-    }
-    fit();
-    if (step) {
-      done = false;
-      if (!blocked()) {
-        active = animateStep(scene, index);
-        active.draw(0);
-        continuous = sequence;
-        frame = requestAnimationFrame(tick);
+  drawSourceScene(svg).then(scene => {
+    const sequence = createSequence(scene, reader.querySelector<SVGSVGElement>('.method-focus')!, reduced);
+    const play = reader.querySelector<HTMLButtonElement>('[data-figure-play]')!;
+    const buttons = reader.querySelectorAll<HTMLButtonElement>('.chapters button');
+    const seek = reader.querySelector<HTMLInputElement>('.scrub input')!;
+    const clock = reader.querySelector('.scrub span')!;
+    const stage = reader.querySelector('.figure-stage b')!;
+    const detail = reader.querySelector('.figure-stage span')!;
+    const expand = reader.querySelector<HTMLButtonElement>('[data-figure-expand]')!;
+    const dialog = host.querySelector<HTMLDialogElement>('dialog')!;
+    let time = 0, last = 0, frame = 0;
+    let running = false, visible = false, compact = reader.clientWidth <= 710;
+    let playWhenVisible = true;
+    let activeIndex = 0;
+
+    function render() {
+      const [round, name, index] = sequence.draw(time, compact);
+      seek.value = time.toFixed(2);
+      const stamp = displayTime(time) + ' / ' + displayTime(end);
+      if (clock.textContent !== stamp) clock.textContent = stamp;
+      if (stage.textContent !== round) stage.textContent = round;
+      if (detail.textContent !== ' · ' + name) detail.textContent = ' · ' + name;
+      if (activeIndex !== index) {
+        buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+        activeIndex = index;
       }
     }
-    syncButtons();
-  }
-  function toggle() {
-    if (frame) { pause(); return; }
-    if (blocked()) { show(index + 1); return; }
-    if (!active) { show(index < 0 ? 0 : index, true); return; }
-    continuous = true;
-    frame = requestAnimationFrame(tick);
-    syncButtons();
-  }
-  reader.addEventListener('click', () => alignFigure());
-  controls.forEach(button => button.addEventListener('click', () => show(Number(button.dataset.step))));
-  play.addEventListener('click', toggle);
-  next.addEventListener('click', () => show(index + 1));
-  prev.addEventListener('click', () => show(index - 1));
-  zoom.addEventListener('click', () => { zoomed = !zoomed; fit(); syncButtons(); });
-  expand.addEventListener('click', () => {
-    if (dialog.open) { dialog.close(); return; }
-    host.style.minHeight = host.offsetHeight + 'px';
-    dialog.append(reader);
-    dialog.showModal();
-    expand.focus({ preventScroll: true });
-    fit();
-    syncButtons();
-  });
-  dialog.addEventListener('close', () => {
-    host.prepend(reader);
-    host.style.removeProperty('min-height');
-    zoomed = false;
-    fit();
-    syncButtons();
-    expand.focus({ preventScroll: true });
-  });
-  reader.addEventListener('keydown', event => {
-    if (!scene || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowLeft') show(index - 1);
-    else if (event.key === 'ArrowRight') show(index + 1);
-    else if (event.key === 'Home') show(-1);
-    else if (event.key === 'End') show(steps.length - 1);
-    else return;
-    event.preventDefault();
-  });
-  svg.addEventListener('click', event => {
-    const id = (event.target as Element).closest('[data-region]')?.getAttribute('data-region');
-    if (id) show(steps.findIndex(step => step.id === id));
-  });
-  let atFigure = false;
-  let windowWidth = innerWidth;
-  let windowHeight = innerHeight;
-  function markPosition() {
-    if (dialog.open || innerWidth !== windowWidth || innerHeight !== windowHeight) return;
-    const top = reader.getBoundingClientRect().top;
-    atFigure = top > -30 && top < 165;
-  }
-  window.addEventListener('scroll', markPosition, { passive: true });
-  window.addEventListener('resize', () => {
-    const preserve = atFigure && (Math.abs(windowWidth - innerWidth) > 20 || Math.abs(windowHeight - innerHeight) > 100);
-    windowWidth = innerWidth;
-    windowHeight = innerHeight;
-    fit();
-    if (scene && active && steps[index]?.id === 'request') {
-      active.remove();
-      active = animateStep(scene, index);
-      active.draw(elapsed / steps[index].duration);
+
+    function tick(now: number) {
+      if (!running || !reader.isConnected) return;
+      if (last) time = Math.min(end, time + (now - last) / 1000);
+      last = now;
+      render();
+      if (time >= end) {
+        playWhenVisible = false;
+        run(false);
+      } else frame = requestAnimationFrame(tick);
     }
-    if (preserve && !dialog.open) requestAnimationFrame(alignFigure);
-    else markPosition();
-  });
-  const stopIfNeeded = () => {
-    if (scene && (blocked() || document.hidden)) {
-      pause();
-      if (reduced.matches) { active?.remove(); active = undefined; }
+
+    function run(on: boolean) {
+      cancelAnimationFrame(frame);
+      last = 0;
+      running = on;
+      play.querySelector('span')!.textContent = on ? 'Pause' : time >= end ? 'Replay' : 'Play';
+      play.querySelector('path')!.setAttribute('d', on ? pauseIcon : playIcon);
+      if (on && !document.hidden) frame = requestAnimationFrame(tick);
     }
-    if (scene) syncButtons();
-  };
-  reduced.addEventListener('change', stopIfNeeded);
-  new MutationObserver(stopIfNeeded).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
-  document.addEventListener('visibilitychange', stopIfNeeded);
-  drawSourceScene(svg).then(result => {
-    scene = result;
-    markPosition();
+
+    function seekTo(position: number, playAfter: boolean) {
+      playWhenVisible = playAfter;
+      time = position;
+      render();
+      run(playAfter);
+    }
+
+    function syncPlayback() {
+      const allowed = visible && !document.hidden && !reduced.matches && root.dataset.motion !== 'paused';
+      run(playWhenVisible && allowed);
+    }
+
+    play.addEventListener('click', () => seekTo(time >= end ? 0 : time, !running));
+    buttons.forEach((button, i) => button.addEventListener('click', () => seekTo(chapters[i][1], i !== 0)));
+    seek.addEventListener('input', () => seekTo(seek.valueAsNumber, false));
+    expand.addEventListener('click', () => {
+      if (dialog.open) { dialog.close(); return; }
+      host.style.minHeight = host.offsetHeight + 'px';
+      dialog.append(reader);
+      dialog.showModal();
+      expand.setAttribute('aria-label', 'Close expanded figure');
+      expand.querySelector('path')!.setAttribute('d', closeIcon);
+      expand.focus({ preventScroll: true });
+    });
+    dialog.addEventListener('close', () => {
+      host.prepend(reader);
+      host.style.removeProperty('min-height');
+      expand.setAttribute('aria-label', 'Expand figure');
+      expand.querySelector('path')!.setAttribute('d', expandIcon);
+      expand.focus({ preventScroll: true });
+    });
+
+    new ResizeObserver(([entry]) => {
+      compact = entry.contentRect.width <= 710;
+      sequence.magnify(time, compact);
+    }).observe(reader);
+    if ('IntersectionObserver' in window) {
+      // Wait for a clear view, then tolerate small scrolls and the mobile detail window opening.
+      const startRatio = .6, pauseRatio = .1;
+      new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= startRatio) visible = true;
+        else if (entry.intersectionRatio < pauseRatio) visible = false;
+        else return;
+        syncPlayback();
+      }, { threshold: [0, pauseRatio, startRatio], rootMargin: '-70px 0px 0px' }).observe(reader);
+    }
+    document.addEventListener('visibilitychange', syncPlayback);
+    new MutationObserver(syncPlayback).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
     loading.hidden = true;
-    reader.querySelectorAll('button').forEach(button => button.disabled = false);
-    fit();
-    syncButtons();
-    if (bookmarked) {
-      const settle = () => {
-        if (!interactedBeforeReady && ['#method', '#method-figure'].includes(location.hash)) alignFigure();
-      };
-      requestAnimationFrame(settle);
-      document.fonts.ready.then(settle);
-    }
-    if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (!visible && !dialog.open) pause();
-      if (!started && entry.intersectionRatio >= .65 && !mobile.matches && !blocked() && !document.hidden) show(0, true);
-    }, { threshold: [0, .65] });
-    observer.observe(paper);
+    reader.querySelectorAll('button,input').forEach(control => control.removeAttribute('disabled'));
+    render();
   }).catch(error => {
     loading.textContent = 'The figure could not load. Reload the page to try again.';
     console.error(error);

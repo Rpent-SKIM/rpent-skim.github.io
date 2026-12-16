@@ -1,98 +1,165 @@
+import { mountTabs } from './experiment-player';
+import { sectionHeading } from './section-openers';
 import './simulation-results.css';
 
-type Comparison = [fullHistory: string, skimZero: string, change?: string];
-type Result = [paradigm: string, success: Comparison, tokens: Comparison, latency: Comparison];
+type Comparison = [fullHistory: number, skimZero: number, reportedChange?: number];
+type Result = [label: string, success: Comparison, tokens: Comparison, latency: Comparison];
+type Group = { benchmark?: string; name: string; results: Result[] };
 
-// Table I (tab:simulation). The reported changes use the paper's precision.
-const suites: { benchmark: string; name: string; results: Result[] }[] = [
+// Table I gives the changes before rounding the individual measurements.
+const suites: Group[] = [
   {
     benchmark: 'LIBERO-PRO',
     name: 'Object',
     results: [
-      ['Policy Orchestration', ['100.00', '98.33', '−1.67 pp'], ['398.28', '229.90', '−42.28%'], ['164.63', '139.66', '−15.17%']],
-      ['Agent-as-Policy', ['100.00', '100.00'], ['389.67', '234.01', '−39.95%'], ['115.77', '99.94', '−13.67%']],
-      ['Code-as-Policy', ['100.00', '100.00'], ['182.67', '137.14', '−24.92%'], ['153.86', '135.40', '−12.00%']],
+      ['Policy Orch.', [100.00, 98.33, -1.67], [395.85, 228.95, -42.16], [164.63, 139.66, -15.17]],
+      ['Agent-as-Policy', [100.00, 100.00, 0.00], [390.60, 234.41, -39.99], [115.77, 99.94, -13.67]],
+      ['Code-as-Policy', [100.00, 100.00, 0.00], [182.67, 137.14, -24.93], [153.86, 135.40, -12.00]],
+    ],
+  },
+  {
+    benchmark: 'LIBERO-PRO',
+    name: 'Spatial',
+    results: [
+      ['Policy Orch.', [93.33, 85.00, -8.33], [410.11, 228.14, -44.37], [161.45, 141.44, -12.39]],
+      ['Agent-as-Policy', [100.00, 96.67, -3.33], [838.16, 391.96, -53.24], [232.68, 180.44, -22.45]],
+      ['Code-as-Policy', [95.00, 91.67, -3.33], [197.76, 152.94, -22.66], [155.50, 149.58, -3.81]],
+    ],
+  },
+  {
+    benchmark: 'LIBERO-PRO',
+    name: 'Goal',
+    results: [
+      ['Policy Orch.', [80.00, 80.00, 0.00], [280.01, 171.75, -38.66], [131.34, 113.38, -13.67]],
+      ['Agent-as-Policy', [93.33, 95.00, 1.67], [599.33, 333.14, -44.41], [136.82, 128.77, -5.88]],
+      ['Code-as-Policy', [81.67, 78.33, -3.33], [214.59, 153.12, -28.64], [177.87, 156.39, -12.08]],
     ],
   },
   {
     benchmark: 'LIBERO-PRO',
     name: 'LIBERO-10',
     results: [
-      ['Policy Orchestration', ['61.67', '73.33', '+11.67 pp'], ['820.41', '369.21', '−55.00%'], ['299.06', '218.07', '−27.08%']],
-      ['Agent-as-Policy', ['80.00', '80.00'], ['1257.68', '467.32', '−62.84%'], ['252.34', '178.16', '−29.40%']],
-      ['Code-as-Policy', ['51.67', '65.00', '+13.33 pp'], ['407.09', '247.14', '−39.29%'], ['271.01', '225.51', '−16.79%']],
+      ['Policy Orch.', [61.67, 73.33, 11.67], [819.57, 370.14, -54.84], [299.06, 218.07, -27.08]],
+      ['Agent-as-Policy', [80.00, 80.00, 0.00], [1276.13, 472.46, -62.98], [252.34, 178.16, -29.40]],
+      ['Code-as-Policy', [51.67, 65.00, 13.33], [424.43, 249.88, -41.13], [271.01, 225.51, -16.79]],
     ],
   },
   {
     benchmark: 'RoboCasa365',
     name: 'Atomic',
     results: [
-      ['Policy Orchestration', ['73.89', '72.22', '−1.67 pp'], ['128.56', '108.81', '−15.36%'], ['103.82', '95.90', '−7.63%']],
-      ['Agent-as-Policy', ['20.00', '22.22', '+2.22 pp'], ['586.86', '416.86', '−28.97%'], ['210.45', '185.08', '−12.06%']],
+      ['Policy Orch.', [73.89, 72.22, -1.67], [128.56, 108.81, -15.36], [103.82, 95.90, -7.63]],
+      ['Agent-as-Policy', [20.00, 22.22, 2.22], [586.86, 416.86, -28.97], [210.45, 185.08, -12.06]],
+      ['Code-as-Policy', [73.33, 77.78, 4.44], [120.12, 100.61, -16.24], [125.48, 104.42, -16.78]],
     ],
   },
   {
     benchmark: 'RoboCasa365',
     name: 'Composite-seen',
     results: [
-      ['Policy Orchestration', ['21.25', '21.25'], ['299.48', '226.22', '−24.46%'], ['226.17', '189.11', '−16.39%']],
-      ['Agent-as-Policy', ['6.25', '6.25'], ['1058.19', '721.64', '−31.80%'], ['371.42', '353.58', '−4.80%']],
+      ['Policy Orch.', [21.25, 21.25, 0.00], [299.48, 226.22, -24.46], [226.17, 189.11, -16.39]],
+      ['Agent-as-Policy', [6.25, 6.25, 0.00], [1058.19, 721.64, -31.80], [371.42, 353.58, -4.80]],
+      ['Code-as-Policy', [37.50, 35.00, -2.50], [294.15, 116.22, -60.49], [310.68, 155.60, -49.91]],
     ],
   },
 ];
 
-const simulationSettings = suites.flatMap(suite => suite.results);
-const signedDecimal = new Intl.NumberFormat('en-US', {
-  signDisplay: 'always', minimumFractionDigits: 1, maximumFractionDigits: 1,
-});
+// Figure 5 reports the two measurements, with input tokens in millions.
+const robots: Group[] = [
+  {
+    name: 'YAM',
+    results: [
+      ['Sort Bottles', [100.00, 100.00], [2.30, 0.77], [801.88, 584.95]],
+    ],
+  },
+  {
+    name: 'AGIBOT G2',
+    results: [
+      ['Organize Tabletop', [40.00, 50.00], [8.87, 3.76], [3242.32, 1371.83]],
+    ],
+  },
+  {
+    name: 'Dual-Franka',
+    results: [
+      ['Clear Workspace (Easy)', [70.00, 80.00], [7.55, 1.59], [1336.86, 624.63]],
+      ['Clear Workspace (Hard)', [30.00, 30.00], [11.14, 2.19], [1906.00, 848.67]],
+      ['Arrange Objects (Easy)', [80.00, 100.00], [10.17, 2.20], [1667.50, 662.00]],
+      ['Arrange Objects (Hard)', [30.00, 70.00], [18.54, 4.33], [3101.33, 1370.43]],
+    ],
+  },
+];
 
-function formatAverageChange(metric: 1 | 2 | 3) {
-  const average = simulationSettings.reduce((total, result) => {
-    const [full, skim] = result[metric];
-    const difference = Number(skim) - Number(full);
-    return total + (metric === 1 ? difference : difference / Number(full) * 100);
-  }, 0) / simulationSettings.length;
-  return `${signedDecimal.format(average).replace('-', '−')}${metric === 1 ? ' pp' : '%'}`;
+const views = [
+  { id: 'figure-5', title: 'Real world', group: 'Platform', label: 'Task', unit: 'M', groups: robots },
+  { id: 'table-1', title: 'Simulation', group: 'Suite', label: 'Paradigm', unit: 'k', groups: suites },
+];
+
+function comparisonCells([full, skim, reported]: Comparison, metric: number) {
+  const success = metric === 0;
+  const change = reported ?? (success ? skim - full : (skim - full) / full * 100);
+  const gain = success ? change : -change;
+  const sign = change < 0 ? '−' : '+';
+  const delta = change === 0 ? '' : `${sign}${Math.abs(change).toFixed(2)}${success ? ' pp' : '%'}`;
+  const value = (n: number, best: boolean) => best ? `<strong>${n.toFixed(2)}</strong>` : n.toFixed(2);
+  return [
+    `<td>${value(full, gain <= 0)}</td>`,
+    `<td class="result-skim">${value(skim, gain >= 0)}<span class="result-change${gain < 0 ? ' is-worse' : ''}">${delta}</span></td>`,
+  ];
 }
 
-export const simulationSummary = {
-  title: 'Simulation',
-  numbers: [
-    [formatAverageChange(2), 'Input tokens'],
-    [formatAverageChange(3), 'Latency'],
-    [formatAverageChange(1), 'Success rate change'],
-  ],
-  note: `Equal-weight averages of per-setting changes for SKIM-Zero vs. Full History across all ${simulationSettings.length} settings in Table 1.`,
-};
+function resultTable({ id, group, label, unit, groups }: typeof views[number], compact: boolean) {
+  const metrics = ['Success rate (%) ↑', `Input tokens (${unit}) ↓`, 'Latency (s) ↓'];
+  const headings = compact ? `
+    <tr><th scope="col">${label}</th><th scope="col">Method</th>
+      <th scope="col">Success<br>(%) ↑</th><th scope="col">Tokens<br>(${unit}) ↓</th><th scope="col">Latency<br>(s) ↓</th></tr>` : `
+    <tr><th scope="col" rowspan="2">${group}</th><th scope="col" rowspan="2">${label}</th>
+      ${metrics.map(metric => `<th scope="colgroup" colspan="2">${metric}</th>`).join('')}</tr>
+    <tr>${metrics.map(() => '<th scope="col">Full History</th><th scope="col" class="result-skim">SKIM-Zero</th>').join('')}</tr>`;
 
-const metrics = ['Success rate (%)', 'Input tokens (k)', 'Wall-clock latency (s)'];
+  const body = groups.map(({ name, benchmark, results }, i) => {
+    const band = compact ? [benchmark, name].filter(Boolean).join(' · ')
+      : benchmark !== groups[i - 1]?.benchmark ? benchmark : '';
+    const rows = results.map(([task, ...values], j) => {
+      const cells = values.map(comparisonCells);
+      if (compact) {
+        return `<tr${j ? ' class="result-break"' : ''}>
+          <th scope="rowgroup" rowspan="2">${task}</th><th scope="row">Full History</th>
+          ${cells.map(pair => pair[0]).join('')}</tr>
+          <tr><th scope="row" class="result-skim">SKIM-Zero</th>${cells.map(pair => pair[1]).join('')}</tr>`;
+      }
+      return `<tr${i && !j && !band ? ' class="result-break"' : ''}>
+        ${j ? '' : `<th scope="rowgroup" rowspan="${results.length}">${name}</th>`}
+        <th scope="row">${task}</th>${cells.flat().join('')}</tr>`;
+    }).join('');
+    return `<tbody>${band ? `<tr class="result-band"><th scope="rowgroup" colspan="${compact ? 5 : 8}">${band}</th></tr>` : ''}${rows}</tbody>`;
+  }).join('');
 
-function comparisonCells([full, skim, change]: Comparison, index: number) {
-  const advantage = index === 0 ? Number(skim) - Number(full) : Number(full) - Number(skim);
-  return `<td>${advantage <= 0 ? `<strong>${full}</strong>` : full}</td>
-    <td class="simulation-skim">${advantage >= 0 ? `<strong>${skim}</strong>` : skim}${
-      change ? `<small class="simulation-change${advantage < 0 ? ' is-decrease' : ''}">${change}</small>` : ''
-    }</td>`;
+  return `<table class="result-table ${compact ? 'compact' : 'wide'}" aria-labelledby="${id}-tab">
+    ${compact ? '' : `<colgroup><col><col></colgroup>${metrics.map(() => '<colgroup><col class="result-full"><col></colgroup>').join('')}`}
+    <thead>${headings}</thead>${body}
+  </table>`;
 }
 
-export const simulationResultsMarkup = `
-  <section id="table-1" class="simulation-results" aria-labelledby="table-1-title">
-    <h3 id="table-1-title">Table 1. Simulation results</h3>
-    <p id="table-1-note">Success rates use all valid episodes. Input tokens and wall-clock latency are averaged over matched successful episodes. Success differences are in percentage points (pp).</p>
-    <a class="simulation-replay-link" href="#libero">Watch replays with synchronized logs ↑</a>
-    <p class="simulation-scroll-hint">Scroll horizontally to see all metrics.</p>
-    <div class="simulation-table-scroll" role="region" aria-labelledby="table-1-title" tabindex="0">
-      <table class="simulation-table" aria-labelledby="table-1-title" aria-describedby="table-1-note">
-        <colgroup></colgroup>
-        ${metrics.map(() => '<colgroup span="2"></colgroup>').join('')}
-        <thead>
-          <tr><th scope="col" rowspan="2">Paradigm</th>${metrics.map(metric => `<th scope="colgroup" colspan="2">${metric}</th>`).join('')}</tr>
-          <tr>${metrics.map(() => '<th scope="col">Full History</th><th scope="col" class="simulation-skim">SKIM-Zero</th>').join('')}</tr>
-        </thead>
-        ${suites.map(({ benchmark, name, results }) => `<tbody>
-          <tr class="simulation-suite"><th scope="rowgroup" colspan="7"><span class="simulation-suite-label"><strong>${benchmark}</strong> · ${name}</span></th></tr>
-          ${results.map(([paradigm, ...values]) => `<tr><th scope="row">${paradigm}</th>${values.map(comparisonCells).join('')}</tr>`).join('')}
-        </tbody>`).join('')}
-      </table>
+export const resultsMarkup = `
+  <section class="shell section section-tint" id="results" aria-labelledby="results-title">
+    ${sectionHeading('results', 'Results', '<em>SKIM-Zero</em> vs. Full History.')}
+    <div class="results-view">
+      <div class="experiment-tabs result-tabs" role="tablist" aria-label="Results">
+        ${views.map(({ id, title }, i) => `<button id="${id}-tab" type="button" role="tab" aria-controls="${id}"
+          aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${title}</button>`).join('')}
+      </div>
+      ${views.map((view, i) => `<div id="${view.id}" role="tabpanel" aria-labelledby="${view.id}-tab" tabindex="0"${i ? ' hidden' : ''}>
+        ${resultTable(view, false)}${resultTable(view, true)}
+      </div>`).join('')}
     </div>
   </section>`;
+
+export function mountResults(root: HTMLElement) {
+  const tabs = views.map(({ id }) => root.querySelector<HTMLButtonElement>(`#${id}-tab`)!);
+  const panels = views.map(({ id }) => root.querySelector<HTMLElement>(`#${id}`)!);
+  const select = mountTabs(tabs, panels);
+  return (fragment: string) => {
+    const index = fragment === 'results' ? 0 : views.findIndex(({ id }) => id === fragment);
+    if (index >= 0) select(index);
+  };
+}

@@ -1,24 +1,27 @@
-/* Warm paper surfaces with sage control states, loaded after the shared styles. */
+/* Light page surfaces and shared comparison colors. */
 
 body #app {
   color-scheme: light;
-  --paper: #f5f3ee;
+  --paper: var(--sheet);
   --night: var(--paper);
-  --deep: #f0ede5;
-  --tile: #fbfaf6;
-  --panel-raised: #e8e4d9;
-  --ink: #302f2a;
-  --dim: #646158;
-  --muted: #646158;
-  --faint: #69665e;
-  --time: #346b59;
-  --signal: #346b59;
-  --signal-soft: #346b59;
-  --selected: #e2e9df;
-  --ok: #346b59;
-  --miss: #69665e;
-  --line: #d8d3c7;
-  --line-strong: #b4aea0;
+  --deep: var(--wash);
+  --tile: #fff;
+  --panel-raised: #dce7ed;
+  --ink: var(--navy);
+  --dim: #516876;
+  --muted: #526775;
+  --faint: #57707c;
+  --time: var(--lagoon);
+  --signal: var(--lagoon);
+  --signal-soft: var(--jade);
+  --selected: #e1f0ed;
+  --ok: var(--jade);
+  --miss: #58707e;
+  --line: var(--rule);
+  --line-strong: #a9beca;
+  --full: #527b9c;
+  --skim: #b5533b;
+  --backdrop: #0c1420a6;
   --headline: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
   --display: 'Inter Tight', Inter, system-ui, sans-serif;
   color: var(--ink);
@@ -26,13 +29,13 @@ body #app {
   font-size: 17px;
 }
 
-/* Warm-white panels and recessed inner surfaces. */
+/* White panels and recessed inner surfaces. */
 body #app .panel {
-  --night: #f3f0e8;
+  --night: var(--deep);
   color: var(--ink);
   background: var(--tile);
   border-color: var(--line);
-  box-shadow: 0 12px 36px rgba(71, 60, 40, .05);
+  box-shadow: var(--shadow);
 }
 
 /* type: Space Grotesk for headings, larger and calmer */
@@ -48,14 +51,6 @@ body #app h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.
 body #app .eyebrow { font-size: 13px; letter-spacing: .18em; }
 body #app .section-intro,
 body #app .section-head p { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.65; }
-body #app nav a { font-size: 12.5px; }
-
-/* the nav sticks on paper */
-body #app .content-nav {
-  position: sticky; top: 0; z-index: 15;
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter: blur(14px);
-}
 body #app .button { background: var(--tile); }
 body #app .button:hover { color: var(--signal); background: var(--deep); border-color: var(--signal); }
 body #app .button.primary { color: #fffdf9; background: var(--signal); }
@@ -73,7 +68,6 @@ body #app .panel.results {
 }
 body #app .results dd { font-family: var(--headline); font-weight: 600; letter-spacing: -.035em; font-size: clamp(48px, 5.6vw, 88px); }
 body #app .results dl > div:last-child dd { font-size: clamp(40px, 4.4vw, 68px); }
-body #app .content-nav .wordmark { color: var(--ink); }
 
 /* ---- one type system, shared with the opening sequence ----
    Geist for headings and reading, Geist Mono for small labels: one family, so the label, the heading
@@ -93,7 +87,6 @@ body #app .eyebrow::before { content: ''; flex: none; width: 5px; height: 5px; b
 body #app h1,
 body #app h2 { font-family: var(--headline); font-weight: 600; letter-spacing: -.035em; line-height: 1.08; }
 body #app h2,
-body #app #glance h2,
 body #app .has-glyph h2,
 body #app .method-heading h2 { max-width: 22ch; font-size: clamp(30px, 3.3vw, 50px); }
 body #app .section-head .section-intro,
@@ -107,5 +100,5 @@ body #app .results dd { font-weight: 600; font-size: clamp(40px, 4.4vw, 68px); l
 body #app .results dl > div:last-child dd { font-size: clamp(34px, 3.6vw, 56px); }
 body #app .wordmark { font-family: var(--display); font-weight: 600; letter-spacing: -.04em; }
 @media (max-width: 760px) {
-  body #app h2, body #app #glance h2, body #app .has-glyph h2, body #app .method-heading h2 { font-size: clamp(28px, 7.4vw, 36px); }
+  body #app h2, body #app .has-glyph h2, body #app .method-heading h2 { font-size: clamp(28px, 7.4vw, 36px); }
 }

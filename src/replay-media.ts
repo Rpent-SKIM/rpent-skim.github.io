@@ -3,6 +3,8 @@ export const preciseClock = (time: number) => {
   return `${Math.floor(tenths / 600)}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
 };
 
+export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 export function mountReplayAutoplay(host: HTMLElement, videos: HTMLVideoElement[], play: HTMLButtonElement, start: () => Promise<void>) {
   if (typeof IntersectionObserver === 'undefined') return;
   let visible = false;
@@ -16,7 +18,7 @@ export function mountReplayAutoplay(host: HTMLElement, videos: HTMLVideoElement[
     if (started || !visible || document.hidden || host.closest('[hidden]')) return;
     if (play.disabled || play.getAttribute('aria-pressed') === 'true') return;
     if (videos.some(video => video.readyState < 1 || video.error)) return;
-    if (document.querySelector('#motion-toggle')?.getAttribute('aria-pressed') === 'true') return;
+    if (reducedMotion.matches) return;
     started = true;
     observer.disconnect();
     void start();
@@ -27,7 +29,7 @@ export function mountReplayAutoplay(host: HTMLElement, videos: HTMLVideoElement[
     video.addEventListener('play', () => { started = true; observer.disconnect(); }, { once: true });
   });
   document.addEventListener('visibilitychange', attempt);
-  document.querySelector('#motion-toggle')?.addEventListener('click', () => queueMicrotask(attempt));
+  reducedMotion.addEventListener('change', attempt);
   observer.observe(videos[0]);
 }
 

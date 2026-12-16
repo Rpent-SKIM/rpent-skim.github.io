@@ -1,95 +1,113 @@
 import './real-robot-replay.css';
 import { preciseClock, replayVideoRetryMarkup } from './replay-media';
-import { mountRobotTransport } from './robot-transport';
-import { mountReplayLogChart, replayLogChartMarkup, type LogPoint } from './replay-log-chart';
+import { mountRobotTransport, replaySeconds } from './robot-transport';
+import { clock, replayMethods, type LogPoint } from './replay-log-chart';
+import { mountRobotLogChart } from './robot-log-chart';
 import handoff from '../assets/replays/complete/handoff/recording.json';
 import packing from '../assets/replays/complete/packing/recording.json';
 import desktop from '../assets/replays/complete/desktop/recording.json';
 import bottles from '../assets/replays/complete/bottles/recording.json';
+import yamLog from './yam-log.json';
 
+// Keep the same SKIM, Full History order as recording.json and request-log.json.
 export const realRobotCases = {
-  'real-robot': { ...handoff, folder: 'handoff' },
-  'robot-packing': { ...packing, folder: 'packing' },
-  'robot-desk': { ...desktop, folder: 'desktop' },
-  'robot-yam-double-bottle': { ...bottles, folder: 'bottles' },
+  'robot-yam-double-bottle': {
+    ...bottles, folder: 'bottles', robot: 'YAM', short: 'Bottles', unit: 'Bottles',
+    // Charge the return home to the second bottle so the last point covers the whole trial.
+    cuts: yamLog.map((run, i) => [run.cuts[1], bottles.seconds[i]]),
+  },
+  'robot-desk': {
+    ...desktop, folder: 'desktop', robot: 'AGIBOT G2', short: 'Tabletop', unit: 'Items',
+    // Cumulative durations of the original robot-desk chapters: marker, tissue, laptop, pen case.
+    cuts: [
+      [358.333333, 583.333333, 900, desktop.seconds[0]],
+      [500, 1016.666667, 1650, desktop.seconds[1]],
+    ],
+  },
+  // Franka camera-time boundaries from assets/real-world/sections/分段对照表.csv.
+  'real-robot': {
+    ...handoff, folder: 'handoff', robot: 'Dual-Franka', short: 'Clear', unit: 'Objects',
+    cuts: [
+      [223.3, 436.933333, 785.9, 870, 906.733333, 930.9, 954.1, 965.7, handoff.seconds[0]],
+      [205, 486, 2009, 2099, 2139, 2189, 2248, 2887, handoff.seconds[1]],
+    ],
+  },
+  'robot-packing': {
+    ...packing, folder: 'packing', robot: 'Dual-Franka', short: 'Arrange', unit: 'Placed',
+    cuts: [
+      [121.8, 197.2, 282.266667, 376.033334, 463.033334, 551.966667, 648.633334, 773.333334, 899, 1018.866667, 1133.900001, packing.seconds[0]],
+      [170.871667, 463.126667, 866.495, 1620.008333, 1962.685, 2265.21, 2740.475, 3482.785, 3877.75, 4308.195, 4564.035, packing.seconds[1]],
+    ],
+  },
 } as const;
 export type RobotCaseId = keyof typeof realRobotCases;
 const methods = [
-  { name: 'SKIM', file: 'skim', color: '#346b59' },
-  { name: 'Full History', file: 'full', color: '#646158' },
-];
-type Log = { duration: number; points: LogPoint[]; missingUsageRequests: number };
+  { ...replayMethods[0], file: 'full', index: 1 },
+  { ...replayMethods[1], file: 'skim', index: 0 },
+] as const;
 
 export function mountRealRobotReplay(root: HTMLElement, id: RobotCaseId) {
-  const { folder, title, seconds, rate } = realRobotCases[id];
+  const { folder, title, robot, seconds, rate, cuts, unit } = realRobotCases[id];
   const assets = `./assets/replays/complete/${folder}/`;
+  const runs = methods.map(method => ({ ...method, duration: seconds[method.index], cuts: cuts[method.index] }));
+  const speed = Math.round(Math.max(...seconds) / replaySeconds);
+  const stages = cuts[0].length;
   root.innerHTML = `
-    <div class="robot-replay-panel">
-      <header class="experiment-case-heading">
-        <p class="eyebrow">Real-robot replay</p>
-        <h3 id="${id}-title">${title}</h3>
-        <p>${rate}× playback · Original time above each video</p>
-      </header>
-      <div class="experiment-layout">
-        <div class="real-replay experiment-media">
-          <div class="real-replay-videos">
-            ${methods.map(({ name, file }, i) => `
-              <figure data-run-panel="${i}" ${i ? `id="${id}-full"` : ''}>
-                <figcaption>
-                  <strong>${name}</strong>
-                  <span><output aria-live="off" data-original-time>0:00.0</output> / ${preciseClock(seconds[i])}</span>
-                </figcaption>
-                <div class="replay-picture">
-                  <video muted playsinline preload="metadata" poster="${assets}${i ? 'full-cover' : 'cover'}.webp"
-                    aria-label="${name} · ${title} · ${rate}×" src="${assets}${file}.mp4?v=${rate}x"></video>
-                  <span class="clip-end" hidden>Completed · ${preciseClock(seconds[i])}</span>
-                </div>
-              </figure>`).join('')}
+    <h3 class="robot-title" id="${id}-title"><span>${robot}</span> ${title}${folder === 'handoff' || folder === 'packing' ? ' (Hard)' : ''}</h3>
+    <div class="real-replay-videos experiment-media" data-robot="${robot}">
+      ${runs.map(({ name, file, color, duration }) => `
+        <figure class="replay-frame" style="--run-color:${color}" ${file === 'full' ? `id="${id}-full"` : ''}>
+          <div class="robot-flags">
+            <strong>${name}</strong>
+            <span class="recording-speed">${speed}×</span>
+            <span class="clip-end" hidden>✓ Done</span>
           </div>
-        </div>
-        <div class="experiment-log">
-          <div data-robot-log><p role="status">Loading request log…</p></div>
-        </div>
-        <div class="experiment-playback">
-          <div class="replay-scrub">
-            <button class="button replay-play" id="${id}-stats-play" type="button" aria-label="播放" aria-pressed="false" disabled></button>
-            <label for="${id}-time"><output id="${id}-clock">0:00.0 / ${preciseClock(Math.max(...seconds) / rate)}</output></label>
-            <input id="${id}-time" type="range" min="0" max="0" step="any" value="0" aria-label="播放进度" disabled>
-            <span class="recording-speed">${rate}×</span>
-          </div>
-          <p class="replay-note" data-playback-error role="status" hidden></p>
-          ${replayVideoRetryMarkup}
-          <p class="replay-note">Request completion times are approximately aligned to each camera timeline.</p>
-          <p class="replay-note" data-usage-note hidden></p>
-        </div>
-      </div>
-    </div>`;
+          <video muted playsinline preload="metadata" poster="${assets}${file === 'full' ? 'full-' : ''}cover.webp"
+            aria-label="${name} · ${title} · ${speed}×" src="${assets}${file}.mp4?v=${rate}x"></video>
+          <figcaption>
+            <small>${unit}</small><b data-progress>0 / ${stages}</b>
+            <span class="robot-progress" aria-hidden="true">${'<i></i>'.repeat(stages)}</span>
+            <small>Time</small><output aria-live="off" data-original-time aria-label="Camera time of ${clock(duration)}">0:00</output>
+          </figcaption>
+        </figure>`).join('')}
+    </div>
+    <div class="replay-scrub">
+      <button class="button replay-play" id="${id}-stats-play" type="button" aria-label="播放" aria-pressed="false" disabled></button>
+      <input id="${id}-time" type="range" min="0" max="${replaySeconds}" step="any" value="0" aria-label="播放进度" disabled>
+      <label for="${id}-time"><output id="${id}-clock">0:00.0 / ${preciseClock(replaySeconds)}</output></label>
+    </div>
+    <p class="replay-note" data-playback-error role="status" hidden></p>
+    ${replayVideoRetryMarkup}
+    <div class="robot-log"><p role="status">Loading request log…</p></div>`;
 
-  const clocks = [...root.querySelectorAll<HTMLOutputElement>('[data-original-time]')];
-  const videos = [...root.querySelectorAll('video')];
-  let chart: ReturnType<typeof mountReplayLogChart> | undefined;
-  let original = [0, 0];
+  const views = [...root.querySelectorAll('figure')].map(figure => ({
+    video: figure.querySelector('video')!,
+    time: figure.querySelector<HTMLOutputElement>('[data-original-time]')!,
+    progress: figure.querySelector<HTMLElement>('[data-progress]')!,
+    bars: [...figure.querySelectorAll<HTMLElement>('.robot-progress i')],
+  }));
+  let chart: ReturnType<typeof mountRobotLogChart> | undefined;
+  let progress = [0, 0];
   const stop = mountRobotTransport(root, times => {
-    // Media already runs at the common task speed. Map the playhead back to camera time once.
-    original = times.map((t, i) => t >= videos[i].duration - .001 ? seconds[i] : Math.min(seconds[i], t * rate));
-    clocks.forEach((clock, i) => { clock.value = preciseClock(original[i]); });
-    chart?.([...original].reverse());
-  }, seconds.map(s => s / rate));
+    // File seconds already include the recording's original time compression.
+    progress = runs.map(({ duration, cuts }, i) => {
+      const view = views[i];
+      const time = times[i] >= view.video.duration - .001 ? duration : Math.min(duration, times[i] * rate);
+      view.time.value = clock(time);
+      const count = cuts.filter(end => end <= time).length;
+      view.progress.textContent = `${count} / ${stages}`;
+      view.bars.forEach((bar, j) => bar.classList.toggle('filled', j < count));
+      return count;
+    });
+    chart?.(progress);
+  }, runs.map(run => run.duration / rate));
 
-  const logHost = root.querySelector<HTMLElement>('[data-robot-log]');
-  if (logHost) fetch(assets + 'request-log.json').then(async response => {
+  const logHost = root.querySelector<HTMLElement>('.robot-log')!;
+  fetch(assets + 'request-log.json').then(async response => {
     if (!response.ok) throw new Error('Request log unavailable');
-    const logs: Log[] = await response.json();
-    logHost.innerHTML = replayLogChartMarkup;
-    chart = mountReplayLogChart(logHost.querySelector<HTMLElement>('.replay-log-chart')!,
-      methods.map((method, i) => ({ ...method, ...logs[i] })).reverse(), 'input', 'Original time');
-    chart([...original].reverse());
-    const incomplete = logs.flatMap((log, i) => log.missingUsageRequests ? [`${methods[i].name} (${log.missingUsageRequests})`] : []);
-    if (incomplete.length) {
-      const note = root.querySelector<HTMLElement>('[data-usage-note]')!;
-      note.textContent = `Token totals exclude requests with missing usage data · ${incomplete.join(', ')}. Latency includes all requests.`;
-      note.hidden = false;
-    }
+    const logs: { points: LogPoint[] }[] = await response.json();
+    chart = mountRobotLogChart(logHost, runs.map(run => ({ ...run, points: logs[run.index].points })), unit);
+    chart(progress);
   }).catch(() => {
     logHost.innerHTML = '<p role="status">The request log could not load. Refresh the page to retry.</p>';
   });

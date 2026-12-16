@@ -1,4 +1,6 @@
-import { mountReplayVideoRetry, preciseClock } from './replay-media';
+import { mountReplayVideoRetry, preciseClock, reducedMotion } from './replay-media';
+
+export const replaySeconds = 25;
 
 // Each pair is pre-accelerated at one speed. Use the longer recording as
 // the common clock and keep the shorter recording on its final frame.
@@ -13,9 +15,10 @@ export function mountRobotTransport(
   const range = host.querySelector<HTMLInputElement>('.replay-scrub input')!;
   const clock = host.querySelector<HTMLOutputElement>('.replay-scrub output')!;
   const error = host.querySelector<HTMLElement>('[data-playback-error]')!;
-  const motion = document.querySelector('#motion-toggle');
   const badges = videos.map(video => video.parentElement!.querySelector<HTMLElement>('.clip-end')!);
+  const speeds = videos.map(video => video.parentElement!.querySelector<HTMLElement>('.recording-speed')!);
   let durations = videos.map(() => 0);
+  let speed = 1;
   let leader = 0;
   let playing = false;
   let resumeAfterSeek = false;
@@ -31,14 +34,18 @@ export function mountRobotTransport(
   function update() {
     const duration = durations[leader];
     const time = Math.min(duration, videos[leader].currentTime);
-    const times = videos.map((video, i) => Math.min(durations[i], video.currentTime));
-    range.value = String(time);
-    clock.value = `${preciseClock(time)} / ${preciseClock(duration)}`;
+    // Both overlays and the chart follow one clock even if decoding differs by a frame.
+    const times = durations.map(end => Math.min(end, time));
+    range.value = String(time / speed);
+    clock.value = `${preciseClock(time / speed)} / ${preciseClock(replaySeconds)}`;
     range.setAttribute('aria-valuetext', clock.value);
     const ended = atEnd(leader);
     play.setAttribute('aria-pressed', String(playing));
     play.setAttribute('aria-label', playing ? '暂停' : ended ? '重新播放' : '播放');
-    badges.forEach((badge, i) => { badge.hidden = !atEnd(i); });
+    badges.forEach((badge, i) => {
+      badge.hidden = !atEnd(i);
+      speeds[i].hidden = !badge.hidden;
+    });
     onTime(times);
   }
 
@@ -85,7 +92,9 @@ export function mountRobotTransport(
       return;
     }
     leader = durations.indexOf(Math.max(...durations));
-    range.max = String(durations[leader]);
+    speed = durations[leader] / replaySeconds;
+    videos.forEach(video => { video.defaultPlaybackRate = video.playbackRate = speed; });
+    range.max = String(replaySeconds);
     enable(true);
     update();
     tryAutoplay();
@@ -98,7 +107,7 @@ export function mountRobotTransport(
         if (i === j || other.seeking) return;
         const target = Math.min(durations[j], video.currentTime);
         if (target >= durations[j] && !other.paused) other.pause();
-        if (Math.abs(other.currentTime - target) > .15 || (target === durations[j] && !atEnd(j))) {
+        if (Math.abs(other.currentTime - target) > .1 * speed || (target === durations[j] && !atEnd(j))) {
           other.currentTime = target;
         }
       });
@@ -120,7 +129,7 @@ export function mountRobotTransport(
     const target = range.valueAsNumber;
     if (playing) { pause(); resumeAfterSeek = true; }
     autoPlay = false;
-    seek(target);
+    seek(target * speed);
   });
   range.addEventListener('change', () => {
     if (resumeAfterSeek && !atEnd(leader)) void start();
@@ -129,7 +138,7 @@ export function mountRobotTransport(
 
   mountReplayVideoRetry(host, videos, () => { pause(); enable(false); error.hidden = true; });
   function tryAutoplay() {
-    if (visible && !document.hidden && autoPlay && motion?.getAttribute('aria-pressed') !== 'true') void start();
+    if (visible && !document.hidden && autoPlay && !reducedMotion.matches) void start();
   }
   if (typeof IntersectionObserver !== 'undefined') {
     const observer = new IntersectionObserver(() => {
@@ -145,8 +154,8 @@ export function mountRobotTransport(
     if (document.hidden && playing) pause(true);
     else tryAutoplay();
   });
-  motion?.addEventListener('click', () => {
-    if (playing && motion.getAttribute('aria-pressed') === 'true') pause(true);
+  reducedMotion.addEventListener('change', () => {
+    if (playing && reducedMotion.matches) pause(true);
     else tryAutoplay();
   });
   enable(false);

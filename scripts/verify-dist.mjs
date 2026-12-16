@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
+assert.match(html, /class="h-sub">Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation</);
+assert.match(html, /53\.0%.*24\.4%.*8\.3 percentage points.*58\.3% to 71\.7%.*73\.1%.*51\.6%/);
 assert.match(html, /<section class="intro" id="intro"/);
+assert.deepEqual([...html.matchAll(/<p class="caption" data-a="([^"]+)" data-b="([^"]+)">(.+?)<\/p>/g)]
+  .map(([, start, end, copy]) => [start, end, copy.replace(/<\/?em>/g, '')]), [
+  ['0', '0.13', 'At each step, the agent receives the full interaction history.'],
+  ['0.15', '0.28', 'Image, text, action, and memory.<br>The context grows.'],
+  ['0.405', '0.53', 'SKIM scores records within each modality,'],
+  ['0.545', '0.665', 'then selects key records for the next action.'],
+]);
 assert.match(html, /<div id="app"><\/div>/);
 assert.doesNotMatch(html, /<section class="next"/);
 assert.deepEqual(readdirSync('site-content').sort(), ['content.css', 'content.js']);
@@ -19,7 +28,9 @@ assert.ok(existsSync('assets/method-source/charts/chart1.xml'), 'Missing token c
 assert.ok(existsSync('assets/method-source/charts/chart2.xml'), 'Missing latency chart data');
 const script = readFileSync('site-content/content.js', 'utf8');
 assert.match(script, /title: "Simulation"/);
-assert.doesNotMatch(script, /Simulation overall|actions completed|data-video-state/);
+assert.doesNotMatch(script, /Simulation overall|data-video-state/);
+assert.match(script, /steps completed/);
+assert.doesNotMatch(script, /Robot actions completed|data-action-count|stroke-dasharray="4 4"/);
 assert.doesNotMatch(script, /Long-horizon LIBERO-10/);
 assert.doesNotMatch(script, /Paired replay logs|Ten selected successful|simulation-log-cards/i);
 const simulationCases = JSON.parse(readFileSync('assets/replays/cases.json', 'utf8'));
@@ -36,7 +47,7 @@ for (const replay of simulations) {
     assert.ok(existsSync(base + file), `Missing ${replay} replay asset ${file}`);
   }
   const { label, chapters } = simulationCases[replay];
-  assert.ok(script.includes(label), 'Missing playlist entry ' + replay);
+  assert.ok(label.length > 0, 'Missing recording label ' + replay);
   for (const time of chapters) {
     assert.ok(existsSync(`${base}frame-${time}.jpg`), `Missing ${replay} chapter frame at ${time}`);
   }
@@ -84,17 +95,21 @@ assert.equal(simulationRequests, 478);
 assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
 assert.match(script, /data-method-process/);
 assert.match(script, /data-method-step/);
-assert.match(script, /stable prefix|Stable prefix/);
-assert.match(script, /real-robot visual example/i);
+assert.match(script, /Stable Prefix/);
+assert.match(script, /Dual-Franka/);
+assert.match(script, /Illustrative scores/);
 assert.match(script, /Task relevance/);
-assert.match(script, /Novelty/);
-assert.match(script, /Cumulative coverage/);
-assert.match(script, /Image modality/);
-assert.match(script, /share of score total/);
-assert.match(script, /coverage-description/);
-assert.match(script, /same coverage rule separately to each modality/);
+assert.match(script, /Visual Observation Scoring/);
+assert.match(script, /Visual Novelty/);
+assert.match(script, /Cumulative Score Coverage/);
+assert.match(script, /Illustrative threshold/);
+assert.match(script, /method-relevance/);
+assert.match(script, /method-novelty/);
+assert.match(script, /Frame 03 · Image Score/);
+assert.match(script, /data-selection-result/);
+assert.match(script, /data-request-frame-order/);
 assert.match(script, /data-method-coverage/);
-assert.match(script, /Frame scores illustrate the selection rule/);
+assert.match(script, /SKIM-Zero[\s\S]*Preset Thresholds[\s\S]*SKIM-Adapt[\s\S]*Learned Per-step Thresholds/);
 assert.match(script, /data-method-visual="3" aria-label="Next request composition"/);
 assert.doesNotMatch(script, /data-method-visual="4"|method-repeat-layout|method-policy-chart/);
 for (const asset of ['rank-0.jpg', 'rank-1.jpg', 'rank-2.jpg', 'rank-3.jpg', 'rank-4.jpg',
@@ -115,6 +130,8 @@ assert.equal((methodSlide.match(/prst="isometricRightUp"/g) || []).length, 32);
 assert.match(script, /isometricRightUp/);
 assert.match(script, /data-figure-play/);
 assert.match(script, /data-figure-expand/);
+assert.match(script, /Playback position in seconds/);
+assert.match(script, /data-swoosh/);
 assert.doesNotMatch(script, /figure1-overview\.png/);
 assert.doesNotMatch(script, /paper-teaser/);
 for (const asset of ['nc.mp4', 'full.mp4', 'nc.jpg', 'full-cover.webp', 'grasp.jpg', 'place.jpg', 'request-log.json']) {
@@ -192,26 +209,46 @@ for (const task of ['handoff','packing','desktop','bottles']) {
   });
 }
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
-assert.match(script, /class="experiment-playlist" aria-label="Recording playlist"/);
-assert.match(script, /data-playlist-position/);
-assert.match(script, /class="pixel-vessels replay-sim-pair"/);
-assert.match(script, /<p data-instruction><\/p>/);
+assert.doesNotMatch(script, /experiment-playlist|data-playlist-position|data-playlist-scroll/);
+assert.match(script, /\["libero-mug", "robocasa-fridge"\]\.map\(/);
+assert.equal(simulationCases['libero-mug'].label, 'LIBERO-PRO · Moka Pot');
+assert.equal(simulationCases['robocasa-fridge'].label, 'RoboCasa365 · Fridge Door');
+assert.match(script, /Request Latency/);
+assert.match(script, /robot: "AGIBOT G2"/);
+assert.match(script, /class="experiment-media replay-sim-pair"/);
+assert.match(script, /data-step-count/);
+assert.match(script, /data-instruction><\/h3>/);
 assert.match(script, /class="recording-speed"/);
 assert.match(script, /role="tabpanel"/);
 assert.match(script, /id="context" hidden/);
 assert.match(script, /class="button replay-play"/);
-assert.match(script, /class="replay-log-plot"/);
-assert.match(script, /data-request-replay/);
+assert.match(script, /class="robot-plot-head"/);
+assert.match(script, /data-difference hidden/);
+assert.match(script, /objects handled/);
+assert.doesNotMatch(script, /Full run /);
+assert.doesNotMatch(script, /data-request-replay|class="method-scroll"/);
+assert.match(script, /"glance",\s*"At a Glance",\s*"From multimodal history to a <em>compact decision state\.<\/em>"/);
+assert.match(script, /"method",\s*"Method",\s*"How SKIM <em>scores and selects<\/em> records\."/);
+assert.match(script, /<em>SKIM<\/em> in real-world and simulation tasks\./);
+assert.match(script, /<em>SKIM-Zero<\/em> vs\. Full History\./);
 assert.doesNotMatch(script, /Optional: tabletop action walkthrough|id="tabletop-canvas"/);
 assert.match(script, /class="replay-information-dialog"/);
-assert.match(script, />More information<\/button>/);
+assert.match(script, />Run details<\/button>/);
 assert.doesNotMatch(script, /<details class="replay-more"|<summary[^>]*>View request data/);
 assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
 assert.match(script, /class="wordmark" href="#top"/);
-assert.doesNotMatch(script, /aria-label="Project sections"/);
+assert.doesNotMatch(script, /content-nav|motion-toggle|Pause motion/);
+const contents = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0];
+assert.ok(contents, 'Missing section navigation');
+const targets = [...contents.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+assert.deepEqual(targets, ['paper', 'overview', 'paper-abstract', 'glance', 'method',
+  'experiments', 'robot-tasks', 'simulation-tasks', 'results', 'citation']);
+for (const id of targets) {
+  assert.ok((html + script).includes(`id="${id}"`), `Missing navigation target #${id}`);
+}
 assert.match(script, /id="citation"/);
-assert.doesNotMatch(script, /At a Glance|id="conclusion"/i);
+assert.doesNotMatch(script, /id="conclusion"/i);
 for (const section of ['glance', 'method', 'experiments', 'context', 'results']) {
   assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);
 }

@@ -1,22 +1,18 @@
-import { requestDemoMarkup } from './request-demo';
-import { methodProcessMarkup } from './method-process';
+import { methodProcessMarkup, mountMethodProcess } from './method-process';
 import { methodFigureMarkup, mountMethodFigure } from './method-figure';
 import './method-figure.css';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
-import { simulationResultsMarkup, simulationSummary } from './simulation-results';
+import { resultsMarkup, mountResults } from './simulation-results';
 import './styles.css';
 import { createSiteMotion } from './site-motion';
-import { mountSectionOpeners } from './section-openers';
+import { mountSectionNavigation, sectionHeading } from './section-openers';
 import { mountEnterMotion } from './enter-motion';
 import './theme.css';
+import './section-openers.css';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Missing #app root element.');
 
-const groups: { title: string; numbers: string[][]; note?: string }[] = [
-  simulationSummary,
-  { title: 'Real world', numbers: [['−71.9%', 'Input tokens'], ['−52.5%', 'Latency'], ['+15.3 pp', 'Success rate change']] },
-];
 const comparisons = {
   tokens: { label: 'Input tokens', values: [20.1, 4.3], unit: 'M', reduction: '78.6%' },
   latency: { label: 'Latency', values: [81.7, 20.2], unit: ' min', reduction: '75.3%' },
@@ -24,32 +20,13 @@ const comparisons = {
 type Metric = keyof typeof comparisons;
 
 root.innerHTML = `
-  <header class="content-nav"><div class="shell header">
-    <a class="wordmark" href="#top">SKIM<span>.</span></a>
-    <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
-  </div></header>
   <section class="shell section" id="glance" aria-labelledby="glance-title">
-    <header class="section-head"><p class="eyebrow">Abstraction · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
-    ${requestDemoMarkup}
-  </section>
-  <section class="shell section" id="method" aria-labelledby="method-title">
-    <header class="section-head">
-      <p class="eyebrow">Method</p>
-      <h2 id="method-title">Selective context for long-horizon manipulation.</h2>
-      <p class="section-intro">Trace how SKIM filters multimodal history, restores selected records in order, and rebuilds the next request.</p>
-    </header>
+    ${sectionHeading('glance', 'At a Glance', 'From multimodal history to a <em>compact decision state.</em>')}
     ${methodFigureMarkup}
-    <section class="method-example" aria-labelledby="method-example-heading">
-      <header class="method-example-heading">
-        <h3 id="method-example-heading">Explore scoring and selection</h3>
-        <p>See how SKIM scores records, applies coverage, and rebuilds the next request.</p>
-      </header>
-      ${methodProcessMarkup}
-    </section>
-    <div class="method-policy" aria-label="Retention policies">
-      <p><strong>SKIM-Zero</strong><span>Uses a preset coverage threshold.</span></p>
-      <p><strong>SKIM-Adapt</strong><span>Adjusts the coverage threshold by task stage.</span></p>
-    </div>
+  </section>
+  <section class="shell section section-tint" id="method" aria-labelledby="method-title">
+    ${sectionHeading('method', 'Method', 'How SKIM <em>scores and selects</em> records.')}
+    ${methodProcessMarkup}
   </section>
   ${experimentPlayerMarkup}
   <section class="shell section" id="context" hidden>
@@ -65,29 +42,18 @@ root.innerHTML = `
       <div id="comparison" aria-live="polite"></div>
     </div>
   </section>
-  <section class="shell section" id="results">
-    <header class="section-head">
-      <p class="eyebrow">Results</p><h2>Less context, higher task success.</h2>
-      <p class="section-intro">Simulation across LIBERO-PRO and RoboCasa365, plus real-world evaluation from Section IV of the paper.</p>
-    </header>
-    <div class="grid two">${groups.map(group => `
-      <article class="panel results"><h3>${group.title}</h3>
-        <dl>${group.numbers.map(([value, label]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-        ${group.note ? `<p>${group.note}</p>` : ''}
-      </article>`).join('')}
-    </div>
-    ${simulationResultsMarkup}
-    <details class="paper-results"><summary>Adaptive retention · Paper Table II</summary>
-      <p>On in-distribution LIBERO-10 tasks, SKIM-Adapt matches the high-coverage preset at 100% success (331.57k → 277.54k input tokens; 234.13 → 174.34 s). Out of distribution, average success is 3.71 percentage points lower (66.67% to 62.96%), with 287.96k → 255.54k input tokens and 250.25 → 241.91 s.</p>
-    </details>
+  ${resultsMarkup}
+  <section class="shell section citation" id="citation" aria-labelledby="citation-title">
+    <h2 id="citation-title">BibTeX</h2>
+    <p>Camera-ready citation pending.</p>
   </section>
-  <div class="shell citation" id="citation"><h3>BibTeX</h3><p>Camera-ready citation pending.</p></div>
   <footer class="shell footer"><a class="wordmark" href="#top">SKIM<span>.</span></a><a href="#top">Back to top ↑</a></footer>
 `;
 
 createSiteMotion(root);
+mountSectionNavigation();
 mountMethodFigure(root);
-mountSectionOpeners(root);
+mountMethodProcess(root);
 mountEnterMotion(root);
 
 const comparison = root.querySelector<HTMLDivElement>('#comparison')!;
@@ -109,12 +75,14 @@ metricButtons.forEach(button => button.addEventListener('click', () => {
 }));
 
 const revealExperiment = mountExperimentPlayer(root, revealContentFragment);
+const revealResults = mountResults(root);
 renderComparison('tokens');
 
 // The static page can receive a fragment before the interactive sections mount.
 function revealContentFragment() {
   const fragment = location.hash.slice(1);
   revealExperiment(fragment);
+  revealResults(fragment);
   const target = document.getElementById(fragment);
   if (!target || !root?.contains(target)) return;
   const information = target.closest<HTMLDialogElement>('.replay-information-dialog');

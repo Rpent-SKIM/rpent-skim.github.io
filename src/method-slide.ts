@@ -150,6 +150,21 @@ function shapeStyle(spPr: Element | null, defs: SVGElement, uid: string) {
   return result;
 }
 
+// Draw the two quadratic edges up to the moving tip. At 1 this is the slide's complete swoosh.
+export function swooshPath(w: number, h: number, body: number, end: number, p: number) {
+  const edge = (cx: number, cy: number, y: number) => {
+    const x1 = p * cx, y1 = h + p * (cy - h);
+    return [x1, y1, 2 * (1 - p) * x1 + p * p * (w - end), y1 * (1 - p) + p * (cy + p * (y - cy))];
+  };
+  const [x1, y1, ax, ay] = edge(.24 * w, .16 * body, body / 2);
+  const [x2, y2, bx, by] = edge(.31 * w, 1.14 * body, 1.5 * body);
+  const theta = Math.atan2((body - h) * (1 - p), .275 * w * (1 - p) + (w - end - .275 * w) * p);
+  const c = Math.cos(theta), s = Math.sin(theta), k = Math.sqrt(p);
+  const offset = end * Math.tan(Math.PI / 30);
+  const x = (ax + bx) / 2, y = (ay + by) / 2 + offset * p, half = (body + offset) * k;
+  return `M0 ${h} Q${x1} ${y1} ${ax} ${ay} L${x+s*half} ${y-c*half} ${x+c*end*k} ${y+s*end*k} ${x-s*half} ${y+c*half} ${bx} ${by} Q${x2} ${y2} 0 ${h}Z`;
+}
+
 function drawGeometry(node: Element, bounds: Bounds, style: Record<string, string>) {
   const geom = direct(direct(node, NS.presentation, 'spPr'), NS.drawing, 'prstGeom');
   const type = geom?.getAttribute('prst') ?? 'rect';
@@ -174,8 +189,9 @@ function drawGeometry(node: Element, bounds: Bounds, style: Record<string, strin
   if (type === 'swooshArrow') {
     const body = min * adj('adj1', .25);
     const end = min * adj('adj2', .25);
-    const tip = body / 2 + end * Math.tan(Math.PI / 30);
-    return path(`M0 ${h} Q${w*.24} ${body*.16} ${w-end} ${body/2} V0 L${w} ${tip+body/2} ${w-end} ${2*tip+body} V${1.5*body} Q${w*.31} ${1.14*body} 0 ${h}Z`);
+    const arrow = path(swooshPath(w, h, body, end, 1));
+    arrow.setAttribute('data-swoosh', [w, h, body, end].join(' '));
+    return arrow;
   }
   if (type === 'round2SameRect') {
     const r = min * adj('adj1', .16667);

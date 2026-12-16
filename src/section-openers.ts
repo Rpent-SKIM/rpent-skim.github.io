@@ -1,39 +1,48 @@
-/* Section openers: the section name sits in a pinned side column on wide screens (on top on narrow ones),
-   with a short progress line for how far you are through that section. The question becomes the first
-   line of the section's content, at reading size. */
-import './section-openers.css';
+// The title can include inline emphasis for the key phrase in each chapter.
+export function sectionHeading(id: string, label: string, title: string, intro?: string) {
+  return `<header class="section-head">
+    <p class="eyebrow">${label}</p>
+    <h2 id="${id}-title">${title}</h2>${intro ? `<p class="section-intro">${intro}</p>` : ''}
+  </header>`;
+}
 
-const esc = (text: string) => text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+export function mountSectionNavigation() {
+  const nav = document.querySelector<HTMLElement>('.section-nav')!;
+  const items = [...nav.querySelectorAll('a')].map(link => ({
+    link, target: document.getElementById(link.hash.slice(1))!,
+  }));
+  const abstract = document.querySelector<HTMLDetailsElement>('#paper-abstract')!;
+  let current: HTMLAnchorElement | undefined;
 
-export function mountSectionOpeners(root: HTMLElement) {
-  root.classList.add('openers-c');
-  const tracked: { section: HTMLElement; line: HTMLElement }[] = [];
-  root.querySelectorAll<HTMLElement>('.section-head').forEach(head => {
-    const section = head.closest<HTMLElement>('section');
-    const eyebrow = head.querySelector<HTMLElement>('.eyebrow');
-    const h2 = head.querySelector<HTMLElement>('h2');
-    if (!section || !h2) return;
-    const title = h2.textContent!.replace(/\s+/g, ' ').trim();
-    const [label, sub = ''] = eyebrow ? eyebrow.textContent!.split('·').map(part => part.trim()) : [title];
-    const side = document.createElement('div');
-    side.className = 'opener-side';
-    side.innerHTML = `<b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<i class="opener-track" aria-hidden="true"><i></i></i>`;
-    if (eyebrow) eyebrow.replaceWith(side);
-    else { head.prepend(side); h2.classList.add('opener-hidden'); }
-    if (head.parentElement === section) section.classList.add('opener-grid');
-    tracked.push({ section, line: side.querySelector<HTMLElement>('.opener-track > i')! });
-  });
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    for (const { section, line } of tracked) {
-      const r = section.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight * .35 - r.top) / Math.max(1, r.height - innerHeight * .5)));
-      line.style.transform = `scaleY(${p.toFixed(4)})`;
+  function update() {
+    const inIntro = items[0].target.getBoundingClientRect().top > 1;
+    if (nav.hidden !== inIntro) nav.hidden = inIntro;
+    if (inIntro) return;
+
+    // Keep the section heading active until its first subsection reaches the reading line.
+    const line = Math.min(116, innerHeight * .25);
+    let active = items[0];
+    for (const item of items) {
+      if (item.target.getBoundingClientRect().top > line) break;
+      active = item;
     }
-  };
-  const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
-  addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', schedule);
+    // The short citation can never scroll all the way to the top.
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+      const atResults = location.hash === '#results' && document.getElementById('results')!.getBoundingClientRect().top >= -1;
+      if (!atResults) active = items[items.length - 1];
+    }
+    if (current === active.link) return;
+    current?.removeAttribute('aria-current');
+    current = active.link;
+    current.setAttribute('aria-current', 'location');
+  }
+
+  nav.querySelector('a[href="#paper-abstract"]')!.addEventListener('click', () => {
+    abstract.open = true;
+  });
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('hashchange', update);
+  new ResizeObserver(update).observe(document.body);
   update();
 }

@@ -4,7 +4,6 @@
 :where(#app) .replay-head .eyebrow { margin-bottom: 6px; }
 :where(#app) .replay-tag, :where(#app) .replay-scrub label, :where(#app) .replay-frames b { font: 500 13.5px/1.4 var(--mono); }
 :where(#app) .replay-tag { color: var(--muted); }
-:where(#app) .pixel-vessel video { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--night); border-radius: 10px; border: 1px solid var(--line); object-fit: contain; }
 :where(#app) .replay-history { margin-top: 25px; }
 :where(#app) .replay-frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); gap: 9px; }
 :where(#app) .replay-frames button { display: grid; text-align: left; gap: 6px; color: var(--ink); background: var(--night); border: 1px solid var(--line-strong); border-radius: 9px; padding: 5px; overflow: hidden; font-size: 13.5px; }

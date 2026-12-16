@@ -2,8 +2,7 @@
 export function mountEnterMotion(root: HTMLElement) {
   if (typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const groups: [string, string][] = [
-    ['.request-demo', 'rise'],
-    ['.method-policy', 'rise'],
+    ['.method-process', 'rise'],
     ['.experiment-workspace', 'rise'],
     ['.simulation-results', 'rise'],
     ['.paper-results', 'rise'],

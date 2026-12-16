@@ -1,6 +1,4 @@
 import './motion.css';
-import { mountMethodProcess } from './method-process';
-import { mountRequestDemo } from './request-demo';
 
 export type SceneImage = { full: string; thumbnail: string };
 type Draw = (time: number, delta: number) => void;
@@ -11,9 +9,7 @@ const smooth = (value: number) => { const t = clamp(value); return t * t * (3 - 
 
 function createMotionRuntime(root: HTMLElement) {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const button = root.querySelector<HTMLButtonElement>('#motion-toggle')!;
   const watched = new Map<Element, { draw: Draw; visible: boolean }>();
-  let userPaused = false;
   let request = 0;
   let previous = 0;
   let time = 0;
@@ -27,13 +23,10 @@ function createMotionRuntime(root: HTMLElement) {
     watched.forEach(item => { if (item.visible) item.draw(time, paused() ? 0 : delta); });
     if (!paused() && [...watched.values()].some(item => item.visible)) request = requestAnimationFrame(tick);
   }
-  function paused() { return userPaused || preference.matches || document.hidden || !observer; }
+  function paused() { return preference.matches || document.hidden || !observer; }
   function refresh() { if (!request) { previous = 0; request = requestAnimationFrame(tick); } }
   function updatePreference() {
     root.dataset.motion = paused() ? 'paused' : 'running';
-    button.textContent = userPaused ? 'Resume motion' : preference.matches || !observer ? 'Motion reduced' : 'Pause motion';
-    button.setAttribute('aria-pressed', String(userPaused || preference.matches || !observer));
-    button.disabled = preference.matches || !observer;
     refresh();
   }
   const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
@@ -43,7 +36,6 @@ function createMotionRuntime(root: HTMLElement) {
     });
     refresh();
   }, { rootMargin: '60px 0px' });
-  button.addEventListener('click', () => { userPaused = !userPaused; updatePreference(); });
   preference.addEventListener?.('change', updatePreference);
   document.addEventListener('visibilitychange', updatePreference);
   updatePreference();
@@ -144,16 +136,12 @@ function createReveals(root: HTMLElement, motion: MotionRuntime) {
   }), { threshold: .16 });
   root.querySelectorAll<HTMLElement>('.section-head h2, .results').forEach(element => {
     if (element.matches('h2')) {
-      const sentences = element.textContent!.match(/[^.]+\.?/g) ?? [];
-      element.textContent = '';
-      sentences.forEach((sentence, index) => {
-        const line = document.createElement('span');
-        line.className = 'reveal-line';
-        const text = document.createElement('span');
-        text.textContent = sentence.trim() + ' ';
-        text.style.setProperty('--line-index', String(index));
-        line.append(text); element.append(line);
-      });
+      const line = document.createElement('span');
+      line.className = 'reveal-line';
+      const text = document.createElement('span');
+      text.append(...element.childNodes);
+      line.append(text);
+      element.append(line);
     }
     element.classList.add('scroll-reveal');
     observer.observe(element);
@@ -162,8 +150,6 @@ function createReveals(root: HTMLElement, motion: MotionRuntime) {
 
 export function createSiteMotion(root: HTMLElement) {
   const motion = createMotionRuntime(root);
-  mountRequestDemo(root, motion);
   createGlyphs(root, motion);
-  mountMethodProcess(root);
   createReveals(root, motion);
 }
