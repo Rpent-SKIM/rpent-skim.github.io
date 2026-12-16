@@ -92,8 +92,9 @@ button { font: inherit; color: inherit; }
 .hero h1 { margin: 0; display: grid; gap: 24px; justify-items: center; }
 .hero .h-main { font: 600 clamp(44px, 6.6vw, 104px)/1.02 var(--display); letter-spacing: -.045em; color: #16161e; }
 .hero .h-sub { max-width: 30ch; font: 400 clamp(19px, 2.1vw, 28px)/1.35 var(--body); letter-spacing: -.01em; color: #4a4c5c; text-wrap: balance; }
-.authors { margin: 0; font: 500 clamp(18px, 1.6vw, 22px)/1.4 var(--body); color: #16161e; }
-.affil { margin: -14px 0 0; font: 400 14px/1.6 var(--body); color: #6a6c7a; }
+.authors { width: min(100%, 1040px); margin: 0; color: #16161e; font: 500 clamp(15px, 1.15vw, 18px)/1.7 var(--body); text-align: center; }
+.author-name { display: inline-block; white-space: nowrap; }
+.author-name sup { position: relative; top: -.28em; margin-left: 1px; color: #6a6c7a; font-size: .68em; line-height: 0; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .links a, .links span {
   display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #c9c5bb; border-radius: 99px;
@@ -107,24 +108,57 @@ button { font: inherit; color: inherit; }
 .links small { font-size: 11px; color: #9a9ca8; letter-spacing: .08em; }
 .paper-abstract {
   width: min(850px, 100%);
-  display: grid;
-  gap: 12px;
+  justify-self: stretch;
+  margin-inline: auto;
   padding-top: 24px;
   border-top: 1px solid #d7d3c9;
-  text-align: left;
 }
-.paper-abstract h2 {
-  margin: 0;
-  color: #0b7a69;
-  font: 500 12px/1.3 var(--mono);
-  letter-spacing: .18em;
-  text-transform: uppercase;
+.paper-abstract > summary {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px;
+  border: 1px solid #c9c5bb;
+  border-radius: 999px;
+  color: #292a31;
+  background: #fbfaf7;
+  cursor: pointer;
+  list-style: none;
+  font: 600 13px/1.3 var(--body);
+  transition: border-color .2s, color .2s, background .2s;
 }
-.paper-abstract p {
+.paper-abstract > summary::-webkit-details-marker { display: none; }
+.paper-abstract > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(135deg);
+  transition: transform .2s ease;
+}
+.paper-abstract[open] > summary::after { transform: translateY(2px) rotate(-45deg); }
+.paper-abstract > summary:hover { border-color: #0b7a69; color: #0b7a69; }
+.paper-abstract > summary:focus-visible { outline: 2px solid #0b7a69; outline-offset: 3px; }
+.paper-abstract-content {
+  height: clamp(240px, 46svh, 540px);
+  margin-top: 14px;
+  padding: clamp(15px, 2vw, 23px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #d7d3c9;
+  border-radius: 14px;
+  background: #fbfaf7;
+  scrollbar-color: #a9a69d transparent;
+}
+.paper-abstract-content p {
   margin: 0;
   color: #4a4c5c;
   font: 400 clamp(15px, 1.12vw, 17px)/1.72 var(--body);
-  text-wrap: pretty;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
 }
 /* the fixed mark turns dark once the light page is under it */
 .mark { transition: color .3s; }
@@ -142,7 +176,7 @@ button { font: inherit; color: inherit; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=e18866486ac6">
+<link rel="stylesheet" href="./site-content/content.css?v=0700528ff859">
 </head>
 <body>
 
@@ -196,12 +230,33 @@ button { font: inherit; color: inherit; }
   <section class="hero" id="paper">
     <div class="wrap">
       <h1><span class="h-main">Selection,<br> Not Compression</span><span class="h-sub">Adaptive Context Management for Long-Horizon Robotic Manipulation</span></h1>
-      <p class="authors">Anonymous Authors</p>
-      <p class="affil">Author names and affiliations are omitted for anonymous review.</p>
-      <section class="paper-abstract" aria-labelledby="paper-abstract-title">
-        <h2 id="paper-abstract-title">Abstract</h2>
-        <p>Embodied agents powered by foundation models have become a mainstream paradigm for generalizable robotic manipulation. However, long-horizon manipulation accumulates redundant multimodal context, causing prohibitive token costs, high latency, and degraded task performance. Existing context management methods for LLM agents rely on compression to preserve broad history for open-ended future requests. In contrast, embodied agents execute a fixed physical task requiring only sparse task-critical cues, for which summarization incurs unnecessary latency and information distortion. To this end, we introduce Selective Key Information Management (SKIM), an adaptive framework that constructs compact decision states for frozen embodied agents. Rather than compressing full trajectories, SKIM independently scores visual observations, textual plans, action feedback, and experience memory to select key records via cumulative score coverage thresholds. To translate token savings into wall-clock speedups, it anchors static instructions before dynamic history to sustain prefix KV cache reuse while compactly serializing retained records. Beyond a training-free core, a lightweight reinforcement learning policy further adjusts these thresholds at each step across tasks and critical execution stages. Empirically, SKIM reduces input tokens by 52.4% and latency by 24.4% while improving average success rates by 8.3 percentage points on long-horizon simulation tasks and by 15.3 percentage points in the real-world evaluation, with 71.9% fewer tokens and 52.5% lower latency, demonstrating efficient and scalable long-horizon manipulation.</p>
-      </section>
+      <details class="paper-abstract" id="paper-abstract">
+        <summary aria-controls="paper-abstract-text">Abstract</summary>
+        <div class="paper-abstract-content" id="paper-abstract-text" tabindex="0" aria-label="Abstract text">
+          <p>Embodied agents powered by foundation models have become a mainstream paradigm for generalizable robotic manipulation. However, long-horizon manipulation accumulates redundant multimodal context, causing prohibitive token costs, high latency, and degraded task performance. Existing context management methods for LLM agents rely on compression to preserve broad history for open-ended future requests. In contrast, embodied agents execute a fixed physical task requiring only sparse task-critical cues, for which summarization incurs unnecessary latency and information distortion. To this end, we introduce Selective Key Information Management (SKIM), an adaptive framework that constructs compact decision states for frozen embodied agents. Rather than compressing full trajectories, SKIM independently scores visual observations, textual plans, action feedback, and experience memory to select key records via cumulative score coverage thresholds. To translate token savings into wall-clock speedups, it anchors static instructions before dynamic history to sustain prefix KV cache reuse while compactly serializing retained records. Beyond a training-free core, a lightweight reinforcement learning policy further adjusts these thresholds at each step across tasks and critical execution stages. Empirically, SKIM reduces input tokens by 52.4% and latency by 24.4% while improving average success rates by 8.3 percentage points on long-horizon simulation tasks and by 15.3 percentage points in the real-world evaluation, with 71.9% fewer tokens and 52.5% lower latency, demonstrating efficient and scalable long-horizon manipulation.</p>
+        </div>
+      </details>
+      <p class="authors" aria-label="Authors">
+        <span class="author-name">Jiaji Rao<sup>1</sup></span>,
+        <span class="author-name">Shengbang Liu<sup>2</sup></span>,
+        <span class="author-name">Yixian Zhang<sup>1</sup></span>,
+        <span class="author-name">Xinyu Shi<sup>3</sup></span>,
+        <span class="author-name">Chang Ge<sup>2</sup></span>,
+        <span class="author-name">Yuyang Yan<sup>4</sup></span>,
+        <span class="author-name">Yufan Chen<sup>5</sup></span>,
+        <span class="author-name">Zhilong Wan<sup>1</sup></span>,
+        <span class="author-name">Wenbo Li<sup>6</sup></span>,
+        <span class="author-name">Wenhao Tang<sup>1</sup></span>,
+        <span class="author-name">Yang Zhao<sup>7</sup></span>,
+        <span class="author-name">Gongyue Teng<sup>1</sup></span>,
+        <span class="author-name">Feng Gao<sup>8</sup></span>,
+        <span class="author-name">Ziyu Xiong<sup>9</sup></span>,
+        <span class="author-name">Guanghui Ren<sup>9</sup></span>,
+        <span class="author-name">Maoqing Yao<sup>9</sup></span>,
+        <span class="author-name">Yu Wang<sup>1</sup></span>,
+        <span class="author-name">Wenbo Ding<sup>1</sup></span>,
+        <span class="author-name">Chao Yu<sup>1</sup></span>
+      </p>
       <div class="links">
         <a href="https://openreview.net/forum?id=xPQnXaSFFe" target="_blank" rel="noopener">Paper</a>
         <a class="ghost" href="#citation">BibTeX</a>
@@ -774,6 +829,6 @@ button { font: inherit; color: inherit; }
 })();
 </script>
 
-<script type="module" src="./site-content/content.js?v=6ac006c5fc81"></script>
+<script type="module" src="./site-content/content.js?v=1a5cee47ef30"></script>
 </body>
 </html>

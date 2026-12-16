@@ -5,7 +5,6 @@ const stages = [
   ['Score', 'Score records within each modality.', 'This image example gives frame 03 a relevance score of 0.90 and a novelty score of 0.70. Their equal-weight mean is 0.80.'],
   ['Select', 'Stop when cumulative coverage reaches ρ.', 'This example isolates image selection. SKIM applies the same coverage rule separately to each modality. Adjust ρ to see which frames enter the request.'],
   ['Render', 'Rebuild the next request in time order.', 'Keep the stable prefix first, restore selected records to their original order, then append the full current observation.'],
-  ['Repeat', 'Feed the action result back into history.', 'The agent acts on the compact request. The illustrative policy trace raises retention during recovery, then returns to routine levels.'],
 ] as const;
 
 const scores = [{id:1,value:.43},{id:2,value:.88},{id:3,value:.80},{id:4,value:.17},{id:5,value:.78}];
@@ -13,17 +12,9 @@ const ranked = [...scores].sort((a,b)=>b.value-a.value);
 const total = scores.reduce((sum,item)=>sum+item.value,0);
 const asset = (name:string) => './assets/method-robot/'+name;
 const two = (n:number) => String(n).padStart(2,'0');
+const stepCounter = (index: number) => two(index + 1) + ' / ' + two(stages.length);
 const historyFrames = scores.map((item,index) => '<figure class="method-history-frame" style="--order:'+index+'"><img src="'+asset('rank-'+(item.id-1)+'.jpg')+'" width="258" height="142" loading="lazy" decoding="async" alt="Frame '+two(item.id)+' from the robot recording"><figcaption><b>Frame '+two(item.id)+'</b></figcaption></figure>').join('');
 const rankedFrames = ranked.map((item,index) => '<figure class="method-rank-card" data-image-id="'+item.id+'"><small>'+two(index+1)+' · frame '+two(item.id)+'</small><img src="'+asset('rank-'+(item.id-1)+'.jpg')+'" width="258" height="142" loading="lazy" decoding="async" alt="Frame '+two(item.id)+' in score order"><figcaption><b>'+item.value.toFixed(2)+'</b><small data-selection-mark></small></figcaption></figure>').join('');
-const policyValues = [34,36,32,36,89,90,84,65,39,35,34,33];
-const policyLine = policyValues.map((v,i)=>(32+i*47)+','+(148-v*1.12)).join(' ');
-const policyPoints = policyValues.map((v,i)=>'<circle cx="'+(32+i*47)+'" cy="'+(148-v*1.12)+'" r="3" class="method-policy-point"></circle>').join('');
-const policyStacks = policyValues.map((v,i)=>{
-  const keep = Math.max(1, ranked.findIndex((_,index)=>
-    ranked.slice(0,index+1).reduce((sum,row)=>sum+row.value,0)/total>=v/100)+1);
-  const x=55+i*42;
-  return [0,1,2,3,4].filter(n=>n<keep).map(n=>'<rect x="'+x+'" y="'+(195-n*6)+'" width="18" height="4" rx="2" class="method-policy-stack"'+(v>=80?' data-high-retention="true"':'')+'></rect>').join('');
-}).join('');
 const keptRecord = (item:{id:number,value:number}) =>
   '<li class="method-request-record" data-history-id="'+item.id+'" style="--order:'+item.id+'"><span class="method-request-frame-id">'+two(item.id)+'</span><img src="'+asset('rank-'+(item.id-1)+'.jpg')+'" width="92" height="51" alt="" aria-hidden="true"><small>IMAGE</small><strong>'+(
     item.id===2?'Grip begins':item.id===3?'Package placed':item.id===5?'Table check':'Image history'
@@ -36,7 +27,7 @@ export const methodProcessMarkup = [
 stages.map((stage,i)=>'<li><button type="button" data-method-step="'+i+'" aria-current="'+(i===0?'step':'false')+'"><span>'+two(i+1)+'</span>'+stage[0]+'</button></li>').join(''),
 '</ol></nav><div class="method-step-copy" aria-live="polite" aria-atomic="true"><h3 data-method-title>'+stages[0][1]+'</h3><p data-method-detail>'+stages[0][2]+'</p></div></div>',
 '<section class="method-process" data-method-process data-stage="0" aria-label="Illustrative SKIM method process">',
-'<header class="method-process-head"><span>DUAL-FRANKA · ARRANGE OBJECTS</span><span data-method-counter>01 / 05</span></header>',
+'<header class="method-process-head"><span>DUAL-FRANKA · ARRANGE OBJECTS</span><span data-method-counter>'+stepCounter(0)+'</span></header>',
 '<section class="method-visual" data-method-visual="0" aria-label="Mixed history"><header><strong>Image history</strong><small>Five frames · original time order</small></header><div class="method-history-frames">'+historyFrames+'</div>',
 '<div class="method-history-records"><article><small>TEXT PLAN</small><strong>Place the remaining items in the bin</strong></article><article><small>ACTION + RESULT</small><strong>grasp(item) → grip slipped</strong></article><article><small>EXPERIENCE</small><strong>Thin packages need a centered grip</strong></article></div></section>',
 '<section class="method-visual" data-method-visual="1" aria-label="Image relevance and novelty scores" hidden><div class="method-score-layout">',
@@ -59,22 +50,12 @@ stages.map((stage,i)=>'<li><button type="button" data-method-step="'+i+'" aria-c
 '<section class="method-request-history"><header><strong>Selected history · original time order</strong><small data-request-frame-order></small></header><ol data-selected-history></ol></section>',
 '<p class="method-request-context-label">Other illustrative history records</p><div class="method-request-context"><article><small>TEXT PLAN</small><strong>Place remaining items in the bin</strong></article><article><small>ACTION + RESULT</small><strong>grasp(item) → grip slipped</strong></article><article><small>EXPERIENCE</small><strong>Grip the thin package at its center</strong></article></div>',
 '<figure class="method-current-observation"><figcaption><span>Current observation</span><small>Appended last · not filtered with history</small></figcaption><img src="'+asset('now.jpg')+'" width="854" height="478" loading="lazy" decoding="async" alt="Current view of the items and robot arms"></figure></section>',
-'<section class="method-visual" hidden data-method-visual="4" aria-label="Adaptive retention and robot feedback"><div class="method-repeat-layout">',
-'<figure class="method-policy-chart"><header><strong>Retention policy</strong><small>Illustrative task stages</small></header><svg viewBox="0 0 560 200" role="img" aria-label="Illustrative adaptive threshold rises during recovery">',
-'<line x1="32" y1="148" x2="548" y2="148" class="method-chart-axis"></line><line x1="32" y1="28" x2="32" y2="148" class="method-chart-axis"></line>',
-'<line x1="32" y1="82" x2="548" y2="82" class="method-policy-fixed"></line><text x="34" y="75" class="method-chart-threshold-label">SKIM-Zero · preset ρ</text>',
-'<polyline points="'+policyLine+'" class="method-policy-adaptive"></polyline>'+policyPoints+
-'<text x="207" y="27" class="method-policy-event">Slip → recovery</text><text x="520" y="170" text-anchor="end" class="method-chart-axis-label">Task progress</text>'+policyStacks+
-'</svg><figcaption>Keep more history during recovery. Reduce retention after the task returns to routine.</figcaption></figure>',
-'<figure class="method-repeat-video"><video controls playsinline preload="none" poster="'+asset('late.jpg')+'"><source src="'+asset('end.webm')+'" type="video/webm">Video playback is unavailable.</video><figcaption><span>Robot feedback</span><strong>9 / 12 → 10 / 12 objects placed</strong></figcaption></figure></div>',
-'<div class="method-loop-result"><span aria-hidden="true">↩</span><strong>Action + result + new observation → next history</strong></div></section>',
-'<p class="method-process-note">Robot images and the video clip come from the recording. Frame scores, history records and policy trace are illustrative.</p></section></div></div>',
+'<p class="method-process-note">Images come from the robot recording. Frame scores and history records are illustrative.</p></section></div></div>',
 ].join('');
 
 export function mountMethodProcess(root: HTMLElement) {
   const host = root.querySelector<HTMLElement>('[data-method-scroll]')!;
   const get = (selector: string) => host.querySelector<HTMLElement>(selector)!;
-  const clip = host.querySelector('video');
   const process = get('[data-method-process]');
   const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-method-step]')];
   const visuals = [...host.querySelectorAll<HTMLElement>('[data-method-visual]')];
@@ -151,12 +132,11 @@ export function mountMethodProcess(root: HTMLElement) {
 
   function render(index:number) {
     if(index===previous)return;
-    if (index !== 4) clip?.pause();
     previous=index;
     process.dataset.stage=String(index);
     get('[data-method-title]').textContent=stages[index][1];
     get('[data-method-detail]').textContent=stages[index][2];
-    get('[data-method-counter]').textContent=two(index+1)+' / 05';
+    get('[data-method-counter]').textContent = stepCounter(index);
     visuals.forEach((visual,i)=>{
       visual.hidden=i!==index;
       visual.setAttribute('aria-hidden',String(i!==index));
@@ -170,7 +150,5 @@ export function mountMethodProcess(root: HTMLElement) {
 
   // The supplementary example is controlled locally, without pinning the page.
   buttons.forEach((button, index) => button.addEventListener('click', () => render(index)));
-  const example = host.closest('details');
-  example?.addEventListener('toggle', () => { if (!example.open) clip?.pause(); });
   render(0);
 }

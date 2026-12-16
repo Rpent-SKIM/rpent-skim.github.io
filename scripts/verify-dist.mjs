@@ -95,9 +95,10 @@ assert.match(script, /coverage-description/);
 assert.match(script, /same coverage rule separately to each modality/);
 assert.match(script, /data-method-coverage/);
 assert.match(script, /Frame scores illustrate the selection rule/);
-assert.match(script, /9 \/ 12 → 10 \/ 12 objects placed/);
+assert.match(script, /data-method-visual="3" aria-label="Next request composition"/);
+assert.doesNotMatch(script, /data-method-visual="4"|method-repeat-layout|method-policy-chart/);
 for (const asset of ['rank-0.jpg', 'rank-1.jpg', 'rank-2.jpg', 'rank-3.jpg', 'rank-4.jpg',
-  'focus.jpg', 'now.jpg', 'late.jpg', 'end.webm']) {
+  'focus.jpg', 'now.jpg']) {
   assert.ok(existsSync('assets/method-robot/' + asset), `Missing Method example asset ${asset}`);
 }
 assert.doesNotMatch(script, /Twenty screenshots from one LIBERO task appear in pixel frames/);
@@ -188,7 +189,8 @@ assert.match(script, />More information<\/button>/);
 assert.doesNotMatch(script, /<details class="replay-more"|<summary[^>]*>View request data/);
 assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
-assert.match(script, /href="#glance">Abstraction</);
+assert.match(script, /class="wordmark" href="#top"/);
+assert.doesNotMatch(script, /aria-label="Project sections"/);
 assert.match(script, /id="citation"/);
 assert.doesNotMatch(script, /At a Glance|id="conclusion"/i);
 for (const section of ['glance', 'method', 'experiments', 'context', 'results']) {
