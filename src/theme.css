@@ -1,27 +1,27 @@
-/* Blue-grey page (#dbe1e6) with plum (#5f3e54) accents, and shared comparison colors. */
+/* Light green page (#bad797) with burgundy (#670626) accents, and shared comparison colors. */
 
 body #app {
   color-scheme: light;
   --paper: var(--sheet);
   --night: var(--paper);
   --deep: var(--wash);
-  --tile: #f2f4f6;
-  --panel-raised: #c9d1d8;
+  --tile: #f1f6ea;
+  --panel-raised: #a6c582;
   --ink: var(--navy);
-  --dim: #57525c;
-  --muted: #57525c;
-  --faint: #5f5a65;
+  --dim: #463a3c;
+  --muted: #463a3c;
+  --faint: #4e4244;
   --time: var(--lagoon);
   --signal: var(--lagoon);
   --signal-soft: var(--jade);
-  --selected: #ece3e9;
+  --selected: #f4e3e6;
   --ok: var(--jade);
-  --miss: #5f5a65;
+  --miss: #4e4244;
   --line: var(--rule);
-  --line-strong: #97a3ae;
-  --full: #4f6576;
-  --skim: #5f3e54;
-  --backdrop: #1e1820a6;
+  --line-strong: #86a467;
+  --full: #3e4c35;
+  --skim: #670626;
+  --backdrop: #1f0a10a6;
   --headline: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
   --display: 'Inter Tight', Inter, system-ui, sans-serif;
   color: var(--ink);

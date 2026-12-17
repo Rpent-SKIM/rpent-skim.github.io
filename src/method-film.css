@@ -28,7 +28,7 @@
   color: var(--muted);
 }
 #app .mf-chapters button span { font: 500 .8em var(--mono); opacity: .78; }
-#app .mf-chapters button[aria-current] { color: var(--signal); background: #ece3e9; box-shadow: inset 0 -3px var(--signal); }
+#app .mf-chapters button[aria-current] { color: var(--signal); background: #f4e3e6; box-shadow: inset 0 -3px var(--signal); }
 #app .mf-stage { position: relative; display: grid; place-items: center; min-height: 0; }
 #app .mf-window { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; user-select: none; }
 #app .mf-window video { display: block; width: 100%; height: 100%; object-fit: contain; }
