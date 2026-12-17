@@ -64,7 +64,7 @@ writeFileSync(target, `<!doctype html>
 <main id="app"><p class="eyebrow">METHOD</p><h1>从完整历史到<em>下一步动作</em></h1>
 <p class="intro">完整观看 Method 流程，或点击章节直达关键步骤。</p></main>
 <p class="offline-note">原片 00:43.900–01:52.833 · 1920 × 1080 · 60 fps · 无声
-<span>章节跳转 / 逐帧 , . / 2× 放大拖拽</span></p>
+<span>阶段导航 / 静音自动播放</span></p>
 <script type="application/json" id="offline-media">${JSON.stringify(media)}</script>
 <script>${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 console.log(target + '\n' + (Buffer.byteLength(readFileSync(target)) / 1024 / 1024).toFixed(1) + ' MB · self-contained');
