@@ -3,7 +3,7 @@
   "id": "libero-po-4",
   "benchmark": "LIBERO-PRO",
   "paradigm": "Policy Orchestration",
-  "label": "Object · Task 7",
+  "label": "Object · Task 7 · Seed 2",
   "instruction": "Pick the butter and place it in the basket",
   "speed": 6,
   "requests": [
@@ -20,10 +20,30 @@
   ]
  },
  {
+  "id": "libero-po-5",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Policy Orchestration",
+  "label": "LIBERO-10 · Task 0 · Seed 2",
+  "instruction": "put both the cream cheese and the tomato sauce in the basket",
+  "speed": 6,
+  "requests": [
+   16,
+   17
+  ],
+  "tokens": [
+   581794,
+   338550
+  ],
+  "time": [
+   150.5,
+   142.4
+  ]
+ },
+ {
   "id": "libero-po-1",
   "benchmark": "LIBERO-PRO",
   "paradigm": "Policy Orchestration",
-  "label": "Spatial · Task 1",
+  "label": "Spatial · Task 1 · Seed 2",
   "instruction": "Pick the akita black bowl next to the cookie box and place it on the plate",
   "speed": 5,
   "requests": [
@@ -43,7 +63,7 @@
   "id": "libero-po-2",
   "benchmark": "LIBERO-PRO",
   "paradigm": "Policy Orchestration",
-  "label": "Object · Task 1",
+  "label": "Object · Task 1 · Seed 2",
   "instruction": "Pick the alphabet soup and place it in the basket",
   "speed": 8,
   "requests": [
@@ -63,7 +83,7 @@
   "id": "libero-po-3",
   "benchmark": "LIBERO-PRO",
   "paradigm": "Policy Orchestration",
-  "label": "Spatial · Task 9",
+  "label": "Spatial · Task 9 · Seed 2",
   "instruction": "Pick the akita black bowl on the stove and place it on the plate",
   "speed": 5,
   "requests": [
@@ -83,7 +103,7 @@
   "id": "libero-aap-4",
   "benchmark": "LIBERO-PRO",
   "paradigm": "Agent-as-Policy",
-  "label": "LIBERO-10 · Task 2",
+  "label": "LIBERO-10 · Task 2 · Seed 0",
   "instruction": "turn on the stove and put the pan on it",
   "speed": 8,
   "requests": [
@@ -100,330 +120,10 @@
   ]
  },
  {
-  "id": "libero-aap-1",
-  "benchmark": "LIBERO-PRO",
-  "paradigm": "Agent-as-Policy",
-  "label": "LIBERO-10 · Task 4",
-  "instruction": "put the yellow and white mug on the left plate and put the white mug on the right plate",
-  "speed": 36,
-  "requests": [
-   66,
-   36
-  ],
-  "tokens": [
-   5936764,
-   729103
-  ],
-  "time": [
-   659.7,
-   164.8
-  ]
- },
- {
-  "id": "libero-aap-2",
-  "benchmark": "LIBERO-PRO",
-  "paradigm": "Agent-as-Policy",
-  "label": "Spatial · Task 2",
-  "instruction": "Pick the akita black bowl next to the plate and place it on the plate",
-  "speed": 9,
-  "requests": [
-   40,
-   19
-  ],
-  "tokens": [
-   2224325,
-   330722
-  ],
-  "time": [
-   275.4,
-   69.9
-  ]
- },
- {
-  "id": "libero-aap-3",
-  "benchmark": "LIBERO-PRO",
-  "paradigm": "Agent-as-Policy",
-  "label": "Goal · Task 0",
-  "instruction": "open the bottom drawer of the cabinet",
-  "speed": 6,
-  "requests": [
-   21,
-   11
-  ],
-  "tokens": [
-   739155,
-   159450
-  ],
-  "time": [
-   138.2,
-   42.6
-  ]
- },
- {
-  "id": "libero-cap-4",
-  "benchmark": "LIBERO-PRO",
-  "paradigm": "Code-as-Policy",
-  "label": "LIBERO-10 · Task 3",
-  "instruction": "put the bottle in the bottom drawer of the cabinet and close it",
-  "speed": 13,
-  "requests": [
-   10,
-   10
-  ],
-  "tokens": [
-   347708,
-   248770
-  ],
-  "time": [
-   325.7,
-   286.3
-  ]
- },
- {
-  "id": "libero-cap-1",
-  "benchmark": "LIBERO-PRO",
-  "paradigm": "Code-as-Policy",
-  "label": "Goal (swap) · Task 6",
-  "instruction": "Put the cream cheese on the bowl",
-  "speed": 28,
-  "requests": [
-   22,
-   5
-  ],
-  "tokens": [
-   1262953,
-   119838
-  ],
-  "time": [
-   871.4,
-   92.0
-  ]
- },
- {
-  "id": "libero-cap-2",
-  "benchmark": "LIBERO-PRO",
-  "paradigm": "Code-as-Policy",
-  "label": "LIBERO-10 (swap) · Task 3",
-  "instruction": "put the black bowl in the bottom drawer of the cabinet and close it",
-  "speed": 18,
-  "requests": [
-   37,
-   15
-  ],
-  "tokens": [
-   3028195,
-   384720
-  ],
-  "time": [
-   981.2,
-   216.0
-  ]
- },
- {
-  "id": "libero-cap-3",
-  "benchmark": "LIBERO-PRO",
-  "paradigm": "Code-as-Policy",
-  "label": "Object (swap) · Task 9",
-  "instruction": "Pick the orange juice and place it in the basket",
-  "speed": 22,
-  "requests": [
-   14,
-   6
-  ],
-  "tokens": [
-   552582,
-   144042
-  ],
-  "time": [
-   460.2,
-   110.3
-  ]
- },
- {
-  "id": "robocasa-po-1",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Policy Orchestration",
-  "label": "Close Toaster Oven Door",
-  "instruction": "Close the toaster oven door.",
-  "speed": 7,
-  "requests": [
-   20,
-   13
-  ],
-  "tokens": [
-   220272,
-   124206
-  ],
-  "time": [
-   243.2,
-   134.6
-  ]
- },
- {
-  "id": "robocasa-aap-4",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Agent-as-Policy",
-  "label": "Get Toasted Bread",
-  "instruction": "Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",
-  "speed": 11,
-  "requests": [
-   40,
-   38
-  ],
-  "tokens": [
-   1085636,
-   680991
-  ],
-  "time": [
-   330.8,
-   288.5
-  ]
- },
- {
-  "id": "robocasa-aap-1",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Agent-as-Policy",
-  "label": "Navigate Kitchen",
-  "instruction": "Navigate to the fridge.",
-  "speed": 26,
-  "requests": [
-   44,
-   23
-  ],
-  "tokens": [
-   1372488,
-   384247
-  ],
-  "time": [
-   502.9,
-   162.5
-  ]
- },
- {
-  "id": "robocasa-aap-2",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Agent-as-Policy",
-  "label": "Pick Place Sink to Counter",
-  "instruction": "Pick the egg from the sink and place it on the plate located on the counter.",
-  "speed": 8,
-  "requests": [
-   33,
-   18
-  ],
-  "tokens": [
-   763214,
-   259450
-  ],
-  "time": [
-   170.7,
-   86.6
-  ]
- },
- {
-  "id": "robocasa-aap-3",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Agent-as-Policy",
-  "label": "Scrub Cutting Board",
-  "instruction": "Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
-  "speed": 13,
-  "requests": [
-   39,
-   32
-  ],
-  "tokens": [
-   1076567,
-   552713
-  ],
-  "time": [
-   349.8,
-   238.8
-  ]
- },
- {
-  "id": "robocasa-cap-4",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Code-as-Policy",
-  "label": "Close Fridge",
-  "instruction": "Close the fridge door.",
-  "speed": 5,
-  "requests": [
-   10,
-   8
-  ],
-  "tokens": [
-   294907,
-   217037
-  ],
-  "time": [
-   214.8,
-   148.7
-  ]
- },
- {
-  "id": "robocasa-cap-1",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Code-as-Policy",
-  "label": "Set Up Cutting Station",
-  "instruction": "Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.",
-  "speed": 20,
-  "requests": [
-   36,
-   6
-  ],
-  "tokens": [
-   1780979,
-   166426
-  ],
-  "time": [
-   1185.6,
-   287.7
-  ]
- },
- {
-  "id": "robocasa-cap-2",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Code-as-Policy",
-  "label": "Open Cabinet",
-  "instruction": "Open the cabinet door.",
-  "speed": 16,
-  "requests": [
-   14,
-   5
-  ],
-  "tokens": [
-   459119,
-   129568
-  ],
-  "time": [
-   770.9,
-   95.4
-  ]
- },
- {
-  "id": "robocasa-cap-3",
-  "benchmark": "RoboCasa365",
-  "paradigm": "Code-as-Policy",
-  "label": "Pre-Soak Pan",
-  "instruction": "Pick the pan and sponge and place them into the sink. Then turn on the water.",
-  "speed": 16,
-  "requests": [
-   13,
-   5
-  ],
-  "tokens": [
-   470581,
-   139575
-  ],
-  "time": [
-   690.3,
-   173.9
-  ]
- },
- {
   "id": "libero-aap-5",
   "benchmark": "LIBERO-PRO",
   "paradigm": "Agent-as-Policy",
-  "label": "Goal (swap) · Task 5",
+  "label": "Goal (Swap) · Task 5 · Seed 1",
   "instruction": "Push the plate to the front of the stove",
   "speed": 26,
   "requests": [
@@ -443,7 +143,7 @@
   "id": "libero-aap-6",
   "benchmark": "LIBERO-PRO",
   "paradigm": "Agent-as-Policy",
-  "label": "LIBERO-10 (swap) · Task 8",
+  "label": "LIBERO-10 (Swap) · Task 8 · Seed 0",
   "instruction": "put both moka pots on the stove",
   "speed": 31,
   "requests": [
@@ -460,23 +160,163 @@
   ]
  },
  {
-  "id": "libero-po-5",
+  "id": "libero-aap-1",
   "benchmark": "LIBERO-PRO",
-  "paradigm": "Policy Orchestration",
-  "label": "LIBERO-10 · Task 0",
-  "instruction": "put both the cream cheese and the tomato sauce in the basket",
-  "speed": 6,
+  "paradigm": "Agent-as-Policy",
+  "label": "LIBERO-10 · Task 4 · Seed 1",
+  "instruction": "put the yellow and white mug on the left plate and put the white mug on the right plate",
+  "speed": 36,
   "requests": [
-   16,
-   17
+   66,
+   36
   ],
   "tokens": [
-   581794,
-   338550
+   5936764,
+   729103
   ],
   "time": [
-   150.5,
-   142.4
+   659.7,
+   164.8
+  ]
+ },
+ {
+  "id": "libero-aap-2",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Agent-as-Policy",
+  "label": "Spatial · Task 2 · Seed 2",
+  "instruction": "Pick the akita black bowl next to the plate and place it on the plate",
+  "speed": 9,
+  "requests": [
+   40,
+   19
+  ],
+  "tokens": [
+   2224325,
+   330722
+  ],
+  "time": [
+   275.4,
+   69.9
+  ]
+ },
+ {
+  "id": "libero-aap-3",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Agent-as-Policy",
+  "label": "Goal · Task 0 · Seed 2",
+  "instruction": "open the bottom drawer of the cabinet",
+  "speed": 6,
+  "requests": [
+   21,
+   11
+  ],
+  "tokens": [
+   739155,
+   159450
+  ],
+  "time": [
+   138.2,
+   42.6
+  ]
+ },
+ {
+  "id": "libero-cap-4",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Code-as-Policy",
+  "label": "LIBERO-10 · Task 3 · Seed 1",
+  "instruction": "put the bottle in the bottom drawer of the cabinet and close it",
+  "speed": 13,
+  "requests": [
+   10,
+   10
+  ],
+  "tokens": [
+   347708,
+   248770
+  ],
+  "time": [
+   325.7,
+   286.3
+  ]
+ },
+ {
+  "id": "libero-cap-1",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Code-as-Policy",
+  "label": "Goal (Swap) · Task 6 · Seed 1",
+  "instruction": "Put the cream cheese on the bowl",
+  "speed": 28,
+  "requests": [
+   22,
+   5
+  ],
+  "tokens": [
+   1262953,
+   119838
+  ],
+  "time": [
+   871.4,
+   92.0
+  ]
+ },
+ {
+  "id": "libero-cap-2",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Code-as-Policy",
+  "label": "LIBERO-10 (Swap) · Task 3 · Seed 2",
+  "instruction": "put the black bowl in the bottom drawer of the cabinet and close it",
+  "speed": 18,
+  "requests": [
+   37,
+   15
+  ],
+  "tokens": [
+   3028195,
+   384720
+  ],
+  "time": [
+   981.2,
+   216.0
+  ]
+ },
+ {
+  "id": "libero-cap-3",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Code-as-Policy",
+  "label": "Object (Swap) · Task 9 · Seed 1",
+  "instruction": "Pick the orange juice and place it in the basket",
+  "speed": 22,
+  "requests": [
+   14,
+   6
+  ],
+  "tokens": [
+   552582,
+   144042
+  ],
+  "time": [
+   460.2,
+   110.3
+  ]
+ },
+ {
+  "id": "robocasa-po-1",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Policy Orchestration",
+  "label": "Close Toaster Oven Door · Seed 10",
+  "instruction": "Close the toaster oven door.",
+  "speed": 7,
+  "requests": [
+   20,
+   13
+  ],
+  "tokens": [
+   220272,
+   124206
+  ],
+  "time": [
+   243.2,
+   134.6
   ]
  },
  {
@@ -520,6 +360,86 @@
   ]
  },
  {
+  "id": "robocasa-aap-4",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Agent-as-Policy",
+  "label": "Get Toasted Bread · Seed 3",
+  "instruction": "Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",
+  "speed": 11,
+  "requests": [
+   40,
+   38
+  ],
+  "tokens": [
+   1085636,
+   680991
+  ],
+  "time": [
+   330.8,
+   288.5
+  ]
+ },
+ {
+  "id": "robocasa-aap-1",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Agent-as-Policy",
+  "label": "Navigate Kitchen · Seed 7",
+  "instruction": "Navigate to the fridge.",
+  "speed": 26,
+  "requests": [
+   44,
+   23
+  ],
+  "tokens": [
+   1372488,
+   384247
+  ],
+  "time": [
+   502.9,
+   162.5
+  ]
+ },
+ {
+  "id": "robocasa-aap-2",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Agent-as-Policy",
+  "label": "Pick Place Sink to Counter · Seed 9",
+  "instruction": "Pick the egg from the sink and place it on the plate located on the counter.",
+  "speed": 8,
+  "requests": [
+   33,
+   18
+  ],
+  "tokens": [
+   763214,
+   259450
+  ],
+  "time": [
+   170.7,
+   86.6
+  ]
+ },
+ {
+  "id": "robocasa-aap-3",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Agent-as-Policy",
+  "label": "Scrub Cutting Board · Seed 4",
+  "instruction": "Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
+  "speed": 13,
+  "requests": [
+   39,
+   32
+  ],
+  "tokens": [
+   1076567,
+   552713
+  ],
+  "time": [
+   349.8,
+   238.8
+  ]
+ },
+ {
   "id": "robocasa-cap-5",
   "benchmark": "RoboCasa365",
   "paradigm": "Code-as-Policy",
@@ -537,6 +457,86 @@
   "time": [
    561.2,
    427.2
+  ]
+ },
+ {
+  "id": "robocasa-cap-4",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Code-as-Policy",
+  "label": "Close Fridge · Seed 5",
+  "instruction": "Close the fridge door.",
+  "speed": 5,
+  "requests": [
+   10,
+   8
+  ],
+  "tokens": [
+   294907,
+   217037
+  ],
+  "time": [
+   214.8,
+   148.7
+  ]
+ },
+ {
+  "id": "robocasa-cap-1",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Code-as-Policy",
+  "label": "Set Up Cutting Station · Seed 2",
+  "instruction": "Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.",
+  "speed": 20,
+  "requests": [
+   36,
+   6
+  ],
+  "tokens": [
+   1780979,
+   166426
+  ],
+  "time": [
+   1185.6,
+   287.7
+  ]
+ },
+ {
+  "id": "robocasa-cap-2",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Code-as-Policy",
+  "label": "Open Cabinet · Seed 4",
+  "instruction": "Open the cabinet door.",
+  "speed": 16,
+  "requests": [
+   14,
+   5
+  ],
+  "tokens": [
+   459119,
+   129568
+  ],
+  "time": [
+   770.9,
+   95.4
+  ]
+ },
+ {
+  "id": "robocasa-cap-3",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Code-as-Policy",
+  "label": "Pre-Soak Pan · Seed 4",
+  "instruction": "Pick the pan and sponge and place them into the sink. Then turn on the water.",
+  "speed": 16,
+  "requests": [
+   13,
+   5
+  ],
+  "tokens": [
+   470581,
+   139575
+  ],
+  "time": [
+   690.3,
+   173.9
   ]
  }
 ]
