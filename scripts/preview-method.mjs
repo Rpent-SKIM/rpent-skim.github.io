@@ -6,8 +6,7 @@ import { fileURLToPath } from 'node:url';
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const target = resolve(process.argv[2] || resolve(repo, '../SKIM-Method-Replica.html'));
 const mediaDir = resolve(repo, 'assets/method-robot');
-const files = ['method-animation.mp4', 'method-poster.jpg', 'method-seek.jpg', 'now.jpg', 'focus.jpg',
-  ...Array.from({length: 5}, (_, n) => 'rank-' + n + '.jpg')];
+const files = ['method-animation.mp4', 'method-poster.jpg'];
 const media = Object.fromEntries(files.map(name => {
   const mime = name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg';
   return ['./assets/method-robot/' + name, 'data:' + mime + ';base64,' + readFileSync(resolve(mediaDir, name)).toString('base64')];
@@ -63,9 +62,9 @@ writeFileSync(target, `<!doctype html>
 <title>SKIM · Method 原片复刻</title><style>${style}\n${css}</style></head>
 <body><header class="offline-head"><a href="#">SKIM<span style="color:#b5533b">.</span></a><span>METHOD / LOCAL PREVIEW</span></header>
 <main id="app"><p class="eyebrow">METHOD</p><h1>从完整历史到<em>下一步动作</em></h1>
-<p class="intro">完整观看 Method 流程，或点击章节直达关键步骤。点击 Try it 调节评分和覆盖率。</p></main>
+<p class="intro">完整观看 Method 流程，或点击章节直达关键步骤。</p></main>
 <p class="offline-note">原片 00:43.900–01:52.833 · 1920 × 1080 · 60 fps · 无声
-<span>拖动进度 / 中英解说 / 逐帧 , . / 2× 放大拖拽</span></p>
+<span>章节跳转 / 逐帧 , . / 2× 放大拖拽</span></p>
 <script type="application/json" id="offline-media">${JSON.stringify(media)}</script>
 <script>${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 console.log(target + '\n' + (Buffer.byteLength(readFileSync(target)) / 1024 / 1024).toFixed(1) + ' MB · self-contained');

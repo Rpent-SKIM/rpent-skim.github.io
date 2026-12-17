@@ -93,33 +93,11 @@ for (const replay of simulations) {
 }
 assert.equal(simulationRequests, 478);
 assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
-assert.match(script, /data-method-process/);
 assert.match(script, /data-film-chapter/);
-for (const file of ['method-animation.mp4', 'method-poster.jpg', 'method-seek.jpg']) {
+assert.doesNotMatch(script, /data-film-scrub|mf-guide-row|data-mf-explore|data-method-process/);
+for (const file of ['method-animation.mp4', 'method-poster.jpg']) {
   const asset = 'assets/method-robot/' + file;
   assert.ok(script.includes(asset) && statSync(asset).size > 0, 'Missing animation asset ' + asset);
-}
-assert.match(script, /data-method-step/);
-assert.match(script, /Stable Prefix/);
-assert.match(script, /Dual-Franka/);
-assert.match(script, /Illustrative scores/);
-assert.match(script, /Task relevance/);
-assert.match(script, /Visual Observation Scoring/);
-assert.match(script, /Visual Novelty/);
-assert.match(script, /Cumulative Score Coverage/);
-assert.match(script, /Illustrative threshold/);
-assert.match(script, /method-relevance/);
-assert.match(script, /method-novelty/);
-assert.match(script, /Frame 03 · Image Score/);
-assert.match(script, /data-selection-result/);
-assert.match(script, /data-request-frame-order/);
-assert.match(script, /data-method-coverage/);
-assert.match(script, /SKIM-Zero[\s\S]*Preset Thresholds[\s\S]*SKIM-Adapt[\s\S]*Learned Per-step Thresholds/);
-assert.match(script, /data-method-visual="3" aria-label="Next request composition"/);
-assert.doesNotMatch(script, /data-method-visual="4"|method-repeat-layout|method-policy-chart/);
-for (const asset of ['rank-0.jpg', 'rank-1.jpg', 'rank-2.jpg', 'rank-3.jpg', 'rank-4.jpg',
-  'focus.jpg', 'now.jpg']) {
-  assert.ok(existsSync('assets/method-robot/' + asset), `Missing Method example asset ${asset}`);
 }
 assert.doesNotMatch(script, /Twenty screenshots from one LIBERO task appear in pixel frames/);
 assert.doesNotMatch(script, /context-compose|compose-replay/);
