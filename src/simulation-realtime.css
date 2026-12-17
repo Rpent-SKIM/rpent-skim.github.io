@@ -29,6 +29,17 @@
 /* Simulation frames are square: show the whole frame, not the real-robot 16:9 crop. */
 :where(#app) .realtime-pair video { aspect-ratio: 1; object-fit: contain; }
 :where(#app) .realtime-pair .robot-flags, :where(#app) .realtime-pair figcaption { z-index: 1; }
+/* State pill (Thinking / Acting) sits with the speed pill on the right; acting is filled with the run colour. */
+:where(#app) .realtime-pair .realtime-state { margin-left: auto; color: var(--muted); }
+:where(#app) .realtime-pair .realtime-state::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .4em; border-radius: 50%; border: 1.5px solid currentColor; vertical-align: .05em; box-sizing: border-box; animation: realtime-think 1.2s ease-in-out infinite; }
+:where(#app) .realtime-pair .realtime-state.is-acting { color: var(--tile); background: var(--run-color); }
+:where(#app) .realtime-pair .realtime-state.is-acting::before { background: currentColor; animation: none; }
+:where(#app) .realtime-pair .clip-end { margin-left: auto; }
+@container (max-width: 465px) {
+  :where(#app) .realtime-pair .realtime-state.is-acting { padding: 1px 5px; border-radius: 20px; }
+}
+@keyframes realtime-think { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { :where(#app) .realtime-pair .realtime-state::before { animation: none; } }
 :where(#app) .realtime-bar.is-done output::after { content: ' ✓'; }
 :where(#app) .realtime-stage .replay-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
 :where(#app) .realtime-stage .replay-scrub output { font: 500 13.5px/1.4 var(--mono); }

@@ -35,6 +35,7 @@ export const realtimePanelMarkup = `
           <figure class="replay-frame" style="--run-color:${run.color}">
             <div class="robot-flags">
               <strong>${run.name}</strong>
+              <span class="realtime-state" data-state></span>
               <span class="recording-speed" data-speed></span>
               <span class="clip-end" hidden>✓ Done</span>
             </div>
@@ -64,7 +65,7 @@ export const realtimePanelMarkup = `
               </div>`).join('')}
           </div>`).join('')}
       </div>
-      <p class="replay-note realtime-note">Same task and seed; both runs succeed. Both recordings follow one shared clock, slowed while a robot moves and fast-forwarded while both runs only think (the ▸▸ pill shows the current speed), so the two clocks always match. Each bar grows with playback; its full width is the Full History total. The tag beside each value names the model request it has reached: tokens are counted once a request returns, and time belongs to the request in progress.</p>
+      <p class="replay-note realtime-note">Same task and seed; both runs succeed. Both recordings follow one shared clock, slowed while a robot moves and fast-forwarded while both runs only think (the ▸▸ pill shows the current speed; the pill beside it shows whether that robot is thinking or acting), so the two clocks always match. Each bar grows with playback; its full width is the Full History total. The tag beside each value names the model request it has reached: tokens are counted once a request returns, and time belongs to the request in progress.</p>
     </div>`;
 
 export function mountRealtime(host: HTMLElement) {
@@ -75,6 +76,7 @@ export function mountRealtime(host: HTMLElement) {
   const progress = host.querySelector<HTMLOutputElement>('[data-progress]')!;
   const instruction = host.querySelector<HTMLElement>('[data-instruction]')!;
   const speeds = [...host.querySelectorAll<HTMLElement>('[data-speed]')];
+  const states = [...host.querySelectorAll<HTMLElement>('[data-state]')];
   const benchmark = host.querySelector<HTMLElement>('[data-benchmark]')!;
   const task = host.querySelector<HTMLElement>('[data-task]')!;
   const meterRows = meters.map(meter => host.querySelector<HTMLElement>(`[data-meter="${meter.key}"]`)!);
@@ -114,11 +116,17 @@ export function mountRealtime(host: HTMLElement) {
       const returned = side.reqs.filter(r => r[0] <= wall);
       return { tokens: returned.reduce((sum, r) => sum + r[1], 0), time: wall, requests: returned.length };
     });
+    const acting = sides.map(side => wall < side.time && side.acts.some(([a, b]) => wall >= a && wall <= b));
+    // The clock is shared: it slows to the motion speed while either robot moves.
+    const speed = acting.some(Boolean) ? data.motion : data.thinking;
     sides.forEach((side, i) => {
       const done = wall >= side.time;
-      const acting = side.acts.some(([a, b]) => wall >= a && wall <= b);
-      // Like the real-robot videos: the speed pill shows the current fast-forward, a Done pill appears at the end.
-      speeds[i].textContent = `${acting ? data!.motion : data!.thinking}×`;
+      // Top right: what this robot is doing now (thinking = waiting on a model request, acting = executing),
+      // the shared fast-forward, and a Done pill at the end.
+      states[i].textContent = acting[i] ? 'Acting' : 'Thinking';
+      states[i].classList.toggle('is-acting', acting[i]);
+      states[i].hidden = done;
+      speeds[i].textContent = `${speed}×`;
       speeds[i].hidden = done;
       figures[i].querySelector<HTMLElement>('.clip-end')!.hidden = !done;
       figures[i].querySelector('[data-clock]')!.textContent = clock(now[i].time);
