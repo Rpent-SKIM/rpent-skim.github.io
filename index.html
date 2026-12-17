@@ -19,14 +19,14 @@
   --faint: #324556;
   --signal: #f0d9a8;
   --signal-soft: #f3e2bd;
-  --sheet: #e0d4c6;
-  --wash: #d9ccbc;
-  --navy: #14213a;
-  --copy: #34405a;
-  --ocean: #3a0910;
-  --jade: #540d15;
-  --lagoon: #540d15;
-  --rule: #cbbcaa;
+  --sheet: #f5e9d6;
+  --wash: #ede0cb;
+  --navy: #13263f;
+  --copy: #2f4363;
+  --ocean: #8f1f2a;
+  --jade: #b72e3a;
+  --lagoon: #b72e3a;
+  --rule: #e0d0b8;
   --blend: linear-gradient(110deg, var(--ocean), var(--jade));
   --shadow: 0 8px 28px #3a22100c, 0 1px 3px #3a221008;
   --display: 'Geist', 'Inter', system-ui, sans-serif;
@@ -107,8 +107,8 @@ button { font: inherit; color: inherit; }
 /* the paper block after the intro: it continues the paper the screen shrank onto */
 .hero {
   position: relative; z-index: 2; color: var(--navy);
-  background: radial-gradient(ellipse at 10% 0, #540d1510, transparent 55%),
-              radial-gradient(ellipse at 94% 96%, #0033711c, transparent 48%), var(--sheet);
+  background: radial-gradient(ellipse at 10% 0, #b72e3a10, transparent 55%),
+              radial-gradient(ellipse at 94% 96%, #173b641c, transparent 48%), var(--sheet);
 }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .hero .wrap { padding-block: clamp(36px, 7vh, 90px) var(--section-space); display: grid; justify-items: center; gap: 30px; text-align: center; }
@@ -135,18 +135,18 @@ button { font: inherit; color: inherit; }
   margin: clamp(24px, 2.25vw, 32px) 0 0;
   padding: 0;
   list-style: none;
-  color: #434b5f;
+  color: #4a5468;
   font: 400 clamp(15px, 1.2vw, 18px)/1.55 var(--body);
   text-wrap: balance;
 }
 .affiliations sup { margin-right: .25em; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .links a, .links span {
-  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #b3a28d; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #c9b597; border-radius: 99px;
   font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--navy); text-decoration: none; background: #ffffffb8;
   transition: border-color .2s, background .2s, color .2s, filter .2s;
 }
-.links a:not(.ghost) { background: linear-gradient(110deg, #00234f, #003371); border-color: transparent; color: white; box-shadow: 0 4px 14px #00337130; }
+.links a:not(.ghost) { background: linear-gradient(110deg, #0f2a4a, #173b64); border-color: transparent; color: white; box-shadow: 0 4px 14px #173b6430; }
 .links a:not(.ghost):hover { filter: brightness(1.12); }
 .links a.ghost:hover { background: var(--navy); border-color: var(--navy); color: white; }
 .links small { font-size: 11px; color: #7a6550; letter-spacing: .08em; }
@@ -215,7 +215,7 @@ button { font: inherit; color: inherit; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=69e84fc33af8">
+<link rel="stylesheet" href="./site-content/content.css?v=d33c124adb56">
 </head>
 <body>
 
@@ -945,6 +945,6 @@ button { font: inherit; color: inherit; }
 })();
 </script>
 
-<script type="module" src="./site-content/content.js?v=b6ac7d17e0f2"></script>
+<script type="module" src="./site-content/content.js?v=e4054ba3aee5"></script>
 </body>
 </html>

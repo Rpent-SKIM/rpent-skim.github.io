@@ -1,26 +1,26 @@
-/* Beige page (#e0d4c6), burgundy (#540d15) for SKIM and Figure 1 blue (#003371) for labels and the baseline. */
+/* Warm off-white page (#f5e9d6), red (#b72e3a) for SKIM and blue (#173b64) for labels and the baseline. */
 
 body #app {
   color-scheme: light;
   --paper: var(--sheet);
   --night: var(--paper);
   --deep: var(--wash);
-  --tile: #ece4da;
-  --panel-raised: #d1c0ad;
+  --tile: #fbf4ea;
+  --panel-raised: #eedfc8;
   --ink: var(--navy);
-  --dim: #434b5f;
-  --muted: #434b5f;
-  --faint: #4c5468;
+  --dim: #4a5468;
+  --muted: #4a5468;
+  --faint: #505a6e;
   --time: var(--lagoon);
   --signal: var(--lagoon);
   --signal-soft: var(--jade);
-  --selected: #d1c0ad;
+  --selected: #eedfc8;
   --ok: var(--jade);
-  --miss: #4c5468;
+  --miss: #505a6e;
   --line: var(--rule);
-  --line-strong: #b3a28d;
-  --full: #003371;
-  --skim: #540d15;
+  --line-strong: #c9b597;
+  --full: #173b64;
+  --skim: #b72e3a;
   --backdrop: #24160ca6;
   --headline: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
   --display: 'Inter Tight', Inter, system-ui, sans-serif;
@@ -103,5 +103,5 @@ body #app .wordmark { font-family: var(--display); font-weight: 600; letter-spac
   body #app h2, body #app .has-glyph h2, body #app .method-heading h2 { font-size: clamp(28px, 7.4vw, 36px); }
 }
 
-/* Figure 1 blue: section labels and the comparison baseline; Figure 1 red stays on SKIM. */
-body #app .eyebrow { color: #003371; }
+/* Blue: section labels and the comparison baseline; red stays on SKIM. */
+body #app .eyebrow { color: #173b64; }

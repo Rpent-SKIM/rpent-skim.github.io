@@ -40,21 +40,21 @@
   white-space: nowrap;
 }
 :where(#app) .result-table.wide thead tr + tr th:not(.result-skim),
-:where(#app) .result-table.compact th[scope="row"]:not(.result-skim) { color: #003371; }
+:where(#app) .result-table.compact th[scope="row"]:not(.result-skim) { color: #173b64; }
 :where(#app) .result-table th.result-skim { color: var(--skim); font-weight: 650; }
 :where(#app) .result-table .result-skim { background: #ffffff80; }
 :where(#app) .result-table th:is([rowspan], [scope="row"]) { text-align: left; }
 :where(#app) .result-table tbody th[scope="row"]:not(.result-skim) { font-weight: 400; }
 :where(#app) .result-table .result-band th {
   color: var(--ocean);
-  background: #d4c6b5;
+  background: #e9dac3;
   font-size: 1.04em;
   letter-spacing: -.01em;
 }
 :where(#app) .result-table .result-break { border-top: 1px solid var(--line-strong); }
 :where(#app) .result-table td { color: var(--muted); white-space: nowrap; }
 :where(#app) .result-table td strong { color: var(--ink); font-weight: 700; }
-:where(#app) .result-change { color: #540d15; font-weight: 500; }
+:where(#app) .result-change { color: #b72e3a; font-weight: 500; }
 :where(#app) .result-change.is-worse { color: var(--skim); }
 @container (min-width: 820px) {
   :where(#app) .result-table td.result-skim:has(.result-change) { text-align: right; padding-inline: 1px; }

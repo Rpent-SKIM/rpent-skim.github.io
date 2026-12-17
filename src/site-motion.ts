@@ -97,11 +97,11 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
         const p = smooth((progress - cell.delay) / (1 - cell.delay));
         const x = cell.x0 + (cell.x - cell.x0) * p;
         const y = cell.y0 + (cell.y - cell.y0) * p;
-        context.fillStyle = index % 11 === 0 ? '#540d15' : dotInk;
+        context.fillStyle = index % 11 === 0 ? '#b72e3a' : dotInk;
         context.globalAlpha = .35 + p * .6;
         context.fillRect(x, y, 1.5 + p * 2, 1.5 + p * 2);
         if (p > 0 && p < .95) {
-          context.strokeStyle = '#540d15'; context.globalAlpha = .1 * Math.sin(p * Math.PI);
+          context.strokeStyle = '#b72e3a'; context.globalAlpha = .1 * Math.sin(p * Math.PI);
           context.beginPath(); context.moveTo(cell.x0, cell.y0); context.lineTo(x, y); context.stroke();
         }
       });
