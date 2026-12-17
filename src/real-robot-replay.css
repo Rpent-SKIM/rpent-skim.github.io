@@ -82,9 +82,6 @@ body #app .experiment-panel .replay-play { color: var(--tile); background: var(-
 :where(#app) .robot-plot-head strong { font-size: 17px; margin-right: 3px; }
 :where(#app) .robot-log svg { display: block; width: 100%; height: clamp(178px, 21cqw, 225px); fill: var(--muted); font: 450 clamp(11px, 1.5cqw, 13px) var(--display); }
 :where(#app) .robot-axis { text-align: center; color: var(--muted); font-size: 13px; }
-@container (min-width: 466px) {
-  :where(#app) [data-robot="YAM"] .robot-flags { justify-content: flex-start; }
-}
 @container (max-width: 645px) {
   :where(#app) .experiment-tabs img { display: none; }
 }
