@@ -191,7 +191,7 @@ for (const task of ['handoff','packing','desktop','bottles']) {
     });
   });
 }
-assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
+assert.match(script, /class="simulation-picker"/);  // simulation tasks are chosen from Benchmark / Paradigm / Task drop-downs
 assert.doesNotMatch(script, /experiment-playlist|data-playlist-position|data-playlist-scroll/);
 assert.match(script, /\["libero-mug", "robocasa-fridge"\]\.map\(/);
 assert.equal(simulationCases['libero-mug'].label, 'LIBERO-PRO · Moka Pot');

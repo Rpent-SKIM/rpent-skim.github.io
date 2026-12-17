@@ -1,0 +1,64 @@
+:where(#app) .realtime-workspace, :where(#app) .realtime-panel { font-variant-numeric: tabular-nums; }
+
+/* Benchmark, paradigm and task drop-downs replace the row of tabs. */
+:where(#app) .simulation-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr); gap: clamp(6px, 1.6cqw, 16px); margin-bottom: 20px; }
+:where(#app) .simulation-picker label { display: grid; gap: 5px; min-width: 0; }
+:where(#app) .simulation-picker span { color: var(--muted); font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+:where(#app) .simulation-picker select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 36px 8px 12px;
+  appearance: none;
+  color: var(--ink);
+  background: var(--tile) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23516876' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  font: 600 15px/1.3 var(--display);
+  letter-spacing: -.015em;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+:where(#app) .simulation-picker select:hover, :where(#app) .simulation-picker select:focus-visible { border-color: var(--signal); }
+:where(#app) .simulation-picker select:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+:where(#app) .realtime-note { margin-top: 10px; }
+
+/* Square recordings with the logged clock and request count on top. */
+:where(#app) .realtime-pair .replay-frame video { aspect-ratio: 1; object-fit: cover; }
+:where(#app) .realtime-pair small { transition: color .2s; }
+:where(#app) .realtime-pair figure.is-done small { font-weight: 650; }
+:where(#app) .realtime-clock {
+  position: absolute;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--tile) 90%, transparent);
+  color: var(--run-color);
+  font: 600 clamp(12px, 2.2cqw, 20px)/1.3 var(--mono);
+}
+:where(#app) .realtime-clock { left: 10px; }
+:where(#app) .realtime-stage .replay-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+:where(#app) .realtime-stage .replay-scrub output { font: 500 13.5px/1.4 var(--mono); }
+
+/* Cumulative usage grows with playback. Each bar's full width is the Full History total. */
+:where(#app) .realtime-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2.4cqw, 28px); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--tile); }
+:where(#app) .realtime-meter { display: grid; gap: 8px; min-width: 0; }
+:where(#app) .realtime-meter p { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 2px; font: 600 15px/1.3 var(--display); }
+:where(#app) .realtime-meter p b { color: var(--skim); font: 650 clamp(20px, 3cqw, 28px)/1 var(--headline); letter-spacing: -.03em; }
+:where(#app) .realtime-bar { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 3.6em 7.6em; align-items: center; gap: 8px; font-size: 13.5px; }
+:where(#app) .realtime-bar span { color: var(--run-color); font-weight: 600; }
+:where(#app) .realtime-track { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--full) 12%, var(--tile)); overflow: hidden; }
+:where(#app) .realtime-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--run-color); }
+:where(#app) .realtime-bar output { text-align: right; color: var(--run-color); font: 600 13.5px/1 var(--mono); white-space: nowrap; }
+:where(#app) .realtime-bar small { padding: 3px 7px; border-radius: 20px; background: color-mix(in srgb, var(--run-color) 10%, var(--tile)); color: var(--run-color); font: 500 11.5px/1.2 var(--mono); text-align: center; white-space: nowrap; }
+:where(#app) .realtime-bar small:empty { visibility: hidden; }
+:where(#app) .realtime-bar small span { color: inherit; font-weight: inherit; }
+
+@container (max-width: 640px) {
+  :where(#app) .simulation-picker { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  :where(#app) .simulation-picker label:last-child { grid-column: 1 / -1; }
+  :where(#app) .realtime-meters { grid-template-columns: 1fr; }
+  :where(#app) .realtime-bar { grid-template-columns: 6.4em minmax(0, 1fr) 3.4em 3.8em; gap: 6px; }
+  :where(#app) .realtime-bar small { padding: 3px 4px; }
+  :where(#app) .realtime-bar small span { display: none; }
+  :where(#app) .realtime-stage .experiment-case-heading { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
