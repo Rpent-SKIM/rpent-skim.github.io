@@ -1,27 +1,27 @@
-/* Light green page (#bad797) with burgundy (#670626) accents, and shared comparison colors. */
+/* Cream page (#fcf0c8) that continues the opening starlight, with the red (#911f27) and blue (#003371) of Figure 1, and shared comparison colors. */
 
 body #app {
   color-scheme: light;
   --paper: var(--sheet);
   --night: var(--paper);
   --deep: var(--wash);
-  --tile: #f1f6ea;
-  --panel-raised: #a6c582;
+  --tile: #fffaea;
+  --panel-raised: #f7d098;
   --ink: var(--navy);
-  --dim: #463a3c;
-  --muted: #463a3c;
-  --faint: #4e4244;
+  --dim: #5a4636;
+  --muted: #5a4636;
+  --faint: #66503e;
   --time: var(--lagoon);
   --signal: var(--lagoon);
   --signal-soft: var(--jade);
-  --selected: #f4e3e6;
+  --selected: #f7d098;
   --ok: var(--jade);
-  --miss: #4e4244;
+  --miss: #66503e;
   --line: var(--rule);
-  --line-strong: #86a467;
-  --full: #3e4c35;
-  --skim: #670626;
-  --backdrop: #1f0a10a6;
+  --line-strong: #e3bd8d;
+  --full: #003371;
+  --skim: #911f27;
+  --backdrop: #24160ca6;
   --headline: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
   --display: 'Inter Tight', Inter, system-ui, sans-serif;
   color: var(--ink);
