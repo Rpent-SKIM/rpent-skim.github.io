@@ -27,8 +27,7 @@
 :where(#app) .realtime-instruction { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 :where(#app) .realtime-pair { max-width: 860px; margin-inline: auto; }
 /* Simulation frames are square: show the whole frame, not the real-robot 16:9 crop. */
-:where(#app) .realtime-pair video { aspect-ratio: 1; object-fit: contain; transition: opacity .35s, filter .35s; }
-:where(#app) .realtime-pair figure:has(.clip-end:not([hidden])) video { opacity: .55; filter: saturate(.6); }
+:where(#app) .realtime-pair video { aspect-ratio: 1; object-fit: contain; }
 :where(#app) .realtime-pair .robot-flags, :where(#app) .realtime-pair figcaption { z-index: 1; }
 :where(#app) .realtime-bar.is-done output::after { content: ' ✓'; }
 :where(#app) .realtime-stage .replay-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
