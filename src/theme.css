@@ -1,24 +1,24 @@
-/* Cream page (#fcf0c8) that continues the opening starlight, with the red (#911f27) and blue (#003371) of Figure 1, and shared comparison colors. */
+/* Cream page (#f2ebdd) that continues the opening starlight, with the red (#911f27) and blue (#003371) of Figure 1, and shared comparison colors. */
 
 body #app {
   color-scheme: light;
   --paper: var(--sheet);
   --night: var(--paper);
   --deep: var(--wash);
-  --tile: #fffaea;
-  --panel-raised: #f7d098;
+  --tile: #faf7f0;
+  --panel-raised: #e4d3b3;
   --ink: var(--navy);
-  --dim: #5a4636;
-  --muted: #5a4636;
-  --faint: #66503e;
+  --dim: #4a5266;
+  --muted: #4a5266;
+  --faint: #565e70;
   --time: var(--lagoon);
   --signal: var(--lagoon);
   --signal-soft: var(--jade);
-  --selected: #f7d098;
+  --selected: #e4d3b3;
   --ok: var(--jade);
-  --miss: #66503e;
+  --miss: #565e70;
   --line: var(--rule);
-  --line-strong: #e3bd8d;
+  --line-strong: #c4b08c;
   --full: #003371;
   --skim: #911f27;
   --backdrop: #24160ca6;
@@ -102,3 +102,6 @@ body #app .wordmark { font-family: var(--display); font-weight: 600; letter-spac
 @media (max-width: 760px) {
   body #app h2, body #app .has-glyph h2, body #app .method-heading h2 { font-size: clamp(28px, 7.4vw, 36px); }
 }
+
+/* Figure 1 blue: section labels and the comparison baseline; Figure 1 red stays on SKIM. */
+body #app .eyebrow { color: #003371; }

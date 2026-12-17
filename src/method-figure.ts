@@ -119,7 +119,7 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
     const [x, y, w, h] = at, [dx, dy, dw, dh] = dest;
     const rows = from.map(source), outputs = to.map(source);
     const card = put(ink, 'g', {});
-    const border = put(card, 'rect', { rx: 5, fill: '#f7d098', stroke: pine, 'stroke-width': 3 });
+    const border = put(card, 'rect', { rx: 5, fill: '#e4d3b3', stroke: pine, 'stroke-width': 3 });
     const preview = put(card, 'g', {});
     rows.forEach(row => preview.append(row.cloneNode(true)));
     const bounds = preview.getBBox();

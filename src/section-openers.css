@@ -25,7 +25,7 @@
   min-height: clamp(28px, 4.5vh, 34px);
   padding: 0 5px 0 15px;
   border-left: 1px solid var(--rule);
-  color: #5a4636;
+  color: #4a5266;
   text-decoration: none;
   letter-spacing: -.01em;
 }
@@ -105,7 +105,7 @@ main {
 body #app .section-head { margin-bottom: clamp(22px, 2.9vw, 32px); }
 body #app .section-head p.eyebrow {
   margin: 0 0 clamp(8px, 1.25vw, 12px);
-  color: var(--ocean);
+  color: #003371;
   font: 600 clamp(11px, 1.1vw, 13px)/1.3 var(--mono);
   letter-spacing: .15em;
 }

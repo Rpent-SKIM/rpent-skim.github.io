@@ -608,7 +608,7 @@ function Gt(e, t, n) {
     });
   }
   function D({ from: c, to: g, at: $, dest: R }, m) {
-    const [B, L, I, V] = $, [G, Z, K, j] = R, U = c.map(E), _ = g.map(E), ae = l(h, "g", {}), he = l(ae, "rect", { rx: 5, fill: "#f7d098", stroke: u, "stroke-width": 3 }), ve = l(ae, "g", {});
+    const [B, L, I, V] = $, [G, Z, K, j] = R, U = c.map(E), _ = g.map(E), ae = l(h, "g", {}), he = l(ae, "rect", { rx: 5, fill: "#e4d3b3", stroke: u, "stroke-width": 3 }), ve = l(ae, "g", {});
     U.forEach((re) => ve.append(re.cloneNode(!0)));
     const de = ve.getBBox(), me = Math.min(1, (I - 9) / de.width, (V - 5) / de.height), pt = (I - de.width * me) / 2 - de.x * me, ht = (V - de.height * me) / 2 - de.y * me;
     ve.setAttribute("transform", "translate(" + pt + " " + ht + ") scale(" + me + ")");

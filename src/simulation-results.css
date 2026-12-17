@@ -47,7 +47,7 @@
 :where(#app) .result-table tbody th[scope="row"]:not(.result-skim) { font-weight: 400; }
 :where(#app) .result-table .result-band th {
   color: var(--ocean);
-  background: #f6deaa;
+  background: #e6dcc6;
   font-size: 1.04em;
   letter-spacing: -.01em;
 }
