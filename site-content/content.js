@@ -1363,6 +1363,26 @@ function ba(t, e) {
 }
 const ya = [
   {
+    id: "libero-po-4",
+    benchmark: "LIBERO-PRO",
+    paradigm: "Policy Orchestration",
+    label: "Object · Task 7",
+    instruction: "Pick the butter and place it in the basket",
+    speed: 6,
+    requests: [
+      12,
+      12
+    ],
+    tokens: [
+      351920,
+      222898
+    ],
+    time: [
+      183.7,
+      154.7
+    ]
+  },
+  {
     id: "libero-po-1",
     benchmark: "LIBERO-PRO",
     paradigm: "Policy Orchestration",
@@ -1423,6 +1443,26 @@ const ya = [
     ]
   },
   {
+    id: "libero-aap-4",
+    benchmark: "LIBERO-PRO",
+    paradigm: "Agent-as-Policy",
+    label: "LIBERO-10 · Task 2",
+    instruction: "turn on the stove and put the pan on it",
+    speed: 8,
+    requests: [
+      26,
+      26
+    ],
+    tokens: [
+      1087792,
+      438920
+    ],
+    time: [
+      256.1,
+      152.9
+    ]
+  },
+  {
     id: "libero-aap-1",
     benchmark: "LIBERO-PRO",
     paradigm: "Agent-as-Policy",
@@ -1480,6 +1520,26 @@ const ya = [
     time: [
       138.2,
       42.6
+    ]
+  },
+  {
+    id: "libero-cap-4",
+    benchmark: "LIBERO-PRO",
+    paradigm: "Code-as-Policy",
+    label: "LIBERO-10 · Task 3",
+    instruction: "put the bottle in the bottom drawer of the cabinet and close it",
+    speed: 13,
+    requests: [
+      10,
+      10
+    ],
+    tokens: [
+      347708,
+      248770
+    ],
+    time: [
+      325.7,
+      286.3
     ]
   },
   {
@@ -1563,6 +1623,26 @@ const ya = [
     ]
   },
   {
+    id: "robocasa-aap-4",
+    benchmark: "RoboCasa365",
+    paradigm: "Agent-as-Policy",
+    label: "Get Toasted Bread",
+    instruction: "Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",
+    speed: 11,
+    requests: [
+      40,
+      38
+    ],
+    tokens: [
+      1085636,
+      680991
+    ],
+    time: [
+      330.8,
+      288.5
+    ]
+  },
+  {
     id: "robocasa-aap-1",
     benchmark: "RoboCasa365",
     paradigm: "Agent-as-Policy",
@@ -1623,6 +1703,26 @@ const ya = [
     ]
   },
   {
+    id: "robocasa-cap-4",
+    benchmark: "RoboCasa365",
+    paradigm: "Code-as-Policy",
+    label: "Close Fridge",
+    instruction: "Close the fridge door.",
+    speed: 5,
+    requests: [
+      10,
+      8
+    ],
+    tokens: [
+      294907,
+      217037
+    ],
+    time: [
+      214.8,
+      148.7
+    ]
+  },
+  {
     id: "robocasa-cap-1",
     benchmark: "RoboCasa365",
     paradigm: "Code-as-Policy",
@@ -1680,106 +1780,6 @@ const ya = [
     time: [
       690.3,
       173.9
-    ]
-  },
-  {
-    id: "libero-po-4",
-    benchmark: "LIBERO-PRO",
-    paradigm: "Policy Orchestration",
-    label: "Object · Task 7",
-    instruction: "Pick the butter and place it in the basket",
-    speed: 6,
-    requests: [
-      12,
-      12
-    ],
-    tokens: [
-      351920,
-      222898
-    ],
-    time: [
-      183.7,
-      154.7
-    ]
-  },
-  {
-    id: "libero-aap-4",
-    benchmark: "LIBERO-PRO",
-    paradigm: "Agent-as-Policy",
-    label: "LIBERO-10 · Task 2",
-    instruction: "turn on the stove and put the pan on it",
-    speed: 8,
-    requests: [
-      26,
-      26
-    ],
-    tokens: [
-      1087792,
-      438920
-    ],
-    time: [
-      256.1,
-      152.9
-    ]
-  },
-  {
-    id: "libero-cap-4",
-    benchmark: "LIBERO-PRO",
-    paradigm: "Code-as-Policy",
-    label: "LIBERO-10 · Task 3",
-    instruction: "put the bottle in the bottom drawer of the cabinet and close it",
-    speed: 13,
-    requests: [
-      10,
-      10
-    ],
-    tokens: [
-      347708,
-      248770
-    ],
-    time: [
-      325.7,
-      286.3
-    ]
-  },
-  {
-    id: "robocasa-aap-4",
-    benchmark: "RoboCasa365",
-    paradigm: "Agent-as-Policy",
-    label: "Get Toasted Bread",
-    instruction: "Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter.",
-    speed: 11,
-    requests: [
-      40,
-      38
-    ],
-    tokens: [
-      1085636,
-      680991
-    ],
-    time: [
-      330.8,
-      288.5
-    ]
-  },
-  {
-    id: "robocasa-cap-4",
-    benchmark: "RoboCasa365",
-    paradigm: "Code-as-Policy",
-    label: "Close Fridge",
-    instruction: "Close the fridge door.",
-    speed: 5,
-    requests: [
-      10,
-      8
-    ],
-    tokens: [
-      294907,
-      217037
-    ],
-    time: [
-      214.8,
-      148.7
     ]
   }
 ], St = ya, ft = [{ key: "full", name: "Full History", color: "var(--full)" }, { key: "nc", name: "SKIM-Zero", color: "var(--skim)" }], Qt = new URL(import.meta.url).searchParams.get("v"), Ct = (t, e) => `./assets/realtime/${t}/${e}${Qt ? "?v=" + encodeURIComponent(Qt) : ""}`, Ft = ([t, e]) => (1 - e / t) * 100, Ht = (t) => `−${t.toFixed(1)}%`, va = (t) => t >= 1e6 ? `${(t / 1e6).toFixed(2)}M` : `${Math.round(t / 1e3)}k`, Yt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`, $t = [
