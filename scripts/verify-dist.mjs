@@ -193,14 +193,9 @@ for (const task of ['handoff','packing','desktop','bottles']) {
 }
 assert.match(script, /class="simulation-picker"/);  // simulation tasks are chosen from Benchmark / Paradigm / Task drop-downs
 assert.doesNotMatch(script, /experiment-playlist|data-playlist-position|data-playlist-scroll/);
-assert.match(script, /\["libero-mug", "robocasa-fridge"\]\.map\(/);
-assert.equal(simulationCases['libero-mug'].label, 'LIBERO-PRO · Moka Pot');
-assert.equal(simulationCases['robocasa-fridge'].label, 'RoboCasa365 · Fridge Door');
+assert.doesNotMatch(script, /step-by-step replay|replay-sim-pair/);  // the two step-by-step sim replays were removed (2026-12-17)
 assert.match(script, /Request Latency/);
 assert.match(script, /robot: "AGIBOT G2"/);
-assert.match(script, /class="experiment-media replay-sim-pair"/);
-assert.match(script, /data-step-count/);
-assert.match(script, /data-instruction><\/h3>/);
 assert.match(script, /class="recording-speed"/);
 assert.match(script, /role="tabpanel"/);
 assert.match(script, /id="context" hidden/);
@@ -215,8 +210,6 @@ assert.match(script, /"method",\s*"Method",\s*"How SKIM <em>scores and selects<\
 assert.match(script, /<em>SKIM<\/em> in real-world and simulation tasks\./);
 assert.match(script, /<em>SKIM-Zero<\/em> vs\. Full History\./);
 assert.doesNotMatch(script, /Optional: tabletop action walkthrough|id="tabletop-canvas"/);
-assert.match(script, /class="replay-information-dialog"/);
-assert.match(script, />Run details<\/button>/);
 assert.doesNotMatch(script, /<details class="replay-more"|<summary[^>]*>View request data/);
 assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);

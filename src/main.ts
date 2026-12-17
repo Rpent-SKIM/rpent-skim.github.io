@@ -74,7 +74,7 @@ metricButtons.forEach(button => button.addEventListener('click', () => {
   renderComparison(button.dataset.metric === 'latency' ? 'latency' : 'tokens');
 }));
 
-const revealExperiment = mountExperimentPlayer(root, revealContentFragment);
+const revealExperiment = mountExperimentPlayer(root);
 const revealResults = mountResults(root);
 renderComparison('tokens');
 
