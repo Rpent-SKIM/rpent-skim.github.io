@@ -13,7 +13,7 @@ const robots = (Object.keys(realRobotCases) as RobotCaseId[]).map(id => ({
 type Experiment = typeof simulations[number] | typeof robots[number];
 
 // The simulation picker lists the real-time pairs and the two step-by-step replays together.
-const paradigms = ['Policy Orch.', 'Agent-as-Policy', 'Code-as-Policy'];
+const paradigms = ['Policy Orchestration', 'Agent-as-Policy', 'Code-as-Policy'];
 type SimulationOption = { id: string; benchmark: string; paradigm: string; label: string; featured: boolean };
 const simulationOptions: SimulationOption[] = [
   ...realtimeCases.map(c => ({

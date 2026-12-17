@@ -2,14 +2,14 @@ import './simulation-realtime.css';
 import { mountReplayAutoplay, preciseClock, reducedMotion } from './replay-media';
 import casesData from '../assets/realtime/cases.json';
 
-// Same-seed episode pairs from LIBERO-PRO and RoboCasa365 in which both runs succeed. Both recordings play real
-// time at the same speed, so the two clocks always agree and SKIM-Zero finishes first. The bars below grow with
+// Same-seed episode pairs from LIBERO-PRO and RoboCasa365 in which both runs succeed. Both recordings follow one
+// shared clock (slow while a robot moves, fast-forwarded while both only think), so the two clocks always agree. The bars below grow with
 // playback: cumulative input tokens and elapsed time, each tagged with the model request it has reached (n / total).
 type Pair = [fullHistory: number, skimZero: number];
 export type RealtimeCase = { id: string; benchmark: string; paradigm: string; label: string; instruction: string; speed: number; requests: Pair; tokens: Pair; time: Pair };
 type Request = [returnedAt: number, inputTokens: number, latency: number];
 type Side = { time: number; requests: number; tokens: number; reqs: Request[]; acts: [number, number][] };
-type Timeline = { speed: number; duration: number; full: Side; nc: Side };
+type Timeline = { thinking: number; motion: number; duration: number; clock: [video: number, wall: number][]; full: Side; nc: Side };
 
 export const realtimeCases = casesData as RealtimeCase[];
 const runs = [{ key: 'full', name: 'Full History', color: 'var(--full)' }, { key: 'nc', name: 'SKIM-Zero', color: 'var(--skim)' }] as const;
@@ -28,15 +28,22 @@ const meters = [
 
 export const realtimePanelMarkup = `
     <div class="realtime-stage">
-      <header class="experiment-case-heading"><h3 data-instruction></h3><span class="replay-tag" data-speed></span></header>
-      <div class="experiment-media replay-sim-pair realtime-pair">
+      <h3 class="robot-title"><span data-benchmark></span> <span data-task></span></h3>
+      <p class="realtime-instruction" data-instruction></p>
+      <div class="real-replay-videos experiment-media realtime-pair">
         ${runs.map(run => `
-          <figure style="--run-color:${run.color}">
-            <figcaption><strong>${run.name}</strong><small data-state>Thinking</small></figcaption>
-            <div class="replay-frame">
-              <video muted playsinline preload="metadata" aria-label="${run.name} simulation recording"></video>
-              <span class="realtime-clock" data-clock>0:00</span>
+          <figure class="replay-frame" style="--run-color:${run.color}">
+            <div class="robot-flags">
+              <strong>${run.name}</strong>
+              <span class="recording-speed" data-speed></span>
+              <span class="clip-end" hidden>✓ Done</span>
             </div>
+            <video muted playsinline preload="metadata" aria-label="${run.name} simulation recording"></video>
+            <figcaption>
+              <small>Requests</small><b data-request-now>0</b>
+              <span class="robot-progress" aria-hidden="true" data-progress-bar></span>
+              <small>Time</small><output data-clock>0:00</output>
+            </figcaption>
           </figure>`).join('')}
       </div>
       <div class="replay-scrub">
@@ -57,7 +64,7 @@ export const realtimePanelMarkup = `
               </div>`).join('')}
           </div>`).join('')}
       </div>
-      <p class="replay-note realtime-note">Same task and seed; both runs succeed. Both recordings play in real time at the same speed, so the clocks always match. Each bar grows with playback; its full width is the Full History total. The tag beside each value names the model request it has reached: tokens are counted once a request returns, and time belongs to the request in progress.</p>
+      <p class="replay-note realtime-note">Same task and seed; both runs succeed. Both recordings follow one shared clock, slowed while a robot moves and fast-forwarded while both runs only think (the ▸▸ pill shows the current speed), so the two clocks always match. Each bar grows with playback; its full width is the Full History total. The tag beside each value names the model request it has reached: tokens are counted once a request returns, and time belongs to the request in progress.</p>
     </div>`;
 
 export function mountRealtime(host: HTMLElement) {
@@ -67,7 +74,9 @@ export function mountRealtime(host: HTMLElement) {
   const range = host.querySelector<HTMLInputElement>('.replay-scrub input')!;
   const progress = host.querySelector<HTMLOutputElement>('[data-progress]')!;
   const instruction = host.querySelector<HTMLElement>('[data-instruction]')!;
-  const speed = host.querySelector<HTMLElement>('[data-speed]')!;
+  const speeds = [...host.querySelectorAll<HTMLElement>('[data-speed]')];
+  const benchmark = host.querySelector<HTMLElement>('[data-benchmark]')!;
+  const task = host.querySelector<HTMLElement>('[data-task]')!;
   const meterRows = meters.map(meter => host.querySelector<HTMLElement>(`[data-meter="${meter.key}"]`)!);
   const timelines = new Map<string, Promise<Timeline>>();
   let current: RealtimeCase | undefined;
@@ -93,17 +102,30 @@ export function mountRealtime(host: HTMLElement) {
     play.setAttribute('aria-pressed', String(playing));
     play.setAttribute('aria-label', playing ? '暂停' : data && time >= data.duration - .05 ? '重新播放' : '播放');
     if (!data) return;
-    const wall = time * data.speed + .001;
+    const map = data.clock;
+    let k = 1;
+    while (k < map.length - 1 && map[k][0] < time) k++;
+    const [v0, t0] = map[k - 1], [v1, t1] = map[k];
+    const wall = (time >= v1 ? t1 : t0 + (t1 - t0) * (v1 > v0 ? (time - v0) / (v1 - v0) : 1)) + .001;
     const sides = runs.map(run => data![run.key]);
     const now = sides.map(side => {
+      // Once a run is done, show its logged totals (the last request can return a moment after the task ends).
+      if (wall >= side.time) return { tokens: side.tokens, time: side.time, requests: side.requests };
       const returned = side.reqs.filter(r => r[0] <= wall);
-      return { tokens: returned.reduce((sum, r) => sum + r[1], 0), time: Math.min(wall, side.time), requests: returned.length };
+      return { tokens: returned.reduce((sum, r) => sum + r[1], 0), time: wall, requests: returned.length };
     });
     sides.forEach((side, i) => {
       const done = wall >= side.time;
       const acting = side.acts.some(([a, b]) => wall >= a && wall <= b);
-      figures[i].querySelector('[data-state]')!.textContent = done ? 'Done' : acting ? 'Acting' : 'Thinking';
+      // Like the real-robot videos: the speed pill shows the current fast-forward, a Done pill appears at the end.
+      speeds[i].textContent = `${acting ? data!.motion : data!.thinking}×`;
+      speeds[i].hidden = done;
+      figures[i].querySelector<HTMLElement>('.clip-end')!.hidden = !done;
       figures[i].querySelector('[data-clock]')!.textContent = clock(now[i].time);
+      const inProgress = done ? side.requests : Math.min(side.requests, now[i].requests + 1);
+      figures[i].querySelector('[data-request-now]')!.textContent = `${inProgress} / ${side.requests}`;
+      const cells = figures[i].querySelectorAll('[data-progress-bar] i');
+      cells.forEach((cell, c) => cell.classList.toggle('filled', (c + 1) / cells.length <= now[i].requests / side.requests + 1e-9));
       figures[i].classList.toggle('is-done', done);
     });
     meters.forEach((meter, m) => {
@@ -117,6 +139,7 @@ export function mountRealtime(host: HTMLElement) {
         // Tokens count requests that have returned; time is spent on the request in progress (or the last one when done).
         const at = meter.key === 'tokens' || value.requests === sides[i].requests ? value.requests : value.requests + 1;
         requests[i].innerHTML = at ? `<span>Request </span>${at}/${sides[i].requests}` : '';
+        bars[i].closest('.realtime-bar')!.classList.toggle('is-done', wall >= sides[i].time);
       });
     });
   }
@@ -124,8 +147,11 @@ export function mountRealtime(host: HTMLElement) {
   function tick() {
     if (!playing) return;
     time = videos[0].currentTime;
+    // Keep the second recording in step by nudging its rate; seek only after a large drift.
     const other = videos[1];
-    if (!other.seeking && Math.abs(other.currentTime - time) > .12) other.currentTime = time;
+    const drift = time - other.currentTime;
+    if (Math.abs(drift) > .5) { if (!other.seeking) other.currentTime = time; }
+    else other.playbackRate = Math.max(.9, Math.min(1.1, 1 + drift * 2));
     render();
     frame = requestAnimationFrame(tick);
   }
@@ -133,7 +159,7 @@ export function mountRealtime(host: HTMLElement) {
     generation++;
     playing = false;
     cancelAnimationFrame(frame);
-    videos.forEach(video => video.pause());
+    videos.forEach(video => { video.pause(); video.playbackRate = 1; });
   }
   function seek(position: number) {
     pause();
@@ -159,8 +185,9 @@ export function mountRealtime(host: HTMLElement) {
   async function select(next: RealtimeCase, autoplay: boolean) {
     pause();
     current = next;
-    instruction.textContent = next.instruction.endsWith('.') ? next.instruction : next.instruction + '.';
-    speed.textContent = `Real time ×${next.speed}`;
+    instruction.textContent = `“${next.instruction.replace(/\.$/, '')}”`;
+    benchmark.textContent = next.benchmark;
+    task.textContent = next.label;
     meters.forEach((meter, m) => { meterRows[m].querySelector('[data-cut]')!.textContent = percent(cut(meter.total(next))); });
     play.disabled = range.disabled = true;
     data = undefined;
@@ -174,6 +201,10 @@ export function mountRealtime(host: HTMLElement) {
     if (current !== next) return;
     data = timeline;
     range.max = String(timeline.duration);
+    runs.forEach((run, i) => {
+      const cells = Math.min(timeline[run.key].requests, 40);
+      figures[i].querySelector('[data-progress-bar]')!.innerHTML = '<i></i>'.repeat(cells);
+    });
     render();
     await Promise.all(videos.map(video => video.readyState ? null : new Promise(done => video.addEventListener('loadedmetadata', done, { once: true }))));
     if (current !== next) return;

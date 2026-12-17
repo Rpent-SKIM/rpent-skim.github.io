@@ -2,10 +2,10 @@
  {
   "id": "libero-po-1",
   "benchmark": "LIBERO-PRO",
-  "paradigm": "Policy Orch.",
+  "paradigm": "Policy Orchestration",
   "label": "Spatial · Task 1",
   "instruction": "Pick the akita black bowl next to the cookie box and place it on the plate",
-  "speed": 4,
+  "speed": 5,
   "requests": [
    16,
    9
@@ -22,10 +22,10 @@
  {
   "id": "libero-po-2",
   "benchmark": "LIBERO-PRO",
-  "paradigm": "Policy Orch.",
+  "paradigm": "Policy Orchestration",
   "label": "Object · Task 1",
   "instruction": "Pick the alphabet soup and place it in the basket",
-  "speed": 5,
+  "speed": 8,
   "requests": [
    16,
    10
@@ -42,10 +42,10 @@
  {
   "id": "libero-po-3",
   "benchmark": "LIBERO-PRO",
-  "paradigm": "Policy Orch.",
+  "paradigm": "Policy Orchestration",
   "label": "Spatial · Task 9",
   "instruction": "Pick the akita black bowl on the stove and place it on the plate",
-  "speed": 4,
+  "speed": 5,
   "requests": [
    16,
    10
@@ -65,7 +65,7 @@
   "paradigm": "Agent-as-Policy",
   "label": "LIBERO-10 · Task 4",
   "instruction": "put the yellow and white mug on the left plate and put the white mug on the right plate",
-  "speed": 20,
+  "speed": 36,
   "requests": [
    66,
    36
@@ -85,7 +85,7 @@
   "paradigm": "Agent-as-Policy",
   "label": "Spatial · Task 2",
   "instruction": "Pick the akita black bowl next to the plate and place it on the plate",
-  "speed": 8,
+  "speed": 9,
   "requests": [
    40,
    19
@@ -105,7 +105,7 @@
   "paradigm": "Agent-as-Policy",
   "label": "Goal · Task 0",
   "instruction": "open the bottom drawer of the cabinet",
-  "speed": 4,
+  "speed": 6,
   "requests": [
    21,
    11
@@ -125,7 +125,7 @@
   "paradigm": "Code-as-Policy",
   "label": "Goal (swap) · Task 6",
   "instruction": "Put the cream cheese on the bowl",
-  "speed": 25,
+  "speed": 28,
   "requests": [
    22,
    5
@@ -145,7 +145,7 @@
   "paradigm": "Code-as-Policy",
   "label": "LIBERO-10 (swap) · Task 3",
   "instruction": "put the black bowl in the bottom drawer of the cabinet and close it",
-  "speed": 25,
+  "speed": 18,
   "requests": [
    37,
    15
@@ -165,7 +165,7 @@
   "paradigm": "Code-as-Policy",
   "label": "Object (swap) · Task 9",
   "instruction": "Pick the orange juice and place it in the basket",
-  "speed": 12,
+  "speed": 22,
   "requests": [
    14,
    6
@@ -182,10 +182,10 @@
  {
   "id": "robocasa-po-1",
   "benchmark": "RoboCasa365",
-  "paradigm": "Policy Orch.",
+  "paradigm": "Policy Orchestration",
   "label": "Close Toaster Oven Door",
   "instruction": "Close the toaster oven door.",
-  "speed": 8,
+  "speed": 7,
   "requests": [
    20,
    13
@@ -205,7 +205,7 @@
   "paradigm": "Agent-as-Policy",
   "label": "Navigate Kitchen",
   "instruction": "Navigate to the fridge.",
-  "speed": 15,
+  "speed": 26,
   "requests": [
    44,
    23
@@ -225,7 +225,7 @@
   "paradigm": "Agent-as-Policy",
   "label": "Pick Place Sink to Counter",
   "instruction": "Pick the egg from the sink and place it on the plate located on the counter.",
-  "speed": 5,
+  "speed": 8,
   "requests": [
    33,
    18
@@ -245,7 +245,7 @@
   "paradigm": "Agent-as-Policy",
   "label": "Scrub Cutting Board",
   "instruction": "Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
-  "speed": 10,
+  "speed": 13,
   "requests": [
    39,
    32
@@ -265,7 +265,7 @@
   "paradigm": "Code-as-Policy",
   "label": "Set Up Cutting Station",
   "instruction": "Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board.",
-  "speed": 30,
+  "speed": 20,
   "requests": [
    36,
    6
@@ -285,7 +285,7 @@
   "paradigm": "Code-as-Policy",
   "label": "Open Cabinet",
   "instruction": "Open the cabinet door.",
-  "speed": 20,
+  "speed": 16,
   "requests": [
    14,
    5
@@ -305,7 +305,7 @@
   "paradigm": "Code-as-Policy",
   "label": "Pre-Soak Pan",
   "instruction": "Pick the pan and sponge and place them into the sink. Then turn on the water.",
-  "speed": 20,
+  "speed": 16,
   "requests": [
    13,
    5
