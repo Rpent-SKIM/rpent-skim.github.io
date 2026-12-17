@@ -47,14 +47,14 @@
 :where(#app) .result-table tbody th[scope="row"]:not(.result-skim) { font-weight: 400; }
 :where(#app) .result-table .result-band th {
   color: var(--ocean);
-  background: #e6dcc6;
+  background: #d4c6b5;
   font-size: 1.04em;
   letter-spacing: -.01em;
 }
 :where(#app) .result-table .result-break { border-top: 1px solid var(--line-strong); }
 :where(#app) .result-table td { color: var(--muted); white-space: nowrap; }
 :where(#app) .result-table td strong { color: var(--ink); font-weight: 700; }
-:where(#app) .result-change { color: #911f27; font-weight: 500; }
+:where(#app) .result-change { color: #540d15; font-weight: 500; }
 :where(#app) .result-change.is-worse { color: var(--skim); }
 @container (min-width: 820px) {
   :where(#app) .result-table td.result-skim:has(.result-change) { text-align: right; padding-inline: 1px; }

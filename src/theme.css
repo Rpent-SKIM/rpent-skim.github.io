@@ -1,26 +1,26 @@
-/* Cream page (#f2ebdd) that continues the opening starlight, with the red (#911f27) and blue (#003371) of Figure 1, and shared comparison colors. */
+/* Beige page (#e0d4c6), burgundy (#540d15) for SKIM and Figure 1 blue (#003371) for labels and the baseline. */
 
 body #app {
   color-scheme: light;
   --paper: var(--sheet);
   --night: var(--paper);
   --deep: var(--wash);
-  --tile: #faf7f0;
-  --panel-raised: #e4d3b3;
+  --tile: #ece4da;
+  --panel-raised: #d1c0ad;
   --ink: var(--navy);
-  --dim: #4a5266;
-  --muted: #4a5266;
-  --faint: #565e70;
+  --dim: #434b5f;
+  --muted: #434b5f;
+  --faint: #4c5468;
   --time: var(--lagoon);
   --signal: var(--lagoon);
   --signal-soft: var(--jade);
-  --selected: #e4d3b3;
+  --selected: #d1c0ad;
   --ok: var(--jade);
-  --miss: #565e70;
+  --miss: #4c5468;
   --line: var(--rule);
-  --line-strong: #c4b08c;
+  --line-strong: #b3a28d;
   --full: #003371;
-  --skim: #911f27;
+  --skim: #540d15;
   --backdrop: #24160ca6;
   --headline: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
   --display: 'Inter Tight', Inter, system-ui, sans-serif;
