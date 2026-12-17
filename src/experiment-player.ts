@@ -1,4 +1,5 @@
 import './experiment-player.css';
+import './libero-replay.css';   // shared replay styles (green scrub bar, tags) used by the real-robot and realtime players
 import { sectionHeading } from './section-openers';
 import { mountRealRobotReplay, realRobotCases, type RobotCaseId } from './real-robot-replay';
 import { cut, mountRealtime, percent, realtimeCases, realtimePanelMarkup } from './simulation-realtime';
