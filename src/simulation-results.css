@@ -15,8 +15,9 @@
 :where(#app) .result-table.compact { display: none; }
 :where(#app) .result-table colgroup:first-child col:first-child { width: 12%; }
 :where(#app) .result-table colgroup:first-child col:nth-child(2) { width: 14%; }
-:where(#app) #figure-5 colgroup:first-child col:first-child { width: 10.5%; }
-:where(#app) #figure-5 colgroup:first-child col:nth-child(2) { width: 18.5%; }
+:where(#app) #figure-5 colgroup:first-child col { width: 25%; }
+:where(#app) #figure-5 colgroup:nth-child(2) col,
+:where(#app) #figure-5 .result-full { width: 10.5%; }
 :where(#app) .result-table .result-full { width: 9%; }
 :where(#app) .result-table :is(th, td) {
   padding: clamp(6px, .76cqw, 9px) 3px;
@@ -56,7 +57,7 @@
 :where(#app) .result-change { color: #5f3e54; font-weight: 500; }
 :where(#app) .result-change.is-worse { color: var(--skim); }
 @container (min-width: 820px) {
-  :where(#app) .result-table td.result-skim { text-align: right; padding-inline: 1px; }
+  :where(#app) .result-table td.result-skim:has(.result-change) { text-align: right; padding-inline: 1px; }
   :where(#app) .result-change {
     display: inline-block;
     width: 5.15em;
@@ -69,8 +70,8 @@
 }
 @container (width < 820px) {
   :where(#app) .result-table { font-size: clamp(12px, 1.79cqw, 14px); }
-  :where(#app) #figure-5 colgroup:first-child col:first-child { width: 11.5%; }
-  :where(#app) #figure-5 colgroup:first-child col:nth-child(2) { width: 20.5%; }
+  :where(#app) #figure-5 colgroup:nth-child(2) col,
+  :where(#app) #figure-5 .result-full { width: 12%; }
   :where(#app) .result-table .result-full { width: 11.5%; }
   :where(#app) .result-change:not(:empty) { display: block; margin-top: 2px; }
   :where(#app) .result-table :is(th, td) { padding-inline: 2px; }
@@ -81,6 +82,10 @@
   :where(#app) .result-table.compact { display: table; font-size: clamp(11px, 3.35cqw, 14px); }
   :where(#app) .result-table thead th:first-child { width: 23%; text-align: left; }
   :where(#app) .result-table thead th:nth-child(2) { width: 22%; text-align: left; }
+  :where(#app) #figure-5 thead th:first-child { width: 28%; }
+  :where(#app) #figure-5 thead th:nth-child(2) { width: 20%; }
+  :where(#app) #figure-5 thead th:nth-child(3) { width: max(15%, 46px); }
+  :where(#app) #figure-5 tbody th[scope="row"] { font-size: clamp(10px, 3.2cqw, 13.44px); }
   :where(#app) .result-table th { overflow-wrap: anywhere; }
   :where(#app) .result-table th[scope="row"] { font-size: .96em; }
   :where(#app) .result-table tbody th[rowspan] { font-weight: 500; }

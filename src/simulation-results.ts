@@ -64,63 +64,76 @@ const suites: Group[] = [
   },
 ];
 
-// Figure 5 reports the two measurements, with input tokens in millions.
+// Real-world successes are counts. Keep the reported reductions alongside the rounded measurements.
 const robots: Group[] = [
   {
-    name: 'YAM',
+    name: '(a) Dual-Franka / Policy Orchestration',
     results: [
-      ['Sort Bottles', [100.00, 100.00], [2.30, 0.77], [801.88, 584.95]],
+      ['Object Clearing', [3, 3], [7.26, 1.50, -79.34], [1504.00, 674.33, -55.16]],
+      ['Assisted Manipulation', [1, 2], [0.84, 0.39, -53.57], [265.00, 245.00, -7.55]],
+      ['Full Task', [2, 2], [11.14, 2.17, -80.52], [1906.00, 966.50, -49.29]],
     ],
   },
   {
-    name: 'AGIBOT G2',
+    name: '(b) Dual-Franka / Agent-as-Policy',
     results: [
-      ['Organize Tabletop', [40.00, 50.00], [8.87, 3.76], [3242.32, 1371.83]],
+      ['6-Object Arrangement', [3, 3], [9.46, 2.12, -77.59], [1989.33, 710.00, -64.31]],
+      ['12-Object Arrangement', [1, 3], [20.12, 4.29, -78.68], [4904.00, 1211.67, -75.29]],
     ],
   },
   {
-    name: 'Dual-Franka',
+    name: '(c) YAM / Policy Orchestration',
     results: [
-      ['Clear Workspace (Easy)', [70.00, 80.00], [7.55, 1.59], [1336.86, 624.63]],
-      ['Clear Workspace (Hard)', [30.00, 30.00], [11.14, 2.19], [1906.00, 848.67]],
-      ['Arrange Objects (Easy)', [80.00, 100.00], [10.17, 2.20], [1667.50, 662.00]],
-      ['Arrange Objects (Hard)', [30.00, 70.00], [18.54, 4.33], [3101.33, 1370.43]],
+      ['Bottle Sorting', [3, 3], [10.85, 3.65, -66.35], [1523.17, 796.06, -47.74]],
+    ],
+  },
+  {
+    name: '(d) AGIBOT G2 / Agent-as-Policy',
+    results: [
+      ['Tabletop Tidying', [2, 3], [2.21, 0.87, -60.70], [1181.50, 802.00, -32.12]],
     ],
   },
 ];
 
 const views = [
-  { id: 'figure-5', title: 'Real world', group: 'Platform', label: 'Task', unit: 'M', groups: robots },
+  { id: 'figure-5', title: 'Real world', trials: 3, label: 'Task', unit: 'M', groups: robots },
   { id: 'table-1', title: 'Simulation', group: 'Suite', label: 'Paradigm', unit: 'k', groups: suites },
 ];
 
-function comparisonCells([full, skim, reported]: Comparison, metric: number) {
+function comparisonCells([full, skim, reported]: Comparison, metric: number, trials?: number) {
   const success = metric === 0;
+  const counts = success && trials !== undefined;
   const change = reported ?? (success ? skim - full : (skim - full) / full * 100);
   const gain = success ? change : -change;
   const sign = change < 0 ? '−' : '+';
   const delta = change === 0 ? '' : `${sign}${Math.abs(change).toFixed(2)}${success ? ' pp' : '%'}`;
-  const value = (n: number, best: boolean) => best ? `<strong>${n.toFixed(2)}</strong>` : n.toFixed(2);
+  const value = (n: number, best: boolean) => {
+    const text = counts ? `${n}/${trials}` : n.toFixed(2);
+    return best ? `<strong>${text}</strong>` : text;
+  };
+  const annotation = counts ? '' : `<span class="result-change${gain < 0 ? ' is-worse' : ''}">${delta}</span>`;
   return [
     `<td>${value(full, gain <= 0)}</td>`,
-    `<td class="result-skim">${value(skim, gain >= 0)}<span class="result-change${gain < 0 ? ' is-worse' : ''}">${delta}</span></td>`,
+    `<td class="result-skim">${value(skim, gain >= 0)}${annotation}</td>`,
   ];
 }
 
-function resultTable({ id, group, label, unit, groups }: typeof views[number], compact: boolean) {
-  const metrics = ['Success rate (%) ↑', `Input tokens (${unit}) ↓`, 'Latency (s) ↓'];
+function resultTable({ id, group, label, unit, groups, trials }: typeof views[number], compact: boolean) {
+  const successUnit = trials ? `n/${trials}` : '%';
+  const metrics = [trials ? `Success (${successUnit}) ↑` : 'Success rate (%) ↑', `Input tokens (${unit}) ↓`, 'Latency (s) ↓'];
+  const columns = compact ? 5 : group ? 8 : 7;
   const headings = compact ? `
     <tr><th scope="col">${label}</th><th scope="col">Method</th>
-      <th scope="col">Success<br>(%) ↑</th><th scope="col">Tokens<br>(${unit}) ↓</th><th scope="col">Latency<br>(s) ↓</th></tr>` : `
-    <tr><th scope="col" rowspan="2">${group}</th><th scope="col" rowspan="2">${label}</th>
+      <th scope="col">Success<br>(${successUnit}) ↑</th><th scope="col">Tokens<br>(${unit}) ↓</th><th scope="col">Latency<br>(s) ↓</th></tr>` : `
+    <tr>${group ? `<th scope="col" rowspan="2">${group}</th>` : ''}<th scope="col" rowspan="2">${label}</th>
       ${metrics.map(metric => `<th scope="colgroup" colspan="2">${metric}</th>`).join('')}</tr>
     <tr>${metrics.map(() => '<th scope="col">Full History</th><th scope="col" class="result-skim">SKIM-Zero</th>').join('')}</tr>`;
 
   const body = groups.map(({ name, benchmark, results }, i) => {
-    const band = compact ? [benchmark, name].filter(Boolean).join(' · ')
+    const band = compact || !group ? [benchmark, name].filter(Boolean).join(' · ')
       : benchmark !== groups[i - 1]?.benchmark ? benchmark : '';
     const rows = results.map(([task, ...values], j) => {
-      const cells = values.map(comparisonCells);
+      const cells = values.map((pair, metric) => comparisonCells(pair, metric, trials));
       if (compact) {
         return `<tr${j ? ' class="result-break"' : ''}>
           <th scope="rowgroup" rowspan="2">${task}</th><th scope="row">Full History</th>
@@ -128,14 +141,14 @@ function resultTable({ id, group, label, unit, groups }: typeof views[number], c
           <tr><th scope="row" class="result-skim">SKIM-Zero</th>${cells.map(pair => pair[1]).join('')}</tr>`;
       }
       return `<tr${i && !j && !band ? ' class="result-break"' : ''}>
-        ${j ? '' : `<th scope="rowgroup" rowspan="${results.length}">${name}</th>`}
+        ${group && !j ? `<th scope="rowgroup" rowspan="${results.length}">${name}</th>` : ''}
         <th scope="row">${task}</th>${cells.flat().join('')}</tr>`;
     }).join('');
-    return `<tbody>${band ? `<tr class="result-band"><th scope="rowgroup" colspan="${compact ? 5 : 8}">${band}</th></tr>` : ''}${rows}</tbody>`;
+    return `<tbody>${band ? `<tr class="result-band"><th scope="rowgroup" colspan="${columns}">${band}</th></tr>` : ''}${rows}</tbody>`;
   }).join('');
 
   return `<table class="result-table ${compact ? 'compact' : 'wide'}" aria-labelledby="${id}-tab">
-    ${compact ? '' : `<colgroup><col><col></colgroup>${metrics.map(() => '<colgroup><col class="result-full"><col></colgroup>').join('')}`}
+    ${compact ? '' : `<colgroup>${group ? '<col>' : ''}<col></colgroup>${metrics.map(() => '<colgroup><col class="result-full"><col></colgroup>').join('')}`}
     <thead>${headings}</thead>${body}
   </table>`;
 }
