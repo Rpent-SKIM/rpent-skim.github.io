@@ -575,7 +575,7 @@ function Dt(e, t, n) {
   }, f = c(o, "g", { "aria-hidden": "true", "pointer-events": "none" }), h = c(o, "g", { "aria-hidden": "true", "pointer-events": "none" }), v = (l, g) => {
     const k = r(g).toFixed(3);
     l.getAttribute("opacity") !== k && l.setAttribute("opacity", k);
-  }, p = "#117560", y = "#c02943", w = "#226b9d", M = "#983b88", A = (l) => 0.81 * i(l, ee, ee + 0.38, re - 0.65, re - 0.05), E = (l) => e.layer.querySelector('[data-source-id="' + l + '"]'), O = ([l, g, k, R], m = 0) => ({ x: l - m, y: g - m, width: k + m * 2, height: R + m * 2 });
+  }, p = "#5f3e54", y = "#c02943", w = "#226b9d", M = "#983b88", A = (l) => 0.81 * i(l, ee, ee + 0.38, re - 0.65, re - 0.05), E = (l) => e.layer.querySelector('[data-source-id="' + l + '"]'), O = ([l, g, k, R], m = 0) => ({ x: l - m, y: g - m, width: k + m * 2, height: R + m * 2 });
   function $(l, g) {
     const k = c(f, "rect", { ...O(l), fill: "white" });
     d.push((R) => v(k, A(R) * (1 - g(R))));
@@ -608,7 +608,7 @@ function Dt(e, t, n) {
     });
   }
   function G({ from: l, to: g, at: k, dest: R }, m) {
-    const [F, L, I, V] = k, [D, Z, K, j] = R, U = l.map(E), _ = g.map(E), ae = c(h, "g", {}), he = c(ae, "rect", { rx: 5, fill: "#e2f6eb", stroke: p, "stroke-width": 3 }), ve = c(ae, "g", {});
+    const [F, L, I, V] = k, [D, Z, K, j] = R, U = l.map(E), _ = g.map(E), ae = c(h, "g", {}), he = c(ae, "rect", { rx: 5, fill: "#efe7ec", stroke: p, "stroke-width": 3 }), ve = c(ae, "g", {});
     U.forEach((se) => ve.append(se.cloneNode(!0)));
     const de = ve.getBBox(), me = Math.min(1, (I - 9) / de.width, (V - 5) / de.height), pt = (I - de.width * me) / 2 - de.x * me, ht = (V - de.height * me) / 2 - de.y * me;
     ve.setAttribute("transform", "translate(" + pt + " " + ht + ") scale(" + me + ")");
@@ -2371,7 +2371,7 @@ function Ba(e, t) {
       }
       d.forEach((M, A) => {
         const E = Ta((h - M.delay) / (1 - M.delay)), O = M.x0 + (M.x - M.x0) * E, $ = M.y0 + (M.y - M.y0) * E;
-        c.fillStyle = A % 11 === 0 ? "#0f9d87" : f, c.globalAlpha = 0.35 + E * 0.6, c.fillRect(O, $, 1.5 + E * 2, 1.5 + E * 2), E > 0 && E < 0.95 && (c.strokeStyle = "#0f9d87", c.globalAlpha = 0.1 * Math.sin(E * Math.PI), c.beginPath(), c.moveTo(M.x0, M.y0), c.lineTo(O, $), c.stroke());
+        c.fillStyle = A % 11 === 0 ? "#5f3e54" : f, c.globalAlpha = 0.35 + E * 0.6, c.fillRect(O, $, 1.5 + E * 2, 1.5 + E * 2), E > 0 && E < 0.95 && (c.strokeStyle = "#5f3e54", c.globalAlpha = 0.1 * Math.sin(E * Math.PI), c.beginPath(), c.moveTo(M.x0, M.y0), c.lineTo(O, $), c.stroke());
       }), c.globalAlpha = 1, r.dataset.progress = h.toFixed(2);
     });
   });

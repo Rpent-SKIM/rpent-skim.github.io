@@ -146,7 +146,7 @@
   border-radius: 20px;
   background: var(--tile);
   color: var(--ink);
-  box-shadow: 0 28px 100px rgba(45, 38, 26, .24);
+  box-shadow: 0 28px 100px rgba(30, 36, 46, .24);
 }
 :where(#app) .replay-information-dialog[open] { display: flex; flex-direction: column; }
 :where(#app) .replay-information-dialog::backdrop { background: var(--backdrop); }

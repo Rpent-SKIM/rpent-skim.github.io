@@ -19,16 +19,16 @@
   --faint: #324556;
   --signal: #f0d9a8;
   --signal-soft: #f3e2bd;
-  --sheet: #f5f7f8;
-  --wash: #eaf0f3;
-  --navy: #1d3340;
-  --copy: #364956;
-  --ocean: #15516c;
-  --jade: #3d6e62;
-  --lagoon: #215f65;
-  --rule: #d0dde3;
+  --sheet: #dbe1e6;
+  --wash: #d0d7dd;
+  --navy: #2a2229;
+  --copy: #463c45;
+  --ocean: #4e3245;
+  --jade: #6f4f64;
+  --lagoon: #5f3e54;
+  --rule: #bfc8d0;
   --blend: linear-gradient(110deg, var(--ocean), var(--jade));
-  --shadow: 0 8px 28px #19384e08, 0 1px 3px #19384e05;
+  --shadow: 0 8px 28px #2a22290c, 0 1px 3px #2a222908;
   --display: 'Geist', 'Inter', system-ui, sans-serif;
   --body: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -107,8 +107,8 @@ button { font: inherit; color: inherit; }
 /* the paper block after the intro: it continues the paper the screen shrank onto */
 .hero {
   position: relative; z-index: 2; color: var(--navy);
-  background: radial-gradient(ellipse at 10% 0, #527b9c12, transparent 55%),
-              radial-gradient(ellipse at 94% 96%, #3d6e6210, transparent 48%), var(--sheet);
+  background: radial-gradient(ellipse at 10% 0, #5f3e5412, transparent 55%),
+              radial-gradient(ellipse at 94% 96%, #5f3e5410, transparent 48%), var(--sheet);
 }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .hero .wrap { padding-block: clamp(36px, 7vh, 90px) var(--section-space); display: grid; justify-items: center; gap: 30px; text-align: center; }
@@ -135,21 +135,21 @@ button { font: inherit; color: inherit; }
   margin: clamp(24px, 2.25vw, 32px) 0 0;
   padding: 0;
   list-style: none;
-  color: #506572;
+  color: #57525c;
   font: 400 clamp(15px, 1.2vw, 18px)/1.55 var(--body);
   text-wrap: balance;
 }
 .affiliations sup { margin-right: .25em; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .links a, .links span {
-  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #b9cbd3; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #a9b4be; border-radius: 99px;
   font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--navy); text-decoration: none; background: #ffffffb8;
   transition: border-color .2s, background .2s, color .2s, filter .2s;
 }
-.links a:not(.ghost) { background: var(--blend); border-color: transparent; color: white; box-shadow: 0 4px 14px #16496125; }
+.links a:not(.ghost) { background: var(--blend); border-color: transparent; color: white; box-shadow: 0 4px 14px #5f3e5430; }
 .links a:not(.ghost):hover { filter: brightness(1.12); }
 .links a.ghost:hover { background: var(--navy); border-color: var(--navy); color: white; }
-.links small { font-size: 11px; color: #9a9ca8; letter-spacing: .08em; }
+.links small { font-size: 11px; color: #6f7883; letter-spacing: .08em; }
 .paper-section {
   padding: var(--section-space) var(--page-inset);
   border-top: 1px solid var(--rule);
@@ -215,7 +215,7 @@ button { font: inherit; color: inherit; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=63a3cb611a37">
+<link rel="stylesheet" href="./site-content/content.css?v=ef30fbaa0bce">
 </head>
 <body>
 
@@ -850,7 +850,7 @@ button { font: inherit; color: inherit; }
     const s = lerp(1, sMin, k), r = 22 * k;
     screen.style.transform = k > 0 ? `scale(${s.toFixed(4)})` : 'none';
     screen.style.borderRadius = `${(r / s).toFixed(2)}px`;
-    screen.style.boxShadow = k > 0 ? `0 ${(60 * k / s).toFixed(1)}px ${(140 * k / s).toFixed(1)}px ${(-40 * k / s).toFixed(1)}px rgba(8,26,24,${(.5 * k).toFixed(3)}), 0 ${(2 / s).toFixed(2)}px ${(6 / s).toFixed(2)}px rgba(8,26,24,${(.12 * k).toFixed(3)})` : 'none';
+    screen.style.boxShadow = k > 0 ? `0 ${(60 * k / s).toFixed(1)}px ${(140 * k / s).toFixed(1)}px ${(-40 * k / s).toFixed(1)}px rgba(30,22,28,${(.5 * k).toFixed(3)}), 0 ${(2 / s).toFixed(2)}px ${(6 / s).toFixed(2)}px rgba(30,22,28,${(.12 * k).toFixed(3)})` : 'none';
     screen.style.setProperty('--ring', k.toFixed(3));
     document.documentElement.classList.toggle('shrinking', k > .08);
     return k;
@@ -945,6 +945,6 @@ button { font: inherit; color: inherit; }
 })();
 </script>
 
-<script type="module" src="./site-content/content.js?v=bc871edd6c60"></script>
+<script type="module" src="./site-content/content.js?v=12287be496cd"></script>
 </body>
 </html>

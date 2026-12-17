@@ -60,7 +60,7 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
     const value = clamp(v).toFixed(3);
     if (el.getAttribute('opacity') !== value) el.setAttribute('opacity', value);
   };
-  const pine = '#117560', red = '#c02943', blue = '#226b9d', purple = '#983b88';
+  const pine = '#5f3e54', red = '#c02943', blue = '#226b9d', purple = '#983b88';
   const dim = (t: number) => .81 * span(t, early, early + .38, end - .65, end - .05);
   const source = (id: number) => scene.layer.querySelector<SVGElement>('[data-source-id="' + id + '"]')!;
   const box = ([x, y, width, height]: number[], pad = 0) => ({ x: x - pad, y: y - pad, width: width + pad * 2, height: height + pad * 2 });
@@ -119,7 +119,7 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
     const [x, y, w, h] = at, [dx, dy, dw, dh] = dest;
     const rows = from.map(source), outputs = to.map(source);
     const card = put(ink, 'g', {});
-    const border = put(card, 'rect', { rx: 5, fill: '#e2f6eb', stroke: pine, 'stroke-width': 3 });
+    const border = put(card, 'rect', { rx: 5, fill: '#efe7ec', stroke: pine, 'stroke-width': 3 });
     const preview = put(card, 'g', {});
     rows.forEach(row => preview.append(row.cloneNode(true)));
     const bounds = preview.getBBox();
