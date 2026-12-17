@@ -64,14 +64,6 @@
 :where(#app) .results.scroll-reveal { opacity: 0; translate: 0 24px; transition: opacity .8s ease, translate 1s var(--ease); }
 :where(#app) .results.is-revealed { opacity: 1; translate: none; }
 
-/* Scrolling selects twenty pixel outlines and regroups the retained edges into three rectangles. */
-:where(#app) .method-scroll { position: relative; height: 200svh; min-height: 1000px; margin-bottom: 64px; }
-:where(#app) .method-sticky { position: sticky; top: 80px; height: calc(100svh - 100px); display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: clamp(24px, 4vw, 64px); }
-:where(#app) .method-heading { margin: 0; }
-:where(#app) .method-heading h2 { font-size: clamp(36px, 4.5vw, 70px); }
-:where(#app) .record-selection { margin: 0; width: 100%; min-width: 0; }
-:where(#app) .record-selection canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; image-rendering: pixelated; }
-
 :where(#app)[data-motion="paused"] *, :where(#app)[data-motion="paused"] *::before, :where(#app)[data-motion="paused"] *::after { animation-play-state: paused !important; }
 
 @media (max-width: 900px) {
@@ -93,17 +85,5 @@
 :where(#app) .paper-teaser a { display: block; padding: clamp(8px, 1.5vw, 20px); background: #fff; border-radius: 14px; }
 :where(#app) .paper-teaser img { display: block; width: 100%; height: auto; }
 :where(#app) .paper-teaser figcaption { margin-top: 14px; color: var(--muted); font-size: 14.5px; }
-@media (max-width: 760px) {
-  :where(#app) .method-scroll { height: 180svh; min-height: 1000px; margin-bottom: 40px; }
-  :where(#app) .method-sticky { top: 72px; height: calc(100svh - 88px); grid-template-columns: 1fr; align-content: center; gap: 12px; }
-  :where(#app) .method-heading h2 { font-size: clamp(32px, 6.8vw, 48px); }
-  :where(#app) .method-heading .section-intro { margin-top: 16px; font-size: 15px; }
-  :where(#app) .record-selection { width: min(100%, 520px); justify-self: center; }
-}
-@media (prefers-reduced-motion: reduce) {
-  :where(#app) .method-scroll { height: auto; min-height: 0; }
-  :where(#app) .method-sticky { position: static; height: auto; padding-block: 40px; }
-}
-
 :where(#app) .paper-results { margin-top: 16px; }
 :where(#app) .paper-results .cost-scroll { margin-top: 10px; }

@@ -1,0 +1,160 @@
+#app #method {
+  padding-block: clamp(90px, 13vh, 170px) 32px;
+  scroll-margin-top: 63px;
+}
+#app #method-figure {
+  scroll-margin-top: 94px;
+  position: relative;
+}
+#app .method-reader { margin: 0; color: var(--ink); }
+#app .method-toolbar,
+#app .method-buttons,
+#app .method-actions,
+#app .method-index { display: flex; align-items: center; }
+#app .method-toolbar {
+  gap: clamp(10px, 1.5vw, 22px);
+  margin: 0 0 10px;
+}
+#app #method-figure-heading {
+  margin: 0;
+  font: 600 clamp(16px, 1.35vw, 19px)/1 var(--headline);
+  letter-spacing: -.035em;
+}
+#app .method-toolbar button {
+  background: transparent;
+  color: var(--muted);
+  min-height: 34px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 5px;
+  font: 500 12px/1.2 var(--body);
+  transition: color .16s, background .16s;
+}
+#app .method-toolbar button:hover:enabled { color: var(--signal); background: var(--selected); }
+#app .method-toolbar button:disabled { opacity: .42; }
+#app .method-buttons button, #app .method-actions button { width: 33px; }
+#app .method-buttons { gap: 1px; }
+#app .method-buttons [data-figure-play] {
+  background: var(--signal); color: white; gap: 5px;
+  width: 84px; border-radius: 20px; margin-right: 4px;
+}
+#app .method-buttons [data-figure-play]:hover:enabled { color: white; background: #4a2f41; }
+#app .method-index { flex: 1; justify-content: space-between; gap: 3px; }
+#app .method-index button { flex: 1; position: relative; gap: 4px; padding: 0 5px; }
+#app .method-index span { font: 500 11px/1 var(--mono); }
+#app .method-index b { font-weight: 500; }
+#app .method-index button[aria-pressed=true] { color: var(--signal); background: var(--selected); }
+#app .method-index i {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
+  transform-origin: left; background: var(--signal); transform: scaleX(var(--read, 0));
+}
+#app .method-paper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 1851 / 901.375;
+  border-radius: 6px;
+  background-color: #fff;
+  box-shadow: 0 0 0 1px #33291216, 0 5px 20px #33291208;
+  isolation: isolate;
+}
+#app .method-paper.is-detail {
+  aspect-ratio: clamp(.66, var(--detail-ratio), 2.4);
+}
+#app .method-loading {
+  position: absolute; inset: 50% 16px auto; text-align: center;
+  color: var(--muted); font-size: 14px;
+}
+#app .method-scene {
+  display: block;
+  width: 100%; height: 100%;
+  text-rendering: geometricPrecision;
+  shape-rendering: geometricPrecision;
+  user-select: none;
+}
+#app .method-source-text text { white-space: pre; }
+#app .method-slide.is-stack > :not([data-original-transform]) { display: none; }
+#app .method-slide.is-stack > [data-original-transform] { opacity: 1; }
+#app .method-slide > [data-region] {
+  cursor: pointer;
+  transition: opacity .52s ease;
+}
+#app .method-slide > .is-muted { opacity: .79; }
+#app .method-slide > [data-region="paper"] { cursor: default; }
+#app .method-slide > [data-region]:not([data-region="paper"]):hover { opacity: 1; }
+#app .method-paper.is-zoomed {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line-strong) transparent;
+}
+#app .method-paper.is-zoomed .method-scene {
+  width: max(165%, 1550px);
+  height: auto;
+}
+#app .method-paper.is-detail.is-zoomed .method-scene { width: 160%; }
+#app .method-caption {
+  display: flex; align-items: baseline; gap: 14px; margin: 12px 0 0;
+  color: var(--muted); font: 400 clamp(13px, 1.08vw, 16px)/1.5 var(--body);
+  min-height: 3em;
+}
+#app .method-caption strong {
+  flex: none; color: var(--signal); font: 600 12px/1.5 var(--mono); text-transform: uppercase;
+  letter-spacing: .055em;
+}
+#app .method-dialog {
+  width: 100vw; height: 100dvh;
+  max-width: none; max-height: none;
+  margin: 0; padding: 12px 16px;
+  background: var(--paper);
+  border: none;
+}
+#app .method-dialog::backdrop { background: #232b24aa; }
+body:has(.method-dialog[open]) { overflow: hidden; }
+#app .method-dialog .method-reader { height: 100%; display: flex; flex-direction: column; }
+#app .method-dialog .method-paper { flex: 1; min-height: 0; max-height: none; }
+#app .method-dialog .method-paper.is-detail { max-height: none; }
+#app .method-dialog .method-caption { min-height: 1.6em; }
+#app .method-example .method-heading { display: grid; grid-template-columns: 1fr; align-content: center; }
+#app .method-example .method-heading .eyebrow { margin: 0 0 16px; }
+#app .method-example .method-step-nav { margin: 24px 0; }
+#app .method-example .method-step-copy { min-height: 154px; }
+#app .method-example .method-sticky { display: grid; align-items: start; }
+#app .method-policy { display: flex; gap: 20px 4vw; border-top: 1px solid var(--line); padding-top: 17px; }
+#app .method-policy p { font-size: 14px; margin: 0; color: var(--muted); }
+#app .method-policy strong { display: inline-block; color: var(--ink); margin-right: .55em; }
+@media (max-width: 1090px) {
+  #app .method-index button { padding: 0 2px; font-size: 11.5px; }
+  #app .method-index button span { display: none; }
+}
+@media (max-width: 855px) {
+  #app .method-index button b { display: none; }
+  #app .method-index button span { display: inline; font-size: 12px; }
+}
+@media (max-width: 680px) {
+  #app #method { scroll-margin-top: 84px; }
+  #app #method-figure { scroll-margin-top: 108px; }
+  #app .method-toolbar { flex-wrap: wrap; gap: 6px; justify-content: space-between; margin-bottom: 8px; }
+  #app .method-index { flex: 0 0 100%; order: 1; }
+  #app .method-caption { flex-direction: column; gap: 4px; min-height: 6.5em; }
+  #app .method-policy { display: grid; gap: 12px; }
+  #app .method-example .method-sticky { grid-template-columns: 1fr; gap: 12px; }
+  #app .method-example .method-step-copy { min-height: 92px; }
+  #app .method-dialog { padding: 8px; }
+  #app .method-buttons [data-figure-play] { width: 72px; }
+  #app .method-paper.is-zoomed:not(.is-detail) { aspect-ratio: .9; }
+  #app .method-paper.is-detail { max-height: 58dvh; }
+  #app .method-index button { min-width: 0; }
+  #app .method-dialog .method-index { flex-basis: 100%; }
+  #app .method-dialog .method-paper.is-detail { max-height: none; }
+}
+@media (max-width: 357px) {
+  #app .method-toolbar { gap: 2px; }
+  #app .method-buttons button, #app .method-actions button { width: 29px; }
+  #app #method-figure-heading { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app .method-slide > [data-region], #app .method-toolbar button { transition: none; }
+}

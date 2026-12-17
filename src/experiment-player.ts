@@ -1,5 +1,5 @@
 import './experiment-player.css';
-import { mountRecordedReplay, replayCases } from './libero-replay';
+import { mountRecordedReplay, replayCases, simulationAsset } from './libero-replay';
 import { mountRealRobotReplay, realRobotCases, type RobotCaseId } from './real-robot-replay';
 
 type Experiment = (
@@ -12,9 +12,18 @@ const experiments: Experiment[] = [
     id, kind: 'Simulation' as const, label: replayCases[id].label, coverSize: [256, 256] as const,
   })),
   ...(Object.keys(realRobotCases) as RobotCaseId[]).map(id => ({
-    id, kind: 'Real robot' as const, label: realRobotCases[id].label, coverSize: [640, 360] as const,
+    id, kind: 'Real robot' as const, label: realRobotCases[id].title, coverSize: id.startsWith('robot-yam-') ? [960, 682] as const : [960, 540] as const,
   })),
 ];
+
+// Resolve links to the former chapters to the corresponding complete task.
+const legacyTasks: Record<string, RobotCaseId> = {
+  ...Object.fromEntries(['blue-bowl', 'blue-package', 'biscuit', 'bottle', 'sponge', 'pink-plate']
+    .map(name => ['robot-' + name, 'real-robot' as const])),
+  'robot-desk-marker': 'robot-desk', 'robot-desk-tissue': 'robot-desk',
+  'robot-desk-laptop': 'robot-desk', 'robot-desk-pens': 'robot-desk',
+  'robot-yam-coca-cola': 'robot-yam-double-bottle', 'robot-yam-home': 'robot-yam-double-bottle',
+};
 
 function experimentForFragment(fragment: string) {
   return experiments.map(({ id }, index) => ({ id, index }))
@@ -41,7 +50,7 @@ export const experimentPlayerMarkup = `
         <div class="experiment-tabs" id="experiment-tabs" role="tablist" aria-label="Experiment recordings">
           ${experiments.map(({ id, kind, label, coverSize: [width, height] }, index) => `
             <button class="experiment-tab" id="${id}-tab" type="button" role="tab" aria-controls="${id}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}">
-              <img src="./assets/replays/${id}/cover.webp" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">
+              <img src="${kind === 'Real robot' ? './assets/replays/complete/' + realRobotCases[id].folder + '/cover.webp' : simulationAsset(id, 'cover.webp')}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">
               <span class="experiment-tab-copy"><small>${kind}</small><strong>${label}</strong></span>
               <span class="experiment-tab-icon" aria-hidden="true"></span>
             </button>`).join('')}
@@ -170,10 +179,18 @@ export function mountExperimentPlayer(root: HTMLElement, onReady: () => void) {
   });
 
   function reveal(fragment: string) {
+    const old = Object.keys(legacyTasks).find(id => fragment === id || fragment.startsWith(id + '-'));
+    if (old) {
+      fragment = legacyTasks[old];
+      history.replaceState(null, '', '#' + fragment);
+      const panel = document.getElementById(fragment);
+      requestAnimationFrame(() => panel?.scrollIntoView({ behavior: 'instant' }));
+    }
     const index = experimentForFragment(fragment);
     if (index >= 0) select(index);
   }
-  const initial = experimentForFragment(location.hash.slice(1));
+  const initialHash = location.hash.slice(1);
+  const initial = experimentForFragment(Object.hasOwn(legacyTasks, initialHash) ? legacyTasks[initialHash] : initialHash);
   select(Math.max(0, initial));
   resizePlaylist();
   return reveal;

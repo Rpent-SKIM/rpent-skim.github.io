@@ -1,4 +1,7 @@
 import { requestDemoMarkup } from './request-demo';
+import { methodProcessMarkup } from './method-process';
+import { methodFigureMarkup, mountMethodFigure } from './method-figure';
+import './method-figure.css';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
 import { simulationResultsMarkup, simulationSummary } from './simulation-results';
 import './styles.css';
@@ -12,7 +15,7 @@ if (!root) throw new Error('Missing #app root element.');
 
 const groups: { title: string; numbers: string[][]; note?: string }[] = [
   simulationSummary,
-  { title: 'Real world', numbers: [['−71.9%', 'Input tokens'], ['−52.5%', 'Latency'], ['69.7% → 85.0%', 'Success rate']] },
+  { title: 'Real world', numbers: [['−71.9%', 'Input tokens'], ['−52.5%', 'Latency'], ['+15.3 pp', 'Success rate change']] },
 ];
 const comparisons = {
   tokens: { label: 'Input tokens', values: [20.1, 4.3], unit: 'M', reduction: '78.6%' },
@@ -23,38 +26,29 @@ type Metric = keyof typeof comparisons;
 root.innerHTML = `
   <header class="content-nav"><div class="shell header">
     <a class="wordmark" href="#top">SKIM<span>.</span></a>
-    <nav aria-label="Project sections">
-      <a href="#glance">At a Glance</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#results">Results</a>
-    </nav>
     <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
   </div></header>
   <section class="shell section" id="glance" aria-labelledby="glance-title">
-    <header class="section-head"><p class="eyebrow">At a Glance · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
+    <header class="section-head"><p class="eyebrow">Abstraction · Request by request</p><h2 id="glance-title">What belongs in the next request?</h2><p class="section-intro">One growing history, three ways to build the next request.</p></header>
     ${requestDemoMarkup}
   </section>
-  <section class="shell section" id="method">
-    <div class="method-scroll">
-      <div class="method-sticky">
-        <header class="section-head method-heading">
-          <p class="eyebrow">Method</p><h2>Select the useful records. Keep the prefix stable.</h2>
-          <p class="section-intro">SKIM scores a mixed history, preserves the order of the selected records, and adjusts how much to keep as the task changes.</p>
-        </header>
-        <figure class="record-selection" role="img" aria-label="Twenty screenshots from one LIBERO task appear in pixel frames. As you scroll, some dissolve and the retained pixels regroup around three larger screenshots.">
-          <canvas width="960" height="720" aria-hidden="true"></canvas>
-        </figure>
-      </div>
-    </div>
-    <figure class="paper-teaser">
-      <a href="./assets/figure1-overview.png" target="_blank" rel="noopener noreferrer" aria-label="Open the full-size paper teaser">
-        <img src="./assets/figure1-overview.png" width="1320" height="707" loading="lazy" decoding="async" alt="SKIM overview. As a tabletop task progresses, selective key information management retains relevant images, text, actions and memories. A stable prefix, selected history and current observation form the next agent context. The example uses 20.1M versus 4.3M input tokens and 81.7 versus 20.2 minutes.">
-      </a>
-      <figcaption>Figure 1. Selective Key Information Management across a long-horizon tabletop task.</figcaption>
-    </figure>
-    <div class="grid four">
-      <article class="panel"><h3>Mixed History</h3><p>Collect visual history, plans, action feedback and experience as the task progresses.</p></article>
-      <article class="panel"><h3>Select</h3><p>Score records within each modality and retain the smallest ranked subset that reaches the relevance coverage threshold.</p></article>
-      <article class="panel"><h3>Render</h3><p>Keep the prefix stable for KV cache reuse, preserve the order of selected records and keep tool calls paired with their results.</p></article>
-      <article class="panel"><h3>Retention Policy</h3><p>SKIM-Zero uses a preset coverage threshold. SKIM-Adapt adjusts the threshold to the task stage.</p></article>
+  <section class="shell section" id="method" aria-labelledby="method-title">
+    <header class="section-head">
+      <p class="eyebrow">Method</p>
+      <h2 id="method-title">Selective context for long-horizon manipulation.</h2>
+      <p class="section-intro">Trace how SKIM filters multimodal history, restores selected records in order, and rebuilds the next request.</p>
+    </header>
+    ${methodFigureMarkup}
+    <section class="method-example" aria-labelledby="method-example-heading">
+      <header class="method-example-heading">
+        <h3 id="method-example-heading">Explore scoring and selection</h3>
+        <p>See how SKIM scores records, applies coverage, and rebuilds the next request.</p>
+      </header>
+      ${methodProcessMarkup}
+    </section>
+    <div class="method-policy" aria-label="Retention policies">
+      <p><strong>SKIM-Zero</strong><span>Uses a preset coverage threshold.</span></p>
+      <p><strong>SKIM-Adapt</strong><span>Adjusts the coverage threshold by task stage.</span></p>
     </div>
   </section>
   ${experimentPlayerMarkup}
@@ -84,20 +78,15 @@ root.innerHTML = `
     </div>
     ${simulationResultsMarkup}
     <details class="paper-results"><summary>Adaptive retention · Paper Table II</summary>
-      <p>On in-distribution LIBERO-10 tasks, SKIM-Adapt matches the high-coverage preset’s 100% success (331.57k → 277.54k input tokens; 234.13 → 174.34 s). Out of distribution, the corresponding comparison is 66.67% → 62.96% success, 287.96k → 255.54k input tokens, and 250.25 → 241.91 s.</p>
+      <p>On in-distribution LIBERO-10 tasks, SKIM-Adapt matches the high-coverage preset at 100% success (331.57k → 277.54k input tokens; 234.13 → 174.34 s). Out of distribution, average success is 3.71 percentage points lower (66.67% to 62.96%), with 287.96k → 255.54k input tokens and 250.25 → 241.91 s.</p>
     </details>
   </section>
-  <section class="shell section" id="conclusion">
-    <header class="section-head">
-      <h2>Conclusion</h2>
-      <p class="section-intro">SKIM selects key context while retaining a stable prefix for cache reuse. Adaptive retention lets the amount of history change with the task stage. The reported evaluation covers fixed goals and tabletop settings. Future work includes goals that change during execution and a wider range of embodied platforms.</p>
-    </header>
-    <div class="citation" id="citation"><h3>BibTeX</h3><p>Camera-ready citation pending.</p></div>
-  </section>
+  <div class="shell citation" id="citation"><h3>BibTeX</h3><p>Camera-ready citation pending.</p></div>
   <footer class="shell footer"><a class="wordmark" href="#top">SKIM<span>.</span></a><a href="#top">Back to top ↑</a></footer>
 `;
 
 createSiteMotion(root);
+mountMethodFigure(root);
 mountSectionOpeners(root);
 mountEnterMotion(root);
 

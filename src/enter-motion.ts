@@ -1,11 +1,9 @@
-/* Light entrance motion for the content: blocks rise into place as they arrive, cards in a row follow
-   one another, and the paper figure is uncovered top to bottom. Nothing moves when motion is reduced. */
+/* Cards rise into place as they arrive. The interactive figure controls its own motion. */
 export function mountEnterMotion(root: HTMLElement) {
   if (typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const groups: [string, string][] = [
     ['.request-demo', 'rise'],
-    ['.paper-teaser', 'wipe'],
-    ['#method .grid > .panel', 'rise'],
+    ['.method-policy', 'rise'],
     ['.experiment-workspace', 'rise'],
     ['.simulation-results', 'rise'],
     ['.paper-results', 'rise'],

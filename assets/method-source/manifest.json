@@ -1,0 +1,15 @@
+{
+  "sourceFile": "fig1_1205.pptx",
+  "slide": "slides/slide1.xml",
+  "slideSizeEmu": {
+    "width": 23507700,
+    "height": 11447463
+  },
+  "relationships": "slides/_rels/slide1.xml.rels",
+  "charts": [
+    "charts/chart1.xml",
+    "charts/chart2.xml"
+  ],
+  "embeddedMediaDirectory": "media/",
+  "renderer": "src/method-slide.ts parses the slide XML and recreates each shape, text run, picture, connector, group, and chart as browser SVG elements. src/method-figure.ts controls playback using the original shape IDs."
+}

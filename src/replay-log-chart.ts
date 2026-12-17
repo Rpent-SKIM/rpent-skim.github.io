@@ -41,7 +41,7 @@ export const replayLogChartMarkup = `
     </div>
   </section>`;
 
-export function mountReplayLogChart(host: HTMLElement, runs: Run[], initialMetric: LogMetric = 'input') {
+export function mountReplayLogChart(host: HTMLElement, runs: Run[], initialMetric: LogMetric = 'input', timeLabel = 'Video time') {
   const canvas = host.querySelector('canvas')!;
   const ctx = canvas.getContext('2d');
   const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-log-metric]')];
@@ -115,7 +115,7 @@ export function mountReplayLogChart(host: HTMLElement, runs: Run[], initialMetri
       const time = duration * tick / columns;
       ctx.fillText(clock(time), x(time), bottom + 14);
     }
-    ctx.fillText('Video time', (left + right) / 2, bottom + 32);
+    ctx.fillText(timeLabel, (left + right) / 2, bottom + 32);
 
     function marker(at: number) {
       ctx!.beginPath();

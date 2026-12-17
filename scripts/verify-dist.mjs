@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
 assert.match(html, /<section class="intro" id="intro"/);
@@ -13,19 +13,32 @@ for (const file of ['content.css', 'content.js']) {
 for (const asset of ['history.json', 'history_images.jpg', 'history_kept.jpg']) {
   assert.ok(existsSync('assets/' + asset), `Missing intro asset ${asset}`);
 }
-assert.ok(existsSync('assets/figure1-overview.png'), 'Missing paper teaser');
+assert.ok(existsSync('assets/method-source/slides/slide1.xml'), 'Missing source PowerPoint slide XML');
+assert.ok(existsSync('assets/method-source/slides/_rels/slide1.xml.rels'), 'Missing slide relationships');
+assert.ok(existsSync('assets/method-source/charts/chart1.xml'), 'Missing token chart data');
+assert.ok(existsSync('assets/method-source/charts/chart2.xml'), 'Missing latency chart data');
 const script = readFileSync('site-content/content.js', 'utf8');
 assert.match(script, /title: "Simulation"/);
 assert.doesNotMatch(script, /Simulation overall|actions completed|data-video-state/);
 assert.doesNotMatch(script, /Long-horizon LIBERO-10/);
 assert.doesNotMatch(script, /Paired replay logs|Ten selected successful|simulation-log-cards/i);
-const simulations = ['libero', 'libero-mug', 'libero-bowl', 'libero-stove', 'libero-basket',
-  'robocasa-fridge', 'robocasa-egg', 'robocasa-scrub', 'robocasa-toast', 'robocasa'];
+const simulationCases = JSON.parse(readFileSync('assets/replays/cases.json', 'utf8'));
+const simulations = Object.keys(simulationCases);
+assert.equal(simulations.length, 10);
+for (const replay of ['libero-stove', 'libero-basket', 'robocasa-egg', 'robocasa']) {
+  const legacyVideos = readdirSync(`assets/replays/${replay}`).filter(file => file.endsWith('.mp4'));
+  assert.deepEqual(legacyVideos, [], `Legacy simulation videos remain in ${replay}`);
+}
 let simulationRequests = 0;
 for (const replay of simulations) {
   const base = `assets/replays/${replay}/`;
   for (const file of ['episode.json', 'frame-map.json', 'memory.json', 'full.mp4', 'nc_new.mp4', 'cover.webp', 'nc-cover.webp']) {
     assert.ok(existsSync(base + file), `Missing ${replay} replay asset ${file}`);
+  }
+  const { label, chapters } = simulationCases[replay];
+  assert.ok(script.includes(label), 'Missing playlist entry ' + replay);
+  for (const time of chapters) {
+    assert.ok(existsSync(`${base}frame-${time}.jpg`), `Missing ${replay} chapter frame at ${time}`);
   }
   const episode = JSON.parse(readFileSync(base + 'episode.json', 'utf8'));
   const maps = JSON.parse(readFileSync(base + 'frame-map.json', 'utf8'));
@@ -67,12 +80,43 @@ for (const replay of simulations) {
     simulationRequests += run.requests.length;
   }
 }
-assert.equal(simulationRequests, 663);
+assert.equal(simulationRequests, 478);
 assert.ok(existsSync('assets/replays/real-robot/cover.webp'));
-assert.match(script, /class="record-selection"/);
-assert.ok(existsSync('assets/replays/libero/selection-frames.jpg'), 'Missing LIBERO screenshots for the Method animation');
-assert.match(script, /assets\/figure1-overview\.png/);
+assert.match(script, /data-method-process/);
+assert.match(script, /data-method-step/);
+assert.match(script, /stable prefix|Stable prefix/);
+assert.match(script, /real-robot visual example/i);
+assert.match(script, /Task relevance/);
+assert.match(script, /Novelty/);
+assert.match(script, /Cumulative coverage/);
+assert.match(script, /Image modality/);
+assert.match(script, /share of score total/);
+assert.match(script, /coverage-description/);
+assert.match(script, /same coverage rule separately to each modality/);
+assert.match(script, /data-method-coverage/);
+assert.match(script, /Frame scores illustrate the selection rule/);
+assert.match(script, /data-method-visual="3" aria-label="Next request composition"/);
+assert.doesNotMatch(script, /data-method-visual="4"|method-repeat-layout|method-policy-chart/);
+for (const asset of ['rank-0.jpg', 'rank-1.jpg', 'rank-2.jpg', 'rank-3.jpg', 'rank-4.jpg',
+  'focus.jpg', 'now.jpg']) {
+  assert.ok(existsSync('assets/method-robot/' + asset), `Missing Method example asset ${asset}`);
+}
+assert.doesNotMatch(script, /Twenty screenshots from one LIBERO task appear in pixel frames/);
 assert.doesNotMatch(script, /context-compose|compose-replay/);
+assert.match(script, /method-figure/);
+assert.ok(existsSync('assets/method-source/theme/theme1.xml'));
+assert.ok(existsSync('assets/method-source/presentation.xml'));
+const methodSlide = readFileSync('assets/method-source/slides/slide1.xml', 'utf8');
+const methodLinks = readFileSync('assets/method-source/slides/_rels/slide1.xml.rels', 'utf8');
+for (const [, file] of methodLinks.matchAll(/Target="\.\.\/((?:media|charts)\/[^"]+)"/g)) {
+  assert.ok(existsSync('assets/method-source/' + file), 'Missing slide resource ' + file);
+}
+assert.equal((methodSlide.match(/prst="isometricRightUp"/g) || []).length, 32);
+assert.match(script, /isometricRightUp/);
+assert.match(script, /data-figure-play/);
+assert.match(script, /data-figure-expand/);
+assert.doesNotMatch(script, /figure1-overview\.png/);
+assert.doesNotMatch(script, /paper-teaser/);
 for (const asset of ['nc.mp4', 'full.mp4', 'nc.jpg', 'full-cover.webp', 'grasp.jpg', 'place.jpg', 'request-log.json']) {
   assert.ok(existsSync(`assets/replays/real-robot/${asset}`), `Missing real-robot replay asset ${asset}`);
 }
@@ -97,14 +141,62 @@ for (const replay of ['robot-blue-bowl', 'robot-blue-package', 'robot-biscuit', 
     });
   }
 }
-for (const stage of ['marker', 'tissue', 'laptop', 'pens']) {
-  const replay = 'robot-desk-' + stage;
-  assert.ok(script.includes(replay), `Missing desk replay ${stage}`);
-  for (const file of ['skim.mp4', 'full.mp4', 'cover.webp', 'full-cover.webp']) {
-    assert.ok(existsSync(`assets/replays/${replay}/${file}`), `Missing ${replay} asset ${file}`);
+// FFmpeg writes a fast-start MP4. Check its movie header so an old encode
+// cannot silently pass validation after only the playback rate has changed.
+function movieSeconds(path) {
+  const data = readFileSync(path);
+  const header = data.indexOf('mvhd');
+  assert.ok(header > 0 && header < data.indexOf('mdat'), 'Missing fast-start movie header in ' + path);
+  const version = data[header + 4];
+  assert.ok(version === 0 || version === 1, 'Invalid movie header in ' + path);
+  const timescale = data.readUInt32BE(header + (version === 1 ? 24 : 16));
+  const duration = version === 1 ? Number(data.readBigUInt64BE(header + 28)) : data.readUInt32BE(header + 20);
+  return duration / timescale;
+}
+
+// Every published task uses the metadata and request logs shipped with its recordings.
+const maxPlaybackSeconds = 60;
+for (const task of ['handoff','packing','desktop','bottles']) {
+  const base = 'assets/replays/complete/' + task + '/';
+  const { title, seconds, rate } = JSON.parse(readFileSync(base + 'recording.json', 'utf8'));
+  assert.ok(script.includes(title), 'Missing task ' + task);
+  assert.equal(seconds.length, 2);
+  assert.equal(rate, Math.ceil(Math.max(...seconds) / maxPlaybackSeconds));
+  for (const [i, file] of ['skim.mp4', 'full.mp4'].entries()) {
+    const duration = movieSeconds(base + file);
+    assert.ok(duration > 0 && duration <= maxPlaybackSeconds, `${task}/${file} lasts ${duration}s`);
+    assert.ok(Math.abs(duration - seconds[i] / rate) < .05, `${task}/${file} does not match the camera timeline`);
   }
+  for (const file of ['skim.mp4','full.mp4','cover.webp','full-cover.webp']) {
+    const size = statSync(base + file).size;
+    assert.ok(size > 0 && size < 100 * 1024 ** 2, base + file);
+  }
+  const logs = JSON.parse(readFileSync(base + 'request-log.json', 'utf8'));
+  assert.equal(logs.length, 2);
+  if (task === 'desktop' || task === 'bottles') {
+    const expected = task === 'desktop' ? [[112, 3627364, 2595072, 2], [101, 8470102, 8312832, 1]]
+      : [[29, 770894, 663168, 0], [49, 2198196, 2097664, 0]];
+    assert.deepEqual(logs.map(({ points, missingUsageRequests }) =>
+      [points.length, points.at(-1).input, points.at(-1).cached, missingUsageRequests]), expected);
+  }
+  logs.forEach(({duration, points, missingUsageRequests}, i) => {
+    assert.equal(duration, seconds[i]);
+    assert.ok(points.length && missingUsageRequests >= 0);
+    points.forEach((point, j) => {
+      assert.equal(point.requests, j + 1);
+      assert.ok(point.time >= 0 && point.time <= duration);
+      for (const key of ['time','input','cached','latency']) {
+        assert.ok(point[key] >= (points[j-1]?.[key] ?? 0), task + ' ' + key);
+      }
+    });
+  });
 }
 assert.match(script, /role="tablist" aria-label="Experiment recordings"/);
+assert.match(script, /class="experiment-playlist" aria-label="Recording playlist"/);
+assert.match(script, /data-playlist-position/);
+assert.match(script, /class="pixel-vessels replay-sim-pair"/);
+assert.match(script, /<p data-instruction><\/p>/);
+assert.match(script, /class="recording-speed"/);
 assert.match(script, /role="tabpanel"/);
 assert.match(script, /id="context" hidden/);
 assert.match(script, /class="button replay-play"/);
@@ -116,7 +208,11 @@ assert.match(script, />More information<\/button>/);
 assert.doesNotMatch(script, /<details class="replay-more"|<summary[^>]*>View request data/);
 assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from cue|Compare with Full History/);
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
-for (const section of ['glance', 'method', 'experiments', 'context', 'results', 'conclusion']) {
+assert.match(script, /class="wordmark" href="#top"/);
+assert.doesNotMatch(script, /aria-label="Project sections"/);
+assert.match(script, /id="citation"/);
+assert.doesNotMatch(script, /At a Glance|id="conclusion"/i);
+for (const section of ['glance', 'method', 'experiments', 'context', 'results']) {
   assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);
 }
 console.log('Verified the static intro, content assets and migrated sections.');
