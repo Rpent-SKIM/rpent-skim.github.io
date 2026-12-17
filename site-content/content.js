@@ -105,7 +105,7 @@ const ve = [
   '<section class="method-visual" data-method-visual="1" aria-label="Image relevance and novelty scores" hidden><div class="method-score-layout">',
   '<figure><div class="method-score-pair"><img src="' + we("rank-1.jpg") + '" alt="Frame 02 before placement"><span aria-hidden="true">→</span><img src="' + we("focus.jpg") + '" alt="Frame 03 after placement"></div><figcaption><span>02</span><span>03 · selected example</span></figcaption></figure>',
   '<div class="method-score-signals"><div class="method-score-signal" style="--score-color:#a34832"><header><strong>Task relevance</strong><b>0.90</b></header><div><i style="--score:90%"></i></div><p>Does this view help with the current goal?</p></div>',
-  '<div class="method-score-signal" style="--score-color:#346b59"><header><strong>Novelty</strong><b>0.70</b></header><div><i style="--score:70%"></i></div><p>What changed since earlier views?</p></div>',
+  '<div class="method-score-signal" style="--score-color:#5f3e54"><header><strong>Novelty</strong><b>0.70</b></header><div><i style="--score:70%"></i></div><p>What changed since earlier views?</p></div>',
   '<div class="method-score-equation"><span>(0.90 + 0.70) / 2</span><strong>= 0.80</strong></div><small>Equal-weight image-score example</small></div></div></section>',
   '<section class="method-visual" data-method-visual="2" aria-label="Interactive cumulative image coverage" hidden>',
   '<header><strong>Image modality · ranked by score</strong><small>Bars · share of score total &nbsp; Line · cumulative coverage</small></header><div class="method-ranked-images">' + Ft + "</div>",
@@ -730,14 +730,14 @@ function Xe(e, t) {
   const s = (c) => a.querySelector(`[data-source-id="${c}"]`), i = [], d = [], g = (c, m, x) => {
     i.push((M) => x(le((M - c) / (m - c))));
   }, p = (c, m, x) => c.setAttribute(m, String(x));
-  function n(c, m, x, M = "#147c72", k = 3) {
+  function n(c, m, x, M = "#5f3e54", k = 3) {
     const w = s(c), l = w.querySelector("rect,ellipse,path") ?? w.querySelector("image");
     if (!l) return;
     const $ = w.querySelector("[data-projection]"), b = V("g", { transform: w.getAttribute("transform") }), v = V("g", { transform: ($ == null ? void 0 : $.getAttribute("transform")) ?? "" }), S = l.tagName === "image" ? V("rect", { width: o.get(String(c)).width, height: o.get(String(c)).height }) : l.cloneNode(!1);
     for (const L of ["filter", "stroke-dasharray", "class", "stroke-opacity"]) S.removeAttribute(L);
     p(S, "fill", "none"), p(S, "stroke", M), p(S, "stroke-width", k), p(S, "stroke-linejoin", "round"), v.append(S), b.append(v), r.append(b), g(m, x, (L) => p(b, "opacity", 0.86 * Math.sin(Math.PI * L)));
   }
-  function u(c, m, x, M = "#11796c") {
+  function u(c, m, x, M = "#5f3e54") {
     const k = s(c), w = k.querySelector(".method-source-text");
     if (!w) return;
     const l = w.getBBox(), $ = V("g", { transform: k.getAttribute("transform") }), b = V("path", {
@@ -753,7 +753,7 @@ function Xe(e, t) {
       p(b, "stroke-dashoffset", 1 - ke(le(v * 2.4))), p(b, "opacity", 0.86 * le((1 - v) * 5));
     });
   }
-  function h(c, m, x, M, k, w, l = "#147c72") {
+  function h(c, m, x, M, k, w, l = "#5f3e54") {
     const $ = V("circle", { r: 4.5, fill: l, stroke: "#fff", "stroke-width": 1.2 }), b = V("line", { x1: c, y1: m, stroke: l, "stroke-width": 2.25, "stroke-linecap": "round" }), v = V("g");
     v.append(b, $), r.append(v), g(k, w, (S) => {
       const L = ke(S), P = be(c, x, L), q = be(m, M, L);
@@ -763,7 +763,7 @@ function Xe(e, t) {
   function f(c, m, x, M) {
     var b;
     const k = o.get(String(c)), w = o.get(String(m)), l = V("g", { "data-from": c, "data-to": m }), $ = k.projection.cloneNode(!0);
-    $.removeAttribute("data-projection"), (b = $.querySelector("rect:last-child")) == null || b.setAttribute("stroke", "#147c72"), l.append($), r.append(l), n(c, x - 0.08, x + 0.1), n(m, M - 0.06, M + 0.16), d.push(() => w.group.style.removeProperty("opacity")), g(x, M, (v) => {
+    $.removeAttribute("data-projection"), (b = $.querySelector("rect:last-child")) == null || b.setAttribute("stroke", "#5f3e54"), l.append($), r.append(l), n(c, x - 0.08, x + 0.1), n(m, M - 0.06, M + 0.16), d.push(() => w.group.style.removeProperty("opacity")), g(x, M, (v) => {
       const S = ke(v), L = be(k.width, w.width, S), P = be(k.height, w.height, S), q = 1 - 0.34 * Math.sin(Math.PI * v), F = be(k.x, w.x, S) + L * (1 - q) / 2, I = be(k.y, w.y, S) + P * (1 - q) / 2;
       p(l, "transform", `translate(${F} ${I}) scale(${L * q / k.width} ${P * q / k.height})`), p(l, "opacity", 0.92 * le(v * 9) * le((1 - v) * 7)), w.group.style.opacity = String(0.32 + 0.68 * ke(le((v - 0.78) * 4.55)));
     });
@@ -783,7 +783,7 @@ function Xe(e, t) {
       for (const [c, m] of o)
         if (m.group.dataset.region === "late-history") {
           const x = 0.09 + (m.x - 777) / 650 + (m.y > 300 ? 0.23 : 0);
-          n(Number(c), x, x + 0.15, "#226e86", 2);
+          n(Number(c), x, x + 0.15, "#7d6577", 2);
         }
       n(119, 0.51, 0.8), n(122, 0.61, 0.9), n(481, 0.71, 1);
       break;
@@ -1288,7 +1288,7 @@ async function Ma(e, t) {
     </div>`, e.querySelector("[data-instruction]").textContent = n.task;
   const l = [...e.querySelectorAll("video")], $ = l[c.indexOf(m)], b = [...e.querySelectorAll("[data-chapter]")], v = e.querySelector(`#${t}-time`), S = e.querySelector(`#${t}-clock`), L = e.querySelector(`#${t}-stats-play`), P = e.querySelector(".replay-information-dialog"), q = e.querySelector("[data-information-open]"), F = e.querySelector("[data-sync-error]"), I = [...e.querySelectorAll(".replay-memory .memory-flow-method")].map((y, C) => ga(y, h[n.runs[C].mode])), H = window.matchMedia("(prefers-reduced-motion: reduce)"), B = document.querySelector("#motion-toggle"), G = f.map((y) => y.endFrames.map((C) => C / y.fps)), K = n.runs.map((y, C) => y.requests.map((A) => A.step === null ? 0 : G[C][A.step])), _ = bt(e.querySelector(".replay-log-chart"), n.runs.map((y, C) => ({
     name: ue[C],
-    color: C === 0 ? "#646158" : "#346b59",
+    color: C === 0 ? "#5d6874" : "#5f3e54",
     duration: c[C],
     points: va(y.requests, K[C])
   })), s);
@@ -1472,8 +1472,8 @@ const Ea = "Clear Workspace", qa = [993.3, 2986.9], La = 50, Ra = {
   "robot-desk": { ...ja, folder: "desktop" },
   "robot-yam-double-bottle": { ...Va, folder: "bottles" }
 }, Pe = [
-  { name: "SKIM", file: "skim", color: "#346b59" },
-  { name: "Full History", file: "full", color: "#646158" }
+  { name: "SKIM", file: "skim", color: "#5f3e54" },
+  { name: "Full History", file: "full", color: "#5d6874" }
 ];
 function Wa(e, t) {
   const { folder: a, title: o, seconds: r, rate: s } = Ee[t], i = `./assets/replays/complete/${a}/`;
@@ -1841,7 +1841,7 @@ function Qa(e, t) {
       }
       p.forEach((M, k) => {
         const w = Za((h - M.delay) / (1 - M.delay)), l = M.x0 + (M.x - M.x0) * w, $ = M.y0 + (M.y - M.y0) * w;
-        n.fillStyle = k % 11 === 0 ? "#0f9d87" : u, n.globalAlpha = 0.35 + w * 0.6, n.fillRect(l, $, 1.5 + w * 2, 1.5 + w * 2), w > 0 && w < 0.95 && (n.strokeStyle = "#0f9d87", n.globalAlpha = 0.1 * Math.sin(w * Math.PI), n.beginPath(), n.moveTo(M.x0, M.y0), n.lineTo(l, $), n.stroke());
+        n.fillStyle = k % 11 === 0 ? "#5f3e54" : u, n.globalAlpha = 0.35 + w * 0.6, n.fillRect(l, $, 1.5 + w * 2, 1.5 + w * 2), w > 0 && w < 0.95 && (n.strokeStyle = "#5f3e54", n.globalAlpha = 0.1 * Math.sin(w * Math.PI), n.beginPath(), n.moveTo(M.x0, M.y0), n.lineTo(l, $), n.stroke());
       }), n.globalAlpha = 1, s.dataset.progress = h.toFixed(2);
     });
   });

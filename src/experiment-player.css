@@ -82,7 +82,7 @@
 :where(#app) .experiment-tab[aria-selected="true"] {
   border-color: var(--signal-soft);
   background: var(--selected);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent), 0 6px 18px rgba(71, 60, 40, .06);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent), 0 6px 18px rgba(40, 50, 64, .08);
 }
 :where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon { color: var(--tile); background: var(--signal); border-color: var(--signal); }
 :where(#app) .experiment-tab[aria-selected="true"] .experiment-tab-icon::before { width: 7px; height: 7px; margin: 0; border-radius: 50%; clip-path: none; }
@@ -189,10 +189,10 @@
   border-radius: 20px;
   background: var(--tile);
   color: var(--ink);
-  box-shadow: 0 28px 100px rgba(45, 38, 26, .24);
+  box-shadow: 0 28px 100px rgba(30, 36, 46, .24);
 }
 :where(#app) .replay-information-dialog[open] { display: flex; flex-direction: column; }
-:where(#app) .replay-information-dialog::backdrop { background: rgba(35, 32, 27, .58); }
+:where(#app) .replay-information-dialog::backdrop { background: rgba(30, 24, 32, .58); }
 :where(#app) .replay-information-header {
   display: flex;
   flex: none;

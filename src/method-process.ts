@@ -33,7 +33,7 @@ stages.map((stage,i)=>'<li><button type="button" data-method-step="'+i+'" aria-c
 '<section class="method-visual" data-method-visual="1" aria-label="Image relevance and novelty scores" hidden><div class="method-score-layout">',
 '<figure><div class="method-score-pair"><img src="'+asset('rank-1.jpg')+'" alt="Frame 02 before placement"><span aria-hidden="true">→</span><img src="'+asset('focus.jpg')+'" alt="Frame 03 after placement"></div><figcaption><span>02</span><span>03 · selected example</span></figcaption></figure>',
 '<div class="method-score-signals"><div class="method-score-signal" style="--score-color:#a34832"><header><strong>Task relevance</strong><b>0.90</b></header><div><i style="--score:90%"></i></div><p>Does this view help with the current goal?</p></div>',
-'<div class="method-score-signal" style="--score-color:#346b59"><header><strong>Novelty</strong><b>0.70</b></header><div><i style="--score:70%"></i></div><p>What changed since earlier views?</p></div>',
+'<div class="method-score-signal" style="--score-color:#5f3e54"><header><strong>Novelty</strong><b>0.70</b></header><div><i style="--score:70%"></i></div><p>What changed since earlier views?</p></div>',
 '<div class="method-score-equation"><span>(0.90 + 0.70) / 2</span><strong>= 0.80</strong></div><small>Equal-weight image-score example</small></div></div></section>',
 '<section class="method-visual" data-method-visual="2" aria-label="Interactive cumulative image coverage" hidden>',
 '<header><strong>Image modality · ranked by score</strong><small>Bars · share of score total &nbsp; Line · cumulative coverage</small></header><div class="method-ranked-images">'+rankedFrames+'</div>',

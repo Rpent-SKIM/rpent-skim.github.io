@@ -73,7 +73,7 @@ function animateStep(scene: FigureScene, index: number) {
     frames.push(t => draw(clamp((t - start) / (end - start))));
   };
   const set = (el: Element, prop: string, value: number | string) => el.setAttribute(prop, String(value));
-  function pulse(id: number, start: number, end: number, color = '#147c72', weight = 3) {
+  function pulse(id: number, start: number, end: number, color = '#5f3e54', weight = 3) {
     const src = get(id);
     const shape = src.querySelector('rect,ellipse,path') ?? src.querySelector('image');
     if (!shape) return;
@@ -93,7 +93,7 @@ function animateStep(scene: FigureScene, index: number) {
     overlay.append(outer);
     during(start, end, p => set(outer, 'opacity', .86 * Math.sin(Math.PI * p)));
   }
-  function underline(id: number, start: number, end: number, color = '#11796c') {
+  function underline(id: number, start: number, end: number, color = '#5f3e54') {
     const source = get(id);
     const text = source.querySelector<SVGGraphicsElement>('.method-source-text');
     if (!text) return;
@@ -110,7 +110,7 @@ function animateStep(scene: FigureScene, index: number) {
       set(line, 'opacity', .86 * clamp((1 - p) * 5));
     });
   }
-  function trace(x: number, y: number, endX: number, endY: number, start: number, end: number, color = '#147c72') {
+  function trace(x: number, y: number, endX: number, endY: number, start: number, end: number, color = '#5f3e54') {
     const dot = svgElement('circle', { r: 4.5, fill: color, stroke: '#fff', 'stroke-width': 1.2 });
     const line = svgElement('line', { x1: x, y1: y, stroke: color, 'stroke-width': 2.25, 'stroke-linecap': 'round' });
     const group = svgElement('g');
@@ -131,7 +131,7 @@ function animateStep(scene: FigureScene, index: number) {
     const ghost = svgElement('g', { 'data-from': from, 'data-to': to });
     const card = a.projection.cloneNode(true) as SVGElement;
     card.removeAttribute('data-projection');
-    card.querySelector('rect:last-child')?.setAttribute('stroke', '#147c72');
+    card.querySelector('rect:last-child')?.setAttribute('stroke', '#5f3e54');
     ghost.append(card);
     overlay.append(ghost);
     pulse(from, start - .08, start + .1);
@@ -176,7 +176,7 @@ function animateStep(scene: FigureScene, index: number) {
       for (const [id, pic] of pictures) {
         if (pic.group.dataset.region === 'late-history') {
           const start = .09 + (pic.x - 777) / 650 + (pic.y > 300 ? .23 : 0);
-          pulse(Number(id), start, start + .15, '#226e86', 2);
+          pulse(Number(id), start, start + .15, '#7d6577', 2);
         }
       }
       pulse(119, .51, .8); pulse(122, .61, .9); pulse(481, .71, 1);

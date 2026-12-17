@@ -115,7 +115,7 @@ export async function mountRecordedReplay(host: HTMLElement, id: SimulationId) {
   const requestTimes = data.runs.map((run, i) => run.requests.map(row => row.step === null ? 0 : actionTimes[i][row.step]));
   const updateChart = mountReplayLogChart(host.querySelector<HTMLElement>('.replay-log-chart')!, data.runs.map((run, i) => ({
     name: names[i],
-    color: i === 0 ? '#646158' : '#346b59',
+    color: i === 0 ? '#5d6874' : '#5f3e54',
     duration: durations[i],
     points: cumulativeLog(run.requests, requestTimes[i]),
   })), initialMetric);

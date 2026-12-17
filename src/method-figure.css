@@ -41,7 +41,7 @@
   background: var(--signal); color: white; gap: 5px;
   width: 84px; border-radius: 20px; margin-right: 4px;
 }
-#app .method-buttons [data-figure-play]:hover:enabled { color: white; background: #245340; }
+#app .method-buttons [data-figure-play]:hover:enabled { color: white; background: #4a2f41; }
 #app .method-index { flex: 1; justify-content: space-between; gap: 3px; }
 #app .method-index button { flex: 1; position: relative; gap: 4px; padding: 0 5px; }
 #app .method-index span { font: 500 11px/1 var(--mono); }

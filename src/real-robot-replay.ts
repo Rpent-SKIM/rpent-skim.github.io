@@ -15,8 +15,8 @@ export const realRobotCases = {
 } as const;
 export type RobotCaseId = keyof typeof realRobotCases;
 const methods = [
-  { name: 'SKIM', file: 'skim', color: '#346b59' },
-  { name: 'Full History', file: 'full', color: '#646158' },
+  { name: 'SKIM', file: 'skim', color: '#5f3e54' },
+  { name: 'Full History', file: 'full', color: '#5d6874' },
 ];
 type Log = { duration: number; points: LogPoint[]; missingUsageRequests: number };
 

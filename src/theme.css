@@ -1,24 +1,24 @@
-/* Warm paper surfaces with sage control states, loaded after the shared styles. */
+/* Blue-grey paper (#dbe1e6) with plum (#5f3e54) control states, loaded after the shared styles. */
 
 body #app {
   color-scheme: light;
-  --paper: #f5f3ee;
+  --paper: #dbe1e6;
   --night: var(--paper);
-  --deep: #f0ede5;
-  --tile: #fbfaf6;
-  --panel-raised: #e8e4d9;
-  --ink: #302f2a;
-  --dim: #646158;
-  --muted: #646158;
-  --faint: #69665e;
-  --time: #346b59;
-  --signal: #346b59;
-  --signal-soft: #346b59;
-  --selected: #e2e9df;
-  --ok: #346b59;
-  --miss: #69665e;
-  --line: #d8d3c7;
-  --line-strong: #b4aea0;
+  --deep: #d1d8de;
+  --tile: #eef1f4;
+  --panel-raised: #c8d0d7;
+  --ink: #2a2229;
+  --dim: #57525c;
+  --muted: #57525c;
+  --faint: #5f5a65;
+  --time: #5f3e54;
+  --signal: #5f3e54;
+  --signal-soft: #5f3e54;
+  --selected: #e7dde4;
+  --ok: #5f3e54;
+  --miss: #5f5a65;
+  --line: #c2cbd3;
+  --line-strong: #97a3ae;
   --headline: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
   --display: 'Inter Tight', Inter, system-ui, sans-serif;
   color: var(--ink);
@@ -28,11 +28,11 @@ body #app {
 
 /* Warm-white panels and recessed inner surfaces. */
 body #app .panel {
-  --night: #f3f0e8;
+  --night: #e6eaee;
   color: var(--ink);
   background: var(--tile);
   border-color: var(--line);
-  box-shadow: 0 12px 36px rgba(71, 60, 40, .05);
+  box-shadow: 0 12px 36px rgba(40, 50, 64, .07);
 }
 
 /* type: Space Grotesk for headings, larger and calmer */
@@ -58,8 +58,8 @@ body #app .content-nav {
 }
 body #app .button { background: var(--tile); }
 body #app .button:hover { color: var(--signal); background: var(--deep); border-color: var(--signal); }
-body #app .button.primary { color: #fffdf9; background: var(--signal); }
-body #app .button.primary:hover { color: #fffdf9; background: color-mix(in srgb, var(--signal) 85%, var(--ink)); }
+body #app .button.primary { color: #f6f3f5; background: var(--signal); }
+body #app .button.primary:hover { color: #f6f3f5; background: color-mix(in srgb, var(--signal) 85%, var(--ink)); }
 body #app .controls { background: var(--deep); }
 body #app .controls button[aria-pressed="true"] { color: var(--signal); background: var(--selected); }
 body #app .controls button[aria-pressed="true"] span { color: var(--signal); }
