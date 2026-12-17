@@ -418,5 +418,125 @@
    690.3,
    173.9
   ]
+ },
+ {
+  "id": "libero-aap-5",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Agent-as-Policy",
+  "label": "Goal (swap) · Task 5",
+  "instruction": "Push the plate to the front of the stove",
+  "speed": 26,
+  "requests": [
+   48,
+   59
+  ],
+  "tokens": [
+   3697972,
+   1404341
+  ],
+  "time": [
+   559.6,
+   431.6
+  ]
+ },
+ {
+  "id": "libero-aap-6",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Agent-as-Policy",
+  "label": "LIBERO-10 (swap) · Task 8",
+  "instruction": "put both moka pots on the stove",
+  "speed": 31,
+  "requests": [
+   52,
+   54
+  ],
+  "tokens": [
+   3666035,
+   1114097
+  ],
+  "time": [
+   598.3,
+   395.0
+  ]
+ },
+ {
+  "id": "libero-po-5",
+  "benchmark": "LIBERO-PRO",
+  "paradigm": "Policy Orchestration",
+  "label": "LIBERO-10 · Task 0",
+  "instruction": "put both the cream cheese and the tomato sauce in the basket",
+  "speed": 6,
+  "requests": [
+   16,
+   17
+  ],
+  "tokens": [
+   581794,
+   338550
+  ],
+  "time": [
+   150.5,
+   142.4
+  ]
+ },
+ {
+  "id": "robocasa-aap-5",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Agent-as-Policy",
+  "label": "Navigate Kitchen · Seed 3",
+  "instruction": "Navigate to the sink.",
+  "speed": 11,
+  "requests": [
+   24,
+   25
+  ],
+  "tokens": [
+   508147,
+   389959
+  ],
+  "time": [
+   240.9,
+   186.4
+  ]
+ },
+ {
+  "id": "robocasa-aap-6",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Agent-as-Policy",
+  "label": "Scrub Cutting Board · Seed 5",
+  "instruction": "Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge.",
+  "speed": 12,
+  "requests": [
+   53,
+   55
+  ],
+  "tokens": [
+   1808004,
+   1141010
+  ],
+  "time": [
+   494.2,
+   471.0
+  ]
+ },
+ {
+  "id": "robocasa-cap-5",
+  "benchmark": "RoboCasa365",
+  "paradigm": "Code-as-Policy",
+  "label": "Close Fridge · Seed 1",
+  "instruction": "Close the fridge door.",
+  "speed": 12,
+  "requests": [
+   11,
+   12
+  ],
+  "tokens": [
+   342806,
+   310960
+  ],
+  "time": [
+   561.2,
+   427.2
+  ]
  }
 ]
