@@ -7,10 +7,10 @@ const jt = (t) => Math.round((t - 43.9) * 60), Ce = (t) => Math.floor(t / 60) + 
   { at: 104.4, label: "Feedback" }
 ], pt = (t) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${t}"/></svg>`, Bt = pt("M6 4L19 12 6 20Z"), Te = pt("M8 5V19M16 5V19"), Oe = pt("M4 10a8 8 0 1 1 2 8M4 4v6h6"), he = pt("M3 9V4h6m6 0h6v5m0 6v5h-6M9 20H3v-5"), Fe = pt("M9 4v5H3m12-5v5h6m0 6h-6v5M9 20v-5H3"), wt = (t, e, n) => `<button type="button" data-mf-${t} aria-label="${e}" title="${e}">${n}</button>`, He = `
   <div class="method-film" data-method-film>
+    <div class="mf-chapters" role="group" aria-label="Play from a chapter">
+      ${Nt.map(({ at: t, label: e }, n) => `<button type="button" data-film-chapter="${n}" title="${e} · ${Ce(jt(t) / 60)}"><span>0${n + 1}</span>${e}</button>`).join("")}
+    </div>
     <div class="mf-player" role="region" aria-label="SKIM Method animation">
-      <div class="mf-chapters" role="group" aria-label="Play from a chapter">
-        ${Nt.map(({ at: t, label: e }, n) => `<button type="button" data-film-chapter="${n}" title="${e} · ${Ce(jt(t) / 60)}"><span>0${n + 1}</span>${e}</button>`).join("")}
-      </div>
       <div class="mf-stage">
         <div class="mf-window" tabindex="0" role="button" aria-label="Play animation">
           <video data-film-video playsinline muted preload="none" width="1920" height="1080"

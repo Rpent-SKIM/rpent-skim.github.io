@@ -25,10 +25,10 @@ const control = (action: string, label: string, content: string) =>
 
 export const methodFilmMarkup = `
   <div class="method-film" data-method-film>
+    <div class="mf-chapters" role="group" aria-label="Play from a chapter">
+      ${chapters.map(({ at, label }, i) => `<button type="button" data-film-chapter="${i}" title="${label} · ${clock(frameAt(at) / fps)}"><span>0${i+1}</span>${label}</button>`).join('')}
+    </div>
     <div class="mf-player" role="region" aria-label="SKIM Method animation">
-      <div class="mf-chapters" role="group" aria-label="Play from a chapter">
-        ${chapters.map(({ at, label }, i) => `<button type="button" data-film-chapter="${i}" title="${label} · ${clock(frameAt(at) / fps)}"><span>0${i+1}</span>${label}</button>`).join('')}
-      </div>
       <div class="mf-stage">
         <div class="mf-window" tabindex="0" role="button" aria-label="Play animation">
           <video data-film-video playsinline muted preload="none" width="1920" height="1080"

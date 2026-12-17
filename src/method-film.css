@@ -1,14 +1,7 @@
 #app .method-film { container: method / inline-size; color: var(--ink); scroll-margin: 20px; }
 #app .method-film [hidden] { display: none !important; }
-#app .mf-player {
-  border-radius: 15px;
-  border: 1px solid var(--line);
-  background: #fff;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-#app .mf-player { --edge: clamp(12px,2.2cqw,24px); }
-#app .mf-player :is(button,select) {
+#app .mf-player { --edge: clamp(12px,2.2cqw,24px); background: transparent; }
+#app .method-film :is(button,select) {
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -25,7 +18,7 @@
   border-radius: 7px;
   line-height: 1.2;
 }
-#app .mf-player :is(button,select):hover, #app .mf-player button[aria-pressed=true] {
+#app .method-film :is(button,select):hover, #app .method-film button[aria-pressed=true] {
   color: var(--signal);
   background: var(--selected);
 }
@@ -74,7 +67,7 @@
 #app .mf-player [data-mf-retry] { color: white; text-decoration: underline; }
 #app .mf-player [data-mf-retry]:hover { color: var(--ink); }
 #app .mf-started .mf-start { display: none; }
-#app .mf-tools { position: relative; padding: 0 var(--edge) 5px; background: white; }
+#app .mf-tools { position: relative; padding: 0 var(--edge) 5px; }
 #app .mf-buttons { display: flex; gap: 2px; align-items: center; }
 #app .mf-buttons button { width: 44px; flex-shrink: 0; }
 #app .mf-buttons [data-mf-toggle] { background: var(--signal); color: white; border-radius: 50%; margin-right: 5px; }
@@ -85,8 +78,8 @@
 #app .mf-player:is(:fullscreen,.mf-expanded) {
   position: fixed; inset: 0; z-index: 10000; height: 100dvh; width: 100vw;
   border: 0; border-radius: 0; display: grid; grid-template-rows: minmax(0,1fr) auto;
+  background: #14232c;
 }
-#app .mf-player:is(:fullscreen,.mf-expanded) .mf-chapters { display: none; }
 #app .mf-player:is(:fullscreen,.mf-expanded) .mf-stage { container-type: size; background: #14232c; }
 #app .mf-player:is(:fullscreen,.mf-expanded) .mf-window { width: min(100cqw,177.77778cqh); }
 body:has(.mf-expanded) { overflow: hidden; }
