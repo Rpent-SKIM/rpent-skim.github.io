@@ -18,7 +18,7 @@ const media = JSON.parse(document.querySelector('#offline-media').textContent);
 for(const el of root.querySelectorAll('[src], [poster]')) {
   for(const attr of ['src', 'poster']) {
     if (!el.hasAttribute(attr)) continue;
-    const uri = media[el.getAttribute(attr)];
+    const uri = media[el.getAttribute(attr).split('?')[0]];
     if (!uri) throw new Error('Missing embedded asset ' + el.getAttribute(attr));
     if (uri.startsWith('data:video/')) {
       const bytes = Uint8Array.from(atob(uri.split(',')[1]), c => c.charCodeAt(0));
@@ -61,9 +61,9 @@ writeFileSync(target, `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SKIM · Method 原片复刻</title><style>${style}\n${css}</style></head>
 <body><header class="offline-head"><a href="#">SKIM<span style="color:#b5533b">.</span></a><span>METHOD / LOCAL PREVIEW</span></header>
-<main id="app"><p class="eyebrow">METHOD</p><h1>从完整历史到<em>下一步动作</em></h1>
+<main id="app"><p class="eyebrow">METHOD</p><h1>从完整历史到<em>紧凑上下文</em></h1>
 <p class="intro">完整观看 Method 流程，或点击章节直达关键步骤。</p></main>
-<p class="offline-note">原片 00:43.900–01:52.833 · 1920 × 1080 · 60 fps · 无声
+<p class="offline-note">00:53 · 1920 × 1080 · 60 fps · 无声
 <span>阶段导航 / 静音自动播放</span></p>
 <script type="application/json" id="offline-media">${JSON.stringify(media)}</script>
 <script>${js.replaceAll('</script', '<\\/script')}</script></body></html>`);

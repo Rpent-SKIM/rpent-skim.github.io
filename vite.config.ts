@@ -11,7 +11,8 @@ export default defineConfig({
       handler(html) {
         return html
           .replace(/<link rel="stylesheet" href="\.\/site-content\/content\.css(?:\?[^"]*)?">/, '')
-          .replace('./site-content/content.js', '/src/main.ts');
+          // Keep the production cache key off Vite's live source modules.
+          .replace(/\.\/site-content\/content\.js(?:\?[^"]*)?/, '/src/main.ts');
       },
     },
   }],

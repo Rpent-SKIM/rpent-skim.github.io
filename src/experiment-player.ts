@@ -1,22 +1,20 @@
 import './experiment-player.css';
 import './libero-replay.css';   // shared replay styles (green scrub bar, tags) used by the real-robot and realtime players
-import { sectionHeading } from './section-openers';
 import { mountRealRobotReplay, realRobotCases, type RobotCaseId } from './real-robot-replay';
-import { cut, mountRealtime, percent, realtimeCases, realtimePanelMarkup } from './simulation-realtime';
+import { mountRealtime, realtimeCases, realtimePanelMarkup } from './simulation-realtime';
 
 const robots = (Object.keys(realRobotCases) as RobotCaseId[]).map(id => ({
   id, kind: 'Real robot' as const, label: realRobotCases[id].title,
 }));
 type Experiment = typeof robots[number];
 
-// The simulation picker lists the real-time Full History / SKIM-Zero pairs.
+// One recording per paradigm. The first entry for each benchmark is its default.
+const featuredSimulations = [
+  'libero-aap-6', 'libero-po-4', 'libero-cap-4', // Moka pots, butter, bottle
+  'robocasa-cap-5', 'robocasa-po-1', 'robocasa-aap-5', // Fridge, toaster oven, sink
+].map(id => realtimeCases.find(c => c.id === id)!);
 const paradigms = ['Policy Orchestration', 'Agent-as-Policy', 'Code-as-Policy'];
-type SimulationOption = { id: string; benchmark: string; paradigm: string; label: string };
-const simulationOptions: SimulationOption[] = realtimeCases.map(c => ({
-  id: c.id, benchmark: c.benchmark, paradigm: c.paradigm,
-  label: `${c.label} (${percent(cut(c.tokens))} tokens, ${percent(cut(c.time))} time)`,
-}));
-const simulationBenchmarks = [...new Set(simulationOptions.map(o => o.benchmark))];
+const simulationBenchmarks = [...new Set(featuredSimulations.map(o => o.benchmark))];
 
 // Resolve links to the former chapters to the corresponding complete task.
 const legacyTasks: Record<string, RobotCaseId> = {
@@ -40,10 +38,29 @@ function panelsMarkup(experiments: readonly Experiment[]) {
 }
 
 export const experimentPlayerMarkup = `
-  <section class="shell section" id="experiments" aria-labelledby="experiments-title">
-    ${sectionHeading('experiments', 'Experiments', '<em>SKIM</em> in real-world and simulation tasks.')}
-    <h3 class="experiment-group-title">Real-world experiments</h3>
-    <div class="robot-workspace" id="robot-tasks">
+    <h3 class="experiment-group-title" id="simulation-tasks">Simulation experiments</h3>
+    <p class="experiment-analysis">
+      We evaluate frozen embodied agents on LIBERO-PRO and RoboCasa365 across three paradigms: Policy Orchestration, Agent-as-Policy, and Code-as-Policy.
+      Each video pair compares Full History and SKIM-Zero on the same task with the same random seed.
+    </p>
+    <div class="experiment-workspace">
+      <div class="simulation-picker">
+        <div class="simulation-options" role="group" aria-label="Benchmark" data-simulation="benchmark">
+          ${simulationBenchmarks.map(b => `<button type="button" value="${b}">${b}</button>`).join('')}
+        </div>
+        <div class="simulation-options" role="group" aria-label="Paradigm" data-simulation="paradigm">
+          ${paradigms.map(p => `<button type="button" value="${p}">${p}</button>`).join('')}
+        </div>
+        <div id="simulation-instruction" aria-live="polite"></div>
+      </div>
+      <div class="experiment-panel realtime-panel" id="simulation-realtime" role="region" aria-label="Real-time comparison" tabindex="0">${realtimePanelMarkup}</div>
+    </div>
+    <h3 class="experiment-group-title" id="robot-tasks">Real-world experiments</h3>
+    <p class="experiment-analysis">
+      We conduct paired real-world evaluations of Full History and SKIM-Zero across six task settings on YAM, AGIBOT G2, and Dual-Franka.
+      The tasks include bottle sorting, tabletop organization, workspace clearing, and object arrangement.
+    </p>
+    <div class="robot-workspace">
       <div class="experiment-tabs robot-tabs" role="tablist" aria-label="Real-world tasks">
         ${robots.map(({ id, label }, index) => `
           <button id="${id}-tab" type="button" role="tab" aria-controls="${id}" aria-label="${label}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}">
@@ -52,17 +69,7 @@ export const experimentPlayerMarkup = `
           </button>`).join('')}
       </div>
       ${panelsMarkup(robots)}
-    </div>
-    <h3 class="experiment-group-title" id="simulation-tasks">Simulation</h3>
-    <div class="experiment-workspace">
-      <div class="simulation-picker">
-        <label><span>Benchmark</span><select data-simulation="benchmark"></select></label>
-        <label><span>Paradigm</span><select data-simulation="paradigm"></select></label>
-        <label><span>Task</span><select data-simulation="task"></select></label>
-      </div>
-      <div class="experiment-panel realtime-panel" id="simulation-realtime" role="region" aria-label="Real-time comparison" tabindex="0">${realtimePanelMarkup}</div>
-    </div>
-  </section>`;
+    </div>`;
 
 function mountGroup(root: HTMLElement, experiments: readonly Experiment[]) {
   const tabs = experiments.map(({ id }) => root.querySelector<HTMLButtonElement>(`#${id}-tab`)!);
@@ -90,46 +97,42 @@ function mountGroup(root: HTMLElement, experiments: readonly Experiment[]) {
   };
 }
 
-// Links to the removed step-by-step replays (#libero-…, #robocasa-…) open the first pair of the same benchmark.
+// Older links fall back to the featured recording for their benchmark.
 function simulationForFragment(fragment: string) {
-  const exact = realtimeCases.find(c => fragment === c.id);
-  if (exact) return exact.id;
+  const exact = featuredSimulations.find(c => c.id === fragment);
+  if (exact) return exact;
   const legacy = fragment.startsWith('libero') ? 'LIBERO-PRO' : fragment.startsWith('robocasa') ? 'RoboCasa365' : '';
-  return legacy ? simulationOptions.find(o => o.benchmark === legacy)?.id : undefined;
+  return featuredSimulations.find(c => c.benchmark === legacy);
 }
 
 function mountSimulations(root: HTMLElement) {
-  const [benchmark, paradigm, task] = ['benchmark', 'paradigm', 'task'].map(key => root.querySelector<HTMLSelectElement>(`[data-simulation="${key}"]`)!);
+  const benchmarks = root.querySelectorAll<HTMLButtonElement>('[data-simulation="benchmark"] button');
+  const options = root.querySelectorAll<HTMLButtonElement>('[data-simulation="paradigm"] button');
+  const instruction = root.querySelector<HTMLElement>('#simulation-instruction')!;
   const realtime = mountRealtime(root.querySelector<HTMLElement>('#simulation-realtime')!);
-  let current: SimulationOption | undefined;
+  let current = featuredSimulations[0];
 
-  const fill = (select: HTMLSelectElement, options: { value: string; label: string }[], value: string) => {
-    select.innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
-    select.value = value;
-  };
-
-  function show(id: string, autoplay: boolean) {
-    const next = simulationOptions.find(o => o.id === id)!;
-    fill(benchmark, simulationBenchmarks.map(b => ({ value: b, label: b })), next.benchmark);
-    fill(paradigm, paradigms.filter(p => simulationOptions.some(o => o.benchmark === next.benchmark && o.paradigm === p))
-      .map(p => ({ value: p, label: p })), next.paradigm);
-    fill(task, simulationOptions.filter(o => o.benchmark === next.benchmark && o.paradigm === next.paradigm)
-      .map(o => ({ value: o.id, label: o.label })), next.id);
-    if (current?.id === id) return;
+  function show(next: typeof current, autoplay: boolean) {
     current = next;
-    realtime.select(realtimeCases.find(c => c.id === id)!, autoplay);
+    benchmarks.forEach(button => button.setAttribute('aria-pressed', String(button.value === current.benchmark)));
+    options.forEach(button => button.setAttribute('aria-pressed', String(button.value === current.paradigm)));
+    instruction.textContent = current.instruction;
+    realtime.select(current, autoplay);
   }
 
-  const first = (b: string, p?: string) =>
-    (simulationOptions.find(o => o.benchmark === b && o.paradigm === p) ?? simulationOptions.find(o => o.benchmark === b)!).id;
-  benchmark.addEventListener('change', () => show(first(benchmark.value, paradigm.value), true));
-  paradigm.addEventListener('change', () => show(first(benchmark.value, paradigm.value), true));
-  task.addEventListener('change', () => show(task.value, true));
+  benchmarks.forEach(button => button.addEventListener('click', () => {
+    if (button.value !== current.benchmark) {
+      show(featuredSimulations.find(c => c.benchmark === button.value)!, true);
+    }
+  }));
+  options.forEach(button => button.addEventListener('click', () => {
+    show(featuredSimulations.find(c => c.benchmark === current.benchmark && c.paradigm === button.value)!, true);
+  }));
 
   return (fragment: string, initial = false) => {
-    const id = simulationForFragment(fragment);
-    if (id) show(id, false);
-    else if (initial) show(simulationOptions[0].id, false);
+    const selected = simulationForFragment(fragment);
+    if (selected) show(selected, false);
+    else if (initial) show(featuredSimulations[0], false);
   };
 }
 
@@ -168,7 +171,7 @@ export function mountExperimentPlayer(root: HTMLElement) {
   const showSimulation = mountSimulations(root);
   function reveal(fragment: string, initial = false) {
     const old = Object.keys(legacyTasks).find(id => fragment === id || fragment.startsWith(id + '-'));
-    const sim = !old && !realtimeCases.some(c => c.id === fragment) && simulationForFragment(fragment);
+    const sim = !old && !featuredSimulations.some(c => c.id === fragment) && simulationForFragment(fragment);
     if (old || sim) {
       fragment = old ? legacyTasks[old] : fragment;
       const target = old ? fragment : 'simulation-tasks';

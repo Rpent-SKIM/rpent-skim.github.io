@@ -1,4 +1,39 @@
-#app #method-figure { scroll-margin-top: 94px; }
+#glance .method-display { font-family: var(--display); }
+#glance .glance-intro { margin-bottom: 20px; }
+#glance .glance-intro p + p { margin-top: .46em; }
+#glance [data-figure-selection], #method [data-film-jump] {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ocean);
+  font: 640 1em/normal var(--display);
+  letter-spacing: -.018em;
+  border-radius: 3px;
+  text-decoration: underline 1px #90adcf;
+  text-underline-offset: .19em;
+  transition: background-color .16s ease, box-shadow .16s ease;
+}
+#glance [data-figure-selection], #method [data-film-jump="Render"] { white-space: nowrap; }
+#method [data-film-jump] { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#glance [data-figure-selection]:disabled { text-decoration: none; }
+#glance [data-figure-selection]:is(:enabled:hover, [data-active], :focus-visible),
+#method [data-film-jump]:is(:hover, [data-active], :focus-visible) {
+  background: #e4eefb;
+  text-decoration-color: var(--signal);
+  box-shadow: 0 0 0 3px #e4eefb;
+}
+@media (prefers-reduced-motion: reduce) {
+  #glance [data-figure-selection], #method [data-film-jump] { transition: none; }
+}
+#app #method-figure, #app .method-film {
+  --muted: #54647a;
+  --shadow: 0 3px 12px rgba(20, 27, 38, .035);
+}
+#app #method-figure {
+  scroll-margin-top: 94px;
+  font-size: 1rem;
+}
 #app .method-reader {
   position: relative;
   container-type: inline-size;
@@ -53,8 +88,8 @@
   color: var(--muted);
 }
 #app .method-reader button:hover { background: var(--selected); color: var(--signal); }
-#app .method-reader button[aria-pressed="true"] { background: var(--selected); color: var(--signal); font-weight: 680; }
-#app .method-reader [data-figure-play] { background: var(--blend); color: white; min-width: 6.5em; gap: .5em; }
+#method-figure .chapters button[aria-pressed="true"] { background: var(--selected); color: var(--ocean); font-weight: 660; }
+#app .method-reader button[data-figure-play] { background: var(--blend); color: var(--tile); min-width: 6.5em; gap: .5em; }
 #app .method-reader [data-figure-play]:hover { filter: brightness(.94); }
 #app .method-reader [data-figure-play] svg { width: 13px; height: 13px; fill: currentColor; }
 #app .method-reader .scrub { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; }
@@ -71,21 +106,36 @@
   border: 0;
 }
 #app .method-reader .scrub span {
-  font: 500 12px var(--mono);
+  font: 500 12px var(--body);
   white-space: nowrap;
   letter-spacing: -.02em;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-#app .method-reader .figure-stage { min-width: 13.2em; text-align: right; color: var(--ink); font-weight: 570; }
-#app .method-reader .figure-stage b { font-weight: 620; color: var(--signal); }
+/* The Overview figure keeps one row for chapters and one for the timeline. */
+#method-figure .method-reader .method-toolbar {
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  padding: 12px clamp(12px, 2.2cqw, 22px) 10px;
+}
+#method-figure .method-toolbar button { height: 34px; }
+#method-figure .method-toolbar [data-figure-expand] { margin-left: auto; }
+#method-figure .method-reader .scrub { flex: 1 0 100%; order: 4; gap: 16px; }
+#method-figure .method-reader .scrub input { flex: 1; margin: 0 1px; height: 24px; }
+/* Retain the live stage description for screen readers. */
+#method-figure .figure-stage {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @container (max-width:865px) {
-  #app .method-reader .method-toolbar { flex-wrap: wrap; gap: 4px 8px; }
-  #app .method-reader .scrub { order: 4; flex-basis: 100%; }
-  #app .method-reader .figure-stage { margin-left: auto; }
+  #app .method-film .method-toolbar { gap: 4px 8px; }
 }
 @container (max-width:710px) {
-  #app .method-reader .method-focus[data-active] {
+  #app .method-reader .method-focus {
     display: block;
     width: 100%;
     aspect-ratio: 2.08;
@@ -97,16 +147,9 @@
   }
 }
 @container (max-width:620px) {
-  #app .method-reader .figure-stage { flex-basis: 100%; text-align: center; order: -1; line-height: 26px; }
   #app .method-reader .method-toolbar { justify-content: center; padding: 7px; gap: 5px; }
-  #app .method-reader .chapters { flex: 1; justify-content: space-evenly; }
-  #app .method-reader .chapters button { padding: 0 5px; min-width: 44px; }
   #app .method-reader [data-figure-play] { min-width: 5.5em; padding: 0 6px; }
   #app .method-reader .scrub { padding: 0 5px; }
-}
-@container (max-width:350px) {
-  #app .method-reader [data-figure-play] { min-width: 44px; }
-  #app .method-reader [data-figure-play] span { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 #app .method-reader [data-figure-expand] { width: 34px; padding: 0; }
@@ -124,11 +167,32 @@
 #app .method-dialog[open] { display: grid; align-items: safe center; }
 #app .method-dialog::backdrop { background: var(--backdrop); }
 #app .method-dialog .method-scene { max-height: calc(100dvh - 128px); }
+#method-figure .method-dialog .method-reader {
+  width: min(100%, calc((100dvh - 136px) * 2.05));
+  margin-inline: auto;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #method-figure .method-dialog .method-reader { width: 100%; }
+  #method-figure .method-dialog .method-focus { display: none; }
+  #method-figure .method-dialog .method-scene { max-height: calc(100dvh - 122px); }
+}
 body:has(.method-dialog[open]) { overflow: hidden; }
 @container (max-width: 374px) {
   #app .method-reader .method-toolbar { padding-inline: 3px; gap: 2px; }
-  #app .method-reader .chapters { gap: 0; }
-  #app .method-reader .chapters button { padding-inline: 3px; }
+}
+@container (max-width:620px) {
+  #method-figure .method-reader .method-toolbar { padding: 8px; gap: 4px; }
+  #method-figure .method-toolbar button { min-height: 44px; }
+  #method-figure .method-reader .scrub { gap: 10px; }
+  #method-figure .method-reader button[data-figure-play] { min-width: 6em; }
+  #method-figure .method-reader .chapters { flex: 1; justify-content: space-evenly; gap: 0; }
+  #method-figure .chapters button { min-width: 44px; padding-inline: 4px; }
+  #method-figure .method-reader [data-figure-expand] { width: 44px; }
+}
+@container (max-width:340px) {
+  #method-figure .method-reader .method-toolbar { padding-inline: 4px; gap: 2px; }
+  #app .method-reader .method-toolbar button[data-figure-play] { min-width: 44px; width: 44px; padding: 0; }
+  #app .method-reader [data-figure-play] span { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (pointer: coarse) {
   #app .method-reader .method-toolbar button, #app .method-reader .scrub input { min-height: 44px; }

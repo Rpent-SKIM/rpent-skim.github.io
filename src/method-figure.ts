@@ -1,37 +1,23 @@
 import { drawSourceScene, svgElement, swooshPath, type FigureScene } from './method-slide';
+import { methodToolbar, mountMethodControls } from './method-controls';
 
 const early = .55, mid = 8.85, late = 10.25, cost = 18.55, latency = cost + 1.76, end = 23;
-const chapters = [['Overview', 0], ['Early', early + .35], ['Late', late + .35], ['Cost', cost + .38]] as const;
-const playIcon = 'M3 1.5 14 8 3 14.5Z';
-const pauseIcon = 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z';
-const expandIcon = 'M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15';
-const closeIcon = 'M5 5L19 19M5 19L19 5';
+const chapters = [['Full', 0], ['Early', early + .35], ['Late', late + .35], ['Cost', cost + .38]] as const;
 
 export const methodFigureMarkup = `
   <div class="method-figure" id="method-figure">
     <figure class="method-reader" aria-label="SKIM framework">
       <p class="method-loading" role="status">Loading figure…</p>
-      <svg class="method-scene" role="img" aria-label="Early and late in the task, SKIM selects images, text, actions and memories. A stable prefix, selected history and the current observation go to the agent for its next action. The charts compare input tokens and latency." focusable="false"></svg>
-      <figcaption class="method-toolbar">
-        <button type="button" data-figure-play disabled>
-          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="${playIcon}"/></svg><span>Play</span>
-        </button>
-        <div class="chapters" role="group" aria-label="Task stage">
-          ${chapters.map(([title], i) => `<button type="button" aria-pressed="${i === 0}" disabled>${title}</button>`).join('')}
-        </div>
-        <label class="scrub">
-          <input type="range" min="0" max="${end}" step="0.01" value="0" aria-label="Playback position in seconds" disabled>
-          <span>0:00 / 0:${end}</span>
-        </label>
-        <div class="figure-stage" role="status" aria-atomic="true"><b>SKIM</b><span> · Overview</span></div>
-        <button type="button" data-figure-expand aria-label="Expand figure" disabled>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${expandIcon}"/></svg>
-        </button>
-      </figcaption>
+      <svg class="method-scene" role="img" aria-label="From multimodal history to a compact decision state. Early and late in the task, SKIM selects images, text, actions and memories. A stable prefix, selected history and the current observation go to the agent for its next action. The charts compare input tokens and latency." focusable="false"></svg>
       <svg class="method-focus" aria-hidden="true">
         <defs><clipPath id="sc-window"><rect/></clipPath></defs>
         <use href="#sc-figure" clip-path="url(#sc-window)"/>
       </svg>
+      ${methodToolbar(end, `
+        <div class="chapters" role="group" aria-label="Task stage">
+          ${chapters.map(([title], i) => `<button type="button" aria-pressed="${i === 0}" disabled>${title}</button>`).join('')}
+        </div>`, `
+        <div class="figure-stage" role="status" aria-atomic="true"><b>SKIM</b><span> · ${chapters[0][0]}</span></div>`)}
     </figure>
     <dialog class="method-dialog" aria-label="Expanded SKIM figure"></dialog>
   </div>`;
@@ -60,7 +46,7 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
     const value = clamp(v).toFixed(3);
     if (el.getAttribute('opacity') !== value) el.setAttribute('opacity', value);
   };
-  const pine = '#b72e3a', red = '#c02943', blue = '#226b9d', purple = '#983b88';
+  const pine = '#117560', red = '#c02943', blue = '#226b9d', purple = '#983b88';
   const dim = (t: number) => .81 * span(t, early, early + .38, end - .65, end - .05);
   const source = (id: number) => scene.layer.querySelector<SVGElement>('[data-source-id="' + id + '"]')!;
   const box = ([x, y, width, height]: number[], pad = 0) => ({ x: x - pad, y: y - pad, width: width + pad * 2, height: height + pad * 2 });
@@ -119,7 +105,7 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
     const [x, y, w, h] = at, [dx, dy, dw, dh] = dest;
     const rows = from.map(source), outputs = to.map(source);
     const card = put(ink, 'g', {});
-    const border = put(card, 'rect', { rx: 5, fill: '#eedfc8', stroke: pine, 'stroke-width': 3 });
+    const border = put(card, 'rect', { rx: 5, fill: '#e2f6eb', stroke: pine, 'stroke-width': 3 });
     const preview = put(card, 'g', {});
     rows.forEach(row => preview.append(row.cloneNode(true)));
     const bounds = preview.getBBox();
@@ -251,7 +237,7 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
   }
 
   function current(t: number): [string, string, number] {
-    if (t < early || t >= end - .35) return ['SKIM', 'Overview', 0];
+    if (t < early) return ['SKIM', chapters[0][0], 0];
     if (t >= cost) return ['Task cost', t < latency ? 'Input Tokens' : 'Wall-Clock Latency', 3];
     if (t >= mid && t < late) return ['Mid', 'Task progress', -1];
     const second = t >= late, u = t - (second ? late : early);
@@ -263,9 +249,7 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
 
   // The overview remains in place on small screens while the lower window follows the active step.
   function magnify(t: number, compact: boolean) {
-    const active = t >= early && t < end - .35;
-    if (focus.hasAttribute('data-active') !== active) focus.toggleAttribute('data-active', active);
-    if (!active || !compact) return;
+    if (!compact) return;
     let bounds;
     if (t >= cost) bounds = [1473, t < latency ? 162 : 444, 308, 286];
     else if (t >= mid && t < late) bounds = [75, 378, 312, 223];
@@ -295,8 +279,6 @@ function createSequence(scene: FigureScene, focus: SVGSVGElement, reduced: Media
   };
 }
 
-const displayTime = (t: number) => '0:' + String(Math.floor(t)).padStart(2, '0');
-
 export function mountMethodFigure(root: HTMLElement) {
   const host = root.querySelector<HTMLElement>('#method-figure')!;
   const reader = host.querySelector<HTMLElement>('figure')!;
@@ -305,38 +287,38 @@ export function mountMethodFigure(root: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   drawSourceScene(svg).then(scene => {
     const sequence = createSequence(scene, reader.querySelector<SVGSVGElement>('.method-focus')!, reduced);
-    const play = reader.querySelector<HTMLButtonElement>('[data-figure-play]')!;
+    const { play, seek, toolbar, showPosition, showPlayback } = mountMethodControls(host);
     const buttons = reader.querySelectorAll<HTMLButtonElement>('.chapters button');
-    const seek = reader.querySelector<HTMLInputElement>('.scrub input')!;
-    const clock = reader.querySelector('.scrub span')!;
+    const selections = root.querySelectorAll<HTMLButtonElement>('[data-figure-selection]');
     const stage = reader.querySelector('.figure-stage b')!;
     const detail = reader.querySelector('.figure-stage span')!;
-    const expand = reader.querySelector<HTMLButtonElement>('[data-figure-expand]')!;
-    const dialog = host.querySelector<HTMLDialogElement>('dialog')!;
     let time = 0, last = 0, frame = 0;
-    let running = false, visible = false, compact = reader.clientWidth <= 710;
+    let playbackEnd = end;
+    const startRatio = .6, pauseRatio = .1, toolbarRatio = .99;
+    let figureRatio = 0, toolbarVisible = false;
+    let running = false, compact = reader.clientWidth <= 710;
     let playWhenVisible = true;
     let activeIndex = 0;
 
     function render() {
       const [round, name, index] = sequence.draw(time, compact);
-      seek.value = time.toFixed(2);
-      const stamp = displayTime(time) + ' / ' + displayTime(end);
-      if (clock.textContent !== stamp) clock.textContent = stamp;
+      showPosition(time);
       if (stage.textContent !== round) stage.textContent = round;
       if (detail.textContent !== ' · ' + name) detail.textContent = ' · ' + name;
       if (activeIndex !== index) {
         buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+        selections.forEach(button => button.toggleAttribute('data-active', button.dataset.figureSelection === round));
         activeIndex = index;
       }
     }
 
     function tick(now: number) {
       if (!running || !reader.isConnected) return;
-      if (last) time = Math.min(end, time + (now - last) / 1000);
+      if (last) time = Math.min(playbackEnd, time + (now - last) / 1000);
       last = now;
       render();
-      if (time >= end) {
+      if (time >= playbackEnd) {
+        playbackEnd = end;
         playWhenVisible = false;
         run(false);
       } else frame = requestAnimationFrame(tick);
@@ -346,12 +328,12 @@ export function mountMethodFigure(root: HTMLElement) {
       cancelAnimationFrame(frame);
       last = 0;
       running = on;
-      play.querySelector('span')!.textContent = on ? 'Pause' : time >= end ? 'Replay' : 'Play';
-      play.querySelector('path')!.setAttribute('d', on ? pauseIcon : playIcon);
+      showPlayback(on, time >= end);
       if (on && !document.hidden) frame = requestAnimationFrame(tick);
     }
 
-    function seekTo(position: number, playAfter: boolean) {
+    function seekTo(position: number, playAfter: boolean, until = end) {
+      playbackEnd = until;
       playWhenVisible = playAfter;
       time = position;
       render();
@@ -359,48 +341,42 @@ export function mountMethodFigure(root: HTMLElement) {
     }
 
     function syncPlayback() {
-      const allowed = visible && !document.hidden && !reduced.matches && root.dataset.motion !== 'paused';
+      // Wait for the controls before starting. Small scrolls shouldn't interrupt playback.
+      const inView = running ? figureRatio >= pauseRatio : figureRatio >= startRatio && toolbarVisible;
+      const allowed = inView && !document.hidden && !reduced.matches && root.dataset.motion !== 'paused';
       run(playWhenVisible && allowed);
     }
 
-    play.addEventListener('click', () => seekTo(time >= end ? 0 : time, !running));
-    buttons.forEach((button, i) => button.addEventListener('click', () => seekTo(chapters[i][1], i !== 0)));
+    play.addEventListener('click', () => seekTo(time >= end ? 0 : time, !running, playbackEnd));
+    buttons.forEach((button, i) => button.addEventListener('click', () => seekTo(chapters[i][1], running && i !== 0)));
+    selections.forEach(button => {
+      const start = button.dataset.figureSelection === 'Early' ? early : late;
+      button.disabled = false;
+      button.addEventListener('click', () => {
+        // Replay the transfer from Full History until the selected records settle.
+        seekTo(start + 1, true, start + 3.7);
+        reader.scrollIntoView({ block: 'nearest' });
+      });
+    });
     seek.addEventListener('input', () => seekTo(seek.valueAsNumber, false));
-    expand.addEventListener('click', () => {
-      if (dialog.open) { dialog.close(); return; }
-      host.style.minHeight = host.offsetHeight + 'px';
-      dialog.append(reader);
-      dialog.showModal();
-      expand.setAttribute('aria-label', 'Close expanded figure');
-      expand.querySelector('path')!.setAttribute('d', closeIcon);
-      expand.focus({ preventScroll: true });
-    });
-    dialog.addEventListener('close', () => {
-      host.prepend(reader);
-      host.style.removeProperty('min-height');
-      expand.setAttribute('aria-label', 'Expand figure');
-      expand.querySelector('path')!.setAttribute('d', expandIcon);
-      expand.focus({ preventScroll: true });
-    });
-
     new ResizeObserver(([entry]) => {
       compact = entry.contentRect.width <= 710;
       sequence.magnify(time, compact);
     }).observe(reader);
     if ('IntersectionObserver' in window) {
-      // Wait for a clear view, then tolerate small scrolls and the mobile detail window opening.
-      const startRatio = .6, pauseRatio = .1;
-      new IntersectionObserver(([entry]) => {
-        if (entry.intersectionRatio >= startRatio) visible = true;
-        else if (entry.intersectionRatio < pauseRatio) visible = false;
-        else return;
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.target === toolbar) toolbarVisible = entry.intersectionRatio >= toolbarRatio;
+          else figureRatio = entry.intersectionRatio;
+        }
         syncPlayback();
-      }, { threshold: [0, pauseRatio, startRatio], rootMargin: '-70px 0px 0px' }).observe(reader);
+      }, { threshold: [0, pauseRatio, startRatio, toolbarRatio], rootMargin: '-70px 0px 0px' });
+      observer.observe(reader);
+      observer.observe(toolbar);
     }
     document.addEventListener('visibilitychange', syncPlayback);
     new MutationObserver(syncPlayback).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
     loading.hidden = true;
-    reader.querySelectorAll('button,input').forEach(control => control.removeAttribute('disabled'));
     render();
   }).catch(error => {
     loading.textContent = 'The figure could not load. Reload the page to try again.';

@@ -1,11 +1,10 @@
 import { methodFilmMarkup, mountMethodFilm } from './method-film';
 import { methodFigureMarkup, mountMethodFigure } from './method-figure';
-import './method-figure.css';
 import { experimentPlayerMarkup, mountExperimentPlayer } from './experiment-player';
-import { resultsMarkup, mountResults } from './simulation-results';
+import { evaluationMarkup, mountResults } from './simulation-results';
 import './styles.css';
 import { createSiteMotion } from './site-motion';
-import { mountSectionNavigation, sectionHeading } from './section-openers';
+import { mountSectionNavigation } from './section-openers';
 import { mountEnterMotion } from './enter-motion';
 import './theme.css';
 import './section-openers.css';
@@ -19,16 +18,23 @@ const comparisons = {
 };
 type Metric = keyof typeof comparisons;
 
-root.innerHTML = `
-  <section class="shell section" id="glance" aria-labelledby="glance-title">
-    ${sectionHeading('glance', 'At a Glance', 'From multimodal history to a <em>compact decision state.</em>')}
-    ${methodFigureMarkup}
-  </section>
+root.querySelector('#glance')!.insertAdjacentHTML('beforeend', methodFigureMarkup);
+root.insertAdjacentHTML('beforeend', `
   <section class="shell section section-tint" id="method" aria-labelledby="method-title">
-    ${sectionHeading('method', 'Method', 'How SKIM <em>scores and selects</em> records.')}
+    <header class="section-head">
+      <h2 id="method-title">Method</h2>
+      <p class="method-intro">
+        SKIM independently <a href="#method-video" role="button" data-film-jump="Score" aria-controls="method-video" aria-label="scores, play the scoring example">scores</a> historical records across four modalities: visual observations, textual plans, action feedback, and experience memory.
+        For each modality, SKIM ranks records by their scores and retains the smallest subset that reaches the target <a href="#method-video" role="button" data-film-jump="Select" aria-controls="method-video" aria-label="cumulative score coverage, play the selection example">cumulative score coverage</a>.
+        The selected history is then arranged behind a <a href="#method-video" role="button" data-film-jump="Render" aria-controls="method-video" aria-label="stable prefix, play context rendering">stable prefix</a> and combined with the <strong>intact current observation</strong> to construct a compact decision state for the frozen embodied agent.
+      </p>
+    </header>
     ${methodFilmMarkup}
   </section>
-  ${experimentPlayerMarkup}
+  <section class="shell section" id="experiments" aria-labelledby="experiments-title">
+    ${evaluationMarkup}
+    ${experimentPlayerMarkup}
+  </section>
   <section class="shell section" id="context" hidden>
     <header class="section-head">
       <p class="eyebrow">Context Consumption</p><h2>Real-robot context consumption</h2>
@@ -42,13 +48,12 @@ root.innerHTML = `
       <div id="comparison" aria-live="polite"></div>
     </div>
   </section>
-  ${resultsMarkup}
   <section class="shell section citation" id="citation" aria-labelledby="citation-title">
     <h2 id="citation-title">BibTeX</h2>
     <p>Camera-ready citation pending.</p>
   </section>
   <footer class="shell footer"><a class="wordmark" href="#top">SKIM<span>.</span></a><a href="#top">Back to top ↑</a></footer>
-`;
+`);
 
 createSiteMotion(root);
 mountSectionNavigation();
@@ -87,7 +92,7 @@ function revealContentFragment() {
   if (!target || !root?.contains(target)) return;
   const information = target.closest<HTMLDialogElement>('.replay-information-dialog');
   if (information && !information.open) information.parentElement?.querySelector<HTMLButtonElement>('[data-information-open]')?.click();
-  for (let parent = target.parentElement; parent && parent !== root; parent = parent.parentElement) {
+  for (let parent: HTMLElement | null = target; parent && parent !== root; parent = parent.parentElement) {
     if (parent instanceof HTMLDetailsElement) parent.open = true;
   }
   requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));

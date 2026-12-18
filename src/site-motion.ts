@@ -55,8 +55,7 @@ function createMotionRuntime(root: HTMLElement) {
 
 function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
   const hash = (value: number) => { const wave = Math.sin(value * 127.1 + 311.7) * 43758.5453; return wave - Math.floor(wave); };
-  ['context', 'results'].forEach(id => {
-    const header = root.querySelector<HTMLElement>(`#${id} .section-head`)!;
+  root.querySelectorAll<HTMLElement>('#context .section-head').forEach(header => {
     const canvas = document.createElement('canvas');
     canvas.width = 360; canvas.height = 240;
     canvas.className = 'particle-glyph';
@@ -79,7 +78,9 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
       cells.push({ x: x * 6, y: y * 6, x0: 180 + Math.cos(angle) * radius, y0: 120 + Math.sin(angle) * radius, delay: hash(index + 3) * .24 });
     }
     const context = canvas.getContext('2d')!;
-    const dotInk = getComputedStyle(header).getPropertyValue('--ink').trim() || '#eef0ff';
+    const palette = getComputedStyle(header);
+    const dotInk = palette.getPropertyValue('--ink').trim();
+    const accentInk = palette.getPropertyValue('--signal').trim();
     let progress = 0;
     motion.watch(header, (time, delta) => {
       const top = canvas.getBoundingClientRect().top;
@@ -97,11 +98,11 @@ function createGlyphs(root: HTMLElement, motion: MotionRuntime) {
         const p = smooth((progress - cell.delay) / (1 - cell.delay));
         const x = cell.x0 + (cell.x - cell.x0) * p;
         const y = cell.y0 + (cell.y - cell.y0) * p;
-        context.fillStyle = index % 11 === 0 ? '#b72e3a' : dotInk;
+        context.fillStyle = index % 11 === 0 ? accentInk : dotInk;
         context.globalAlpha = .35 + p * .6;
         context.fillRect(x, y, 1.5 + p * 2, 1.5 + p * 2);
         if (p > 0 && p < .95) {
-          context.strokeStyle = '#b72e3a'; context.globalAlpha = .1 * Math.sin(p * Math.PI);
+          context.strokeStyle = accentInk; context.globalAlpha = .1 * Math.sin(p * Math.PI);
           context.beginPath(); context.moveTo(cell.x0, cell.y0); context.lineTo(x, y); context.stroke();
         }
       });

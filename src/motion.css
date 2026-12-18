@@ -1,6 +1,6 @@
 :where(#app) .motion-note { color: var(--faint); font-size: 12.5px; }
 
-:where(#app) .window-control { display: grid; grid-template-columns: 1fr auto; width: min(440px, 100%); gap: 10px; margin: 22px 0; color: var(--muted); font: 400 12.5px/1.5 var(--mono); }
+:where(#app) .window-control { display: grid; grid-template-columns: 1fr auto; width: min(440px, 100%); gap: 10px; margin: 22px 0; color: var(--muted); font: 400 12.5px/1.5 var(--body); }
 :where(#app) .window-control output { color: var(--time); }
 :where(#app) .window-control input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--time); }
 :where(#app) #memory-glitch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -19,7 +19,7 @@
 :where(#app) .memory-flow-method h4 { margin: 0; font: 500 15.5px/1.4 var(--body); }
 :where(#app) .memory-flow-method[data-flow-method="2"] { border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
 :where(#app) .memory-flow-method[data-flow-method="2"] h4 { color: var(--ok); }
-:where(#app) .memory-flow-count, :where(#app) .memory-flow-budget { font: 400 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+:where(#app) .memory-flow-count, :where(#app) .memory-flow-budget { font: 400 12px/1.4 var(--body); font-variant-numeric: tabular-nums; }
 :where(#app) .memory-flow-count { grid-column: 1 / -1; color: var(--muted); }
 :where(#app) .memory-flow-budget { color: var(--time); }
 :where(#app) .memory-flow-board { position: relative; display: grid; align-items: center; min-height: 250px; overflow: hidden; }

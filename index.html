@@ -9,6 +9,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
+@font-face {
+  font-family: 'Sora Latin';
+  src: url('./assets/fonts/sora-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter Latin';
+  src: url('./assets/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 /* Layout: a sticky full-bleed stage driven by scroll (history → selection → title), then the paper block in normal flow.
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
 :root {
@@ -19,21 +31,31 @@
   --faint: #324556;
   --signal: #f0d9a8;
   --signal-soft: #f3e2bd;
-  --sheet: #f5e9d6;
-  --wash: #ede0cb;
-  --navy: #13263f;
-  --copy: #2f4363;
-  --ocean: #8f1f2a;
-  --jade: #b72e3a;
-  --lagoon: #b72e3a;
-  --rule: #e0d0b8;
-  --blend: linear-gradient(110deg, var(--ocean), var(--jade));
-  --shadow: 0 8px 28px #3a22100c, 0 1px 3px #3a221008;
+  --sheet: #f5f7f8;
+  --wash: #f4f7fb;
+  --muted: #6c788a;
+  --line-strong: #cdd6e3;
+  --skim: #c62e47;
+  --navy: #141b26;
+  --copy: #3d4756;
+  --ocean: #2f5584;
+  --jade: #547fb0;
+  --lagoon: #446fa3;
+  --rule: #e3e8f0;
+  --blend: linear-gradient(110deg, var(--ocean), var(--lagoon));
+  --shadow: 0 6px 24px rgba(20, 27, 38, .045), 0 1px 3px rgba(20, 27, 38, .035);
   --display: 'Geist', 'Inter', system-ui, sans-serif;
   --body: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --page-inset: max(18px, 5vw, (100% - 1120px) / 2, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --section-space: clamp(44px, 6vw, 76px);
+}
+/* The paper and its navigation share a type system separate from the intro. */
+#paper, .section-nav, #app {
+  --sheet: #f8fafc;
+  --body: 'Inter Latin', Arial, sans-serif;
+  --display: 'Sora Latin', var(--body);
+  font-family: var(--body);
 }
 html { background: var(--void); }
 body { background: var(--void); color: var(--ink); font-family: var(--body); margin: 0; }
@@ -106,61 +128,125 @@ button { font: inherit; color: inherit; }
 
 /* the paper block after the intro: it continues the paper the screen shrank onto */
 .hero {
+  --muted: #526074;
+  color-scheme: light;
   position: relative; z-index: 2; color: var(--navy);
-  background: radial-gradient(ellipse at 10% 0, #b72e3a10, transparent 55%),
-              radial-gradient(ellipse at 94% 96%, #173b641c, transparent 48%), var(--sheet);
+  background: radial-gradient(ellipse at 10% 0, rgba(84, 127, 176, .09), transparent 55%),
+              radial-gradient(ellipse at 94% 96%, rgba(198, 46, 71, .045), transparent 48%), var(--sheet);
 }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.hero .wrap { padding-block: clamp(36px, 7vh, 90px) var(--section-space); display: grid; justify-items: center; gap: 30px; text-align: center; }
-.eyebrow { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .24em; color: var(--ocean); text-transform: uppercase; }
-.hero h1 { margin: 0; display: grid; gap: clamp(12px, 1.5vw, 18px); justify-items: center; text-wrap: balance; }
-.hero .h-main { font: 600 clamp(23px, 6.9vw, 72px)/1.1 var(--display); letter-spacing: -.045em; }
+.hero .wrap { padding-block: clamp(42px, 6.2vw, 76px); text-align: center; }
+.eyebrow { margin: 0; font: 500 13px/1 var(--body); letter-spacing: .24em; color: var(--ocean); text-transform: uppercase; }
+.hero h1 { margin: 0; display: grid; gap: 14px; text-wrap: balance; }
+.hero .h-main { font: 600 clamp(23px, 6.9vw, 72px)/1.1 var(--display); letter-spacing: -.045em; white-space: nowrap; }
 .hero .h-main > span {
   background: var(--blend);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.hero .h-sub { font: 500 clamp(18px, 2.4vw, 26px)/1.35 var(--body); letter-spacing: -.02em; color: var(--copy); }
-.byline { width: min(100%, 1040px); }
-.authors { margin: 0; font: 500 clamp(17px, 1.4vw, 21px)/1.75 var(--body); text-wrap: balance; }
-.author-name { white-space: nowrap; }
-.byline sup { color: var(--lagoon); font-size: .7em; font-weight: 600; line-height: 0; }
-.author-name sup { margin-left: 1px; }
-.affiliations {
+.hero .h-sub { font: 500 clamp(16px, 2.35cqw, 26px)/1.35 var(--display); letter-spacing: -.02em; color: var(--copy); }
+.hero ::selection { background: #d5e6f9; color: var(--navy); }
+.byline { margin-top: 28px; }
+.authors {
+  display: grid;
+  justify-items: center;
+  row-gap: 7px;
+  margin: 0;
+  font: 400 16px/1.4 var(--body);
+}
+.author-line, .affiliations, .author-notes {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px 1.4em;
-  margin: clamp(24px, 2.25vw, 32px) 0 0;
+  align-items: baseline;
+}
+.author-line { gap: 6px clamp(12px, 1.65cqw, 18px); }
+.author-name, .byline li { white-space: nowrap; }
+strong.author-name { font-weight: 600; }
+.byline sup { font-size: .7em; font-weight: 500; line-height: 0; color: var(--lagoon); }
+.author-name sup { margin-left: .16em; }
+.byline li sup { margin-right: .25em; }
+.affiliations, .author-notes {
   padding: 0;
   list-style: none;
-  color: #4a5468;
-  font: 400 clamp(15px, 1.2vw, 18px)/1.55 var(--body);
-  text-wrap: balance;
+  color: var(--muted);
+  line-height: 1.5;
 }
-.affiliations sup { margin-right: .25em; }
-.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.links a, .links span {
-  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 1px solid #c9b597; border-radius: 99px;
-  font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--navy); text-decoration: none; background: #ffffffb8;
-  transition: border-color .2s, background .2s, color .2s, filter .2s;
+.affiliations { max-width: 640px; margin: 20px auto 0; gap: 4px 22px; font-size: 14px; }
+.author-notes { margin: 9px auto 0; gap: 4px 18px; font-size: 12px; }
+.author-notes sup { font-size: .86em; }
+
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.links .resource {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: 99px;
+  font: 500 14px/1.2 var(--body); letter-spacing: -.012em; white-space: nowrap; text-decoration: none;
+  color: var(--ocean); background: white; box-shadow: 0 1px 2px rgba(20, 27, 38, .03);
+  transition: background-color .16s, border-color .16s, box-shadow .16s;
 }
-.links a:not(.ghost) { background: linear-gradient(110deg, #0f2a4a, #173b64); border-color: transparent; color: white; box-shadow: 0 4px 14px #173b6430; }
-.links a:not(.ghost):hover { filter: brightness(1.12); }
-.links a.ghost:hover { background: var(--navy); border-color: var(--navy); color: white; }
-.links small { font-size: 11px; color: #7a6550; letter-spacing: .08em; }
+.links svg { display: block; flex: none; width: 18px; height: 18px; }
+.links .primary { color: white; background: var(--blend); border-color: transparent; box-shadow: 0 2px 6px rgba(47, 85, 132, .13); }
+.links .primary:hover { background: var(--ocean); box-shadow: 0 3px 10px rgba(47, 85, 132, .21); }
+.links .glance:hover { background: #edf3fa; border-color: #9db6d3; }
+.links :disabled { opacity: 1; color: var(--copy); box-shadow: none; cursor: default; }
+.links small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
+
+@container (max-width: 780px) {
+  .authors { font-size: clamp(14px, 2.12cqw, 16px); }
+  .author-line { column-gap: clamp(10px, 1.6cqw, 13px); }
+  .affiliations { column-gap: 16px; }
+}
+@container (max-width: 664px) {
+  .hero .h-sub { font-size: clamp(16px, 3.25cqw, 18px); }
+  .authors { display: block; font-size: 15px; line-height: 1.85; text-wrap: balance; }
+  .author-line { display: contents; }
+  .author-name { display: inline-block; margin-inline: 5px; }
+  .affiliations { gap: 5px 15px; font-size: 13px; }
+  .links { gap: 8px; }
+  .links .resource { padding-inline: 15px; }
+}
+@container (max-width: 470px) {
+  #paper .wrap .h-main { font-size: 7.3cqw; }
+  .byline { margin-top: 24px; }
+  .authors {
+    display: grid; grid-template-columns: max-content max-content; justify-content: center;
+    gap: 5px clamp(20px, 7cqw, 32px); line-height: 1.42;
+  }
+  .author-name { margin-inline: 0; }
+  .author-line:last-child .author-name:last-child { grid-column: 1 / -1; }
+  .affiliations { max-width: 342px; gap: 4px 14px; }
+  .links .resource { gap: 5px; padding-inline: clamp(8px, 3.1cqw, 14px); font-size: 13px; }
+  .links svg { width: 16px; height: 16px; }
+  .links .code-label { display: grid; gap: 1px; text-align: left; }
+  .links small { margin: 0; font-size: 10px; line-height: 1.05; }
+}
+@container (max-width: 338px) {
+  .affiliations { font-size: 12px; column-gap: 10px; }
+  .author-notes { font-size: 11.5px; gap: 10px; }
+  .links { gap: 6px; }
+  .links .resource { padding-inline: 6px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .links .resource { transition: none; }
+}
+#overview {
+  scroll-margin-top: var(--bar-height, 0px);
+  padding-block: clamp(26px, 4.6vw, 54px) clamp(30px, 5.6vw, 72px);
+}
+#overview ::selection { background: #d5e6f9; color: var(--ink); }
 .paper-section {
   padding: var(--section-space) var(--page-inset);
   border-top: 1px solid var(--rule);
   background: var(--sheet);
   color: var(--navy);
 }
-.paper-section h2 {
-  margin: 0;
-  font: 600 clamp(28px, 4.18vw, 42px)/1.14 var(--display);
+#app #overview-title, #app #method-title, #app #experiments-title, #app #citation-title {
+  margin-block: 0;
+  font: 600 clamp(28px, 3.65vw, 36px)/1.14 var(--display);
   letter-spacing: -.04em;
 }
+#app #overview-title, #app #method-title { font-size: clamp(28px, 4.9vw, 36px); }
 .overview-video {
   margin-top: clamp(22px, 2.9vw, 32px);
   aspect-ratio: 16 / 9;
@@ -170,35 +256,43 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--shadow);
   scroll-margin-top: 28px;
 }
-.paper-abstract { background: var(--wash); }
-.paper-abstract summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  list-style: none;
+.overview-video:empty { display: none; }
+.hero :focus-visible { outline: 2px solid var(--ocean); outline-offset: 4px; }
+#glance, #paper-abstract { scroll-margin-top: calc(var(--bar-height, 0px) + 24px); }
+#paper-abstract { margin-top: 32px; }
+#glance { margin-top: 48px; }
+#app #overview h3, #app #experiments .experiment-group-title {
+  text-align: left;
+  margin-block: 0 clamp(14px, 1.6vw, 20px);
+  color: var(--navy);
+  font: 600 clamp(20px, 1.85vw, 22px)/1.25 var(--display);
+  letter-spacing: -.025em;
 }
-.paper-abstract summary::-webkit-details-marker { display: none; }
-.paper-abstract summary::after {
-  content: '';
-  width: 12px;
-  height: 12px;
-  margin-right: 5px;
-  border-right: 2px solid var(--lagoon);
-  border-bottom: 2px solid var(--lagoon);
-  transform: translateY(-3px) rotate(45deg);
-}
-.paper-abstract[open] summary::after { transform: translateY(3px) rotate(225deg); }
-.paper-abstract summary:hover { color: var(--lagoon); }
-.paper-abstract summary:focus-visible, .hero :focus-visible { outline: 2px solid var(--ocean); outline-offset: 4px; }
-#paper-abstract-text {
-  margin-top: clamp(22px, 2.9vw, 32px);
+#app #overview h3 { margin-bottom: 16px; font-size: clamp(20px, 3.1vw, 22px); }
+#paper-abstract-text, #glance .glance-intro p, #app #method .method-intro {
+  margin: 0;
   color: var(--copy);
-  font: 400 clamp(16px, 1.35vw, 19px)/1.68 var(--body);
+  font: 400 1rem/1.7 var(--body);
+  text-align: justify;
   text-wrap: pretty;
+  -webkit-hyphens: none;
+  hyphens: none;
 }
-#paper-abstract-text p { margin: 0; }
-#paper-abstract-text p + p { margin-top: 1em; }
+#overview strong, #method .method-intro strong { color: var(--ink); font-weight: 600; }
+#paper-abstract-text strong.metric {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#glance strong.selection { color: var(--ocean); }
+.experiment-analysis {
+  margin: 0;
+  text-align: justify;
+  text-wrap: pretty;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 3;
+}
 /* the fixed mark turns dark once the light page is under it */
 .mark { transition: color .3s; }
 .topbar { transition: opacity .3s; }
@@ -206,6 +300,7 @@ button { font: inherit; color: inherit; }
 .past-intro .skip { opacity: 0 !important; pointer-events: none !important; }
 
 @media (max-width: 760px) {
+  #paper-abstract-text, #glance .glance-intro p, #app #method .method-intro { text-align: left; }
   .scrim { background: linear-gradient(0deg, #0c1420f2, #0c1420ab 30%, transparent 55%); }
   .caption { left: 20px; right: 20px; width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 13vh); transform: none; font-size: clamp(26px, 7.4vw, 36px); }
 }
@@ -215,21 +310,21 @@ button { font: inherit; color: inherit; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=d33c124adb56">
+<link rel="stylesheet" href="./site-content/content.css?v=49c024752ed9">
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="logo" viewBox="0 0 135 196">
-    <rect x="0" y="0" width="93" height="19.5" rx="2.5" fill="#52677a"/>
-    <rect x="0" y="22" width="93" height="19.5" rx="2.5" fill="#52677a"/>
-    <rect x="0" y="44" width="93" height="19.5" rx="2.5" fill="#52677a"/>
-    <rect x="0" y="66" width="93" height="19.5" rx="2.5" fill="#52677a"/>
-    <rect x="42" y="88" width="93" height="19.5" rx="2.5" fill="#f0d9a8"/>
-    <rect x="0" y="110" width="93" height="19.5" rx="2.5" fill="#52677a"/>
-    <rect x="0" y="132" width="93" height="19.5" rx="2.5" fill="#52677a"/>
-    <rect x="0" y="154" width="93" height="19.5" rx="2.5" fill="#52677a"/>
-    <rect x="0" y="176" width="93" height="19.5" rx="2.5" fill="#52677a"/>
+    <rect x="0" y="0" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="0" y="22" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="0" y="44" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="0" y="66" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="42" y="88" width="93" height="19.5" rx="2.5" fill="var(--logo-key, #f0d9a8)"/>
+    <rect x="0" y="110" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="0" y="132" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="0" y="154" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="0" y="176" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
   </symbol>
 </svg>
 
@@ -265,48 +360,18 @@ button { font: inherit; color: inherit; }
   </section>
 
   <nav class="section-nav" aria-label="Contents" hidden>
+    <a class="section-brand" href="#paper">
+      <svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg>SKIM
+    </a>
+    <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-links">
+      Contents
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+    </button>
     <div id="section-links">
-      <span>Contents</span>
-      <a href="#paper">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg>
-        <span>SKIM</span>
-      </a>
-      <a href="#overview">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>
-        <span>Overview</span>
-      </a>
-      <a href="#paper-abstract">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5ZM9 8h6m-6 4h6m-6 4h3"/></svg>
-        <span>Abstract</span>
-      </a>
-      <a href="#glance">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>At a Glance</span>
-      </a>
-      <a href="#method">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v5H9ZM2 16h7v5H2Zm13 0h7v5h-7ZM12 8v4m-6.5 4v-4h13v4"/></svg>
-        <span>Method</span>
-      </a>
-      <a href="#experiments">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></svg>
-        <span>Experiments</span>
-      </a>
-      <a class="subsection" href="#robot-tasks">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3H9m0 10v1m6-1v1M2 12v3m20-3v3"/></svg>
-        <span>Real World</span>
-      </a>
-      <a class="subsection" href="#simulation-tasks">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
-        <span>Simulation</span>
-      </a>
-      <a href="#results">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
-        <span>Results</span>
-      </a>
-      <a href="#citation">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v7l-4 5H4l3-6H4Zm10 0h6v7l-4 5h-2l3-6h-3Z"/></svg>
-        <span>BibTeX</span>
-      </a>
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#citation">BibTeX</a>
     </div>
   </nav>
 
@@ -318,60 +383,93 @@ button { font: inherit; color: inherit; }
       </h1>
       <div class="byline">
         <p class="authors" aria-label="Authors">
-          <span class="author-name">Jiaji Rao<sup>1</sup></span>,
-          <span class="author-name">Shengbang Liu<sup>2</sup></span>,
-          <span class="author-name">Yixian Zhang<sup>1</sup></span>,
-          <span class="author-name">Xinyu Shi<sup>3</sup></span>,
-          <span class="author-name">Chang Ge<sup>2</sup></span>,
-          <span class="author-name">Yuyang Yan<sup>4</sup></span>,
-          <span class="author-name">Yufan Chen<sup>5</sup></span>,
-          <span class="author-name">Zhilong Wan<sup>1</sup></span>,
-          <span class="author-name">Wenbo Li<sup>6</sup></span>,
-          <span class="author-name">Wenhao Tang<sup>1</sup></span>,
-          <span class="author-name">Yang Zhao<sup>7</sup></span>,
-          <span class="author-name">Gongyue Teng<sup>1</sup></span>,
-          <span class="author-name">Feng Gao<sup>8</sup></span>,
-          <span class="author-name">Ziyu Xiong<sup>9</sup></span>,
-          <span class="author-name">Guanghui Ren<sup>9</sup></span>,
-          <span class="author-name">Maoqing Yao<sup>9</sup></span>,
-          <span class="author-name">Yu Wang<sup>1</sup></span>,
-          <span class="author-name">Wenbo Ding<sup>1</sup></span>,
-          <span class="author-name">Chao Yu<sup>1</sup></span>
+          <span class="author-line">
+            <span class="author-name">Jiaji Rao<sup>1</sup></span>
+            <span class="author-name">Shengbang Liu<sup>1,2</sup></span>
+            <span class="author-name">Yixian Zhang<sup>1</sup></span>
+            <span class="author-name">Xinyu Shi<sup>3</sup></span>
+            <span class="author-name">Chang Ge<sup>4</sup></span>
+            <span class="author-name">Yuyang Yan<sup>2,5</sup></span>
+            <span class="author-name">Yufan Chen<sup>1</sup></span>
+          </span>
+          <span class="author-line">
+            <span class="author-name">Zhilong Wan<sup>1,2</sup></span>
+            <span class="author-name">Wenbo Li<sup>1</sup></span>
+            <span class="author-name">Wenhao Tang<sup>1</sup></span>
+            <span class="author-name">Yang Zhao<sup>2,6</sup></span>
+            <span class="author-name">Gongyue Teng<sup>1</sup></span>
+            <span class="author-name">Feng Gao<sup>7</sup></span>
+          </span>
+          <span class="author-line">
+            <span class="author-name">Ziyu Xiong<sup>2</sup></span>
+            <span class="author-name">Guanghui Ren<sup>2</sup></span>
+            <span class="author-name">Maoqing Yao<sup>2</sup></span>
+            <span class="author-name">Yu Wang<sup>1</sup></span>
+            <span class="author-name">Wenbo Ding<sup>1</sup></span>
+            <strong class="author-name">Chao Yu<sup>1,†</sup></strong>
+          </span>
         </p>
         <ul class="affiliations" aria-label="Author affiliations">
           <li><sup>1</sup>Tsinghua University</li>
-          <li><sup>2</sup>Sun Yat-sen University</li>
+          <li><sup>2</sup>AGIBOT</li>
           <li><sup>3</sup>Zhejiang University</li>
-          <li><sup>4</sup>Peking University</li>
-          <li><sup>5</sup>Huazhong University of Science and Technology</li>
-          <li><sup>6</sup>Sichuan University</li>
-          <li><sup>7</sup>Shanghai Jiao Tong University</li>
-          <li><sup>8</sup>Striding AI</li>
-          <li><sup>9</sup>AGIBOT Innovation (Shanghai) Technology Co., Ltd.</li>
+          <li><sup>4</sup>Sun Yat-sen University</li>
+          <li><sup>5</sup>Peking University</li>
+          <li><sup>6</sup>Shanghai Jiao Tong University</li>
+          <li><sup>7</sup>Striding AI</li>
+        </ul>
+        <ul class="author-notes" aria-label="Author notes">
+          <li><sup>*</sup>Equal contribution</li>
+          <li><sup>†</sup>Corresponding author</li>
         </ul>
       </div>
-      <div class="links">
-        <a href="https://openreview.net/forum?id=xPQnXaSFFe" target="_blank" rel="noopener">Paper</a>
-        <a class="ghost" href="#citation">BibTeX</a>
-      </div>
+      <nav class="links" aria-label="Paper resources">
+        <a class="resource primary" href="https://openreview.net/forum?id=xPQnXaSFFe" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M13.5 2.5H6.8A1.8 1.8 0 0 0 5 4.3v15.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8V8z"/>
+            <path d="M13.5 2.5V8H19M8.5 12h7m-7 4h5"/>
+          </svg>
+          <span>Paper</span>
+        </a>
+        <a class="resource glance" href="#glance">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.25"/><path d="M10 7.8v8.4l6.3-4.2Z" stroke="none" fill="currentColor"/>
+          </svg>
+          <span>At a Glance</span>
+        </a>
+        <button type="button" class="resource" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .65A11.65 11.65 0 0 0 8.32 23.36c.58.1.79-.25.79-.56l-.01-2.18c-3.24.71-3.92-1.37-3.92-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.39.97.1-.76.4-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.76 0-1.27.46-2.31 1.2-3.13-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2a11.11 11.11 0 0 1 5.82 0c2.22-1.51 3.2-1.2 3.2-1.2.64 1.6.24 2.79.12 3.08.74.82 1.2 1.86 1.2 3.13 0 4.48-2.73 5.46-5.32 5.75.42.36.79 1.07.79 2.16l-.01 3.2c0 .31.21.67.8.56A11.65 11.65 0 0 0 12 .65Z"/>
+          </svg>
+          <span class="code-label">Code <small>Coming Soon</small></span>
+        </button>
+      </nav>
     </div>
   </section>
 
-  <section class="paper-section" id="overview" aria-labelledby="overview-title">
-    <h2 id="overview-title">Overview</h2>
-    <div class="overview-video" id="overview-video" aria-hidden="true"></div>
-  </section>
+  <div id="app">
+    <section class="paper-section" id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <div class="overview-video" id="overview-video" aria-hidden="true"></div>
 
-  <details class="paper-section paper-abstract" id="paper-abstract" open>
-    <summary aria-controls="paper-abstract-text"><h2>Abstract</h2></summary>
-    <div id="paper-abstract-text">
-      <p>Embodied agents powered by foundation models have become a mainstream paradigm for generalizable robotic manipulation. However, long-horizon manipulation accumulates redundant multimodal context, causing prohibitive token costs, high latency, and degraded task performance. Existing context management methods for LLM agents rely on compression to preserve broad history for open-ended future requests. In contrast, embodied agents execute a fixed physical task requiring only sparse task-critical cues, for which summarization incurs unnecessary latency and information distortion.</p>
-      <p>To this end, we introduce Selective Key Information Management (SKIM), an adaptive framework that constructs compact decision states for frozen embodied agents. Rather than compressing full trajectories, SKIM independently scores visual observations, textual plans, action feedback, and experience memory to select key records via cumulative score coverage thresholds. To translate token savings into wall-clock speedups, it anchors static instructions before dynamic history to sustain prefix KV cache reuse while compactly serializing retained records. Beyond a training-free core, a lightweight reinforcement learning policy further adjusts these thresholds at each step across tasks and critical execution stages.</p>
-      <p>Empirically, SKIM reduces input tokens by 53.0% and latency by 24.4% while improving average success rates by 8.3 percentage points on long-horizon simulation tasks, and raises real-world average success from 58.3% to 71.7% with 73.1% fewer input tokens and 51.6% lower latency, demonstrating efficient and scalable long-horizon manipulation.</p>
-    </div>
-  </details>
+      <section id="paper-abstract" aria-labelledby="abstract-title">
+        <h3 id="abstract-title">Abstract</h3>
+        <p id="paper-abstract-text">
+          Embodied agents powered by foundation models have become a mainstream paradigm for generalizable robotic manipulation. However, long-horizon manipulation accumulates redundant multimodal context, causing prohibitive token costs, high latency, and degraded task performance. Existing context management methods for LLM agents rely on compression to preserve broad history for open-ended future requests. In contrast, embodied agents execute a fixed physical task requiring only sparse task-critical cues, for which summarization incurs unnecessary latency and information distortion.
+          To this end, we introduce <strong>Selective Key Information Management (SKIM)</strong>, an adaptive framework that constructs compact decision states for frozen embodied agents. Rather than compressing full trajectories, SKIM independently scores visual observations, textual plans, action feedback, and experience memory to select key records via <strong>cumulative score coverage thresholds</strong>. Beyond a training-free core, a lightweight reinforcement learning policy further adjusts these thresholds at each step across tasks and critical execution stages.
+          Empirically, SKIM reduces input tokens by <strong class="metric">53.0%</strong> and latency by <strong class="metric">24.4%</strong> while improving average success rates by <strong class="metric">8.3</strong> percentage points on long-horizon simulation tasks, and raises real-world average success from <strong class="metric">58.3%</strong> to <strong class="metric">71.7%</strong> with <strong class="metric">73.0%</strong> fewer input tokens and <strong class="metric">55.0%</strong> lower latency, demonstrating efficient and scalable long-horizon manipulation.
+        </p>
+      </section>
 
-  <div id="app"></div>
+      <section id="glance" aria-labelledby="glance-title">
+        <h3 id="glance-title">At a Glance</h3>
+        <div class="glance-intro">
+          <p>At each step, SKIM combines a <strong>stable prefix</strong>, <strong class="selection">selected multimodal history</strong>, and the <strong>intact current observation</strong> to form a compact decision state for the frozen embodied agent.</p>
+          <p>In this example, SKIM selects <button type="button" data-figure-selection="Early" aria-label="2 of 33, play the early image selection" disabled>2 of 33</button> past images early in the task and <button type="button" data-figure-selection="Late" aria-label="4 of 123, play the late image selection" disabled>4 of 123</button> later.</p>
+        </div>
+      </section>
+    </section>
+  </div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -850,7 +948,7 @@ button { font: inherit; color: inherit; }
     const s = lerp(1, sMin, k), r = 22 * k;
     screen.style.transform = k > 0 ? `scale(${s.toFixed(4)})` : 'none';
     screen.style.borderRadius = `${(r / s).toFixed(2)}px`;
-    screen.style.boxShadow = k > 0 ? `0 ${(60 * k / s).toFixed(1)}px ${(140 * k / s).toFixed(1)}px ${(-40 * k / s).toFixed(1)}px rgba(40,24,10,${(.5 * k).toFixed(3)}), 0 ${(2 / s).toFixed(2)}px ${(6 / s).toFixed(2)}px rgba(40,24,10,${(.12 * k).toFixed(3)})` : 'none';
+    screen.style.boxShadow = k > 0 ? `0 ${(60 * k / s).toFixed(1)}px ${(140 * k / s).toFixed(1)}px ${(-40 * k / s).toFixed(1)}px rgba(8,26,24,${(.5 * k).toFixed(3)}), 0 ${(2 / s).toFixed(2)}px ${(6 / s).toFixed(2)}px rgba(8,26,24,${(.12 * k).toFixed(3)})` : 'none';
     screen.style.setProperty('--ring', k.toFixed(3));
     document.documentElement.classList.toggle('shrinking', k > .08);
     return k;
@@ -945,6 +1043,6 @@ button { font: inherit; color: inherit; }
 })();
 </script>
 
-<script type="module" src="./site-content/content.js?v=e4054ba3aee5"></script>
+<script type="module" src="./site-content/content.js?v=99884f75a420"></script>
 </body>
 </html>

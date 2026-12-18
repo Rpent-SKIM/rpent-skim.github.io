@@ -256,9 +256,8 @@ function shadowFilter(node: Element | null, defs: SVGElement) {
   return 'url(#' + key + ')';
 }
 
-const comic = '"Comic Sans MS", "Chalkboard SE", "Comic Neue", "Trebuchet MS", sans-serif';
-// Advances in thousandths of an em, measured for the characters in this slide.
-// Keep wrapping stable when the browser has to substitute the original typeface.
+// Preserve the slide's line breaks and text positions while inheriting the page font.
+// Advances are in thousandths of an em.
 const widths: Record<string, [number, number]> = {
   "0": [610, 610], "1": [450, 610], "2": [610, 610], "3": [610, 610], "4": [610, 610], "5": [610, 610],
   "6": [610, 610], "7": [610, 610], "8": [610, 610], "9": [610, 610], " ": [299, 434], "%": [820, 820],
@@ -299,6 +298,15 @@ function wrap(runs: Run[], limit: number) {
   return lines.filter(line => line.length);
 }
 
+// Display labels in the source slide. Records and axis ticks inherit the body font.
+const displayLabels = new Set([
+  4, 7, 229, 272, 276, 87, 79, 479, // Title and task stages
+  94, 100, 76, 104, 132, 96, 64, 465, 105, 75, // History and context totals
+  21, 136, 52, 121, 124, 483, 309, 313, 523, 474, 477, 551, // Modality headings
+  233, 237, 66, 91, 556, 540, 542, // Selection and agent pipeline
+  32, 15, 28, 61, 62, 453, 24, 455, 456, 457, 458, 466, // Cost chart labels and values
+]);
+
 function appendText(node: Element, group: SVGElement, bounds: Bounds, defs: SVGElement, scaleX: number, scaleY: number) {
   const body = direct(node, NS.presentation, 'txBody');
   if (!body || !firstDescendant(body, NS.drawing, 't')) return;
@@ -307,6 +315,7 @@ function appendText(node: Element, group: SVGElement, bounds: Bounds, defs: SVGE
   const defaults = direct(listStyle, NS.drawing, 'lvl1pPr') ?? direct(listStyle, NS.drawing, 'defPPr');
   const badge = firstDescendant(node, NS.drawing, 'prstGeom')?.getAttribute('prst') === 'ellipse';
   const text = svgElement('g', { class: 'method-source-text', transform: `scale(${1/scaleX} ${1/scaleY})` });
+  if (displayLabels.has(Number(group.dataset.sourceId))) text.classList.add('method-display');
   // PowerPoint groups scale the text box, while keeping its font size in points.
   const width = bounds.width * scaleX;
   const height = bounds.height * scaleY;
@@ -314,17 +323,21 @@ function appendText(node: Element, group: SVGElement, bounds: Bounds, defs: SVGE
   const right = toPt(attrNumber(bodyPr, 'rIns', 91440));
   const top = toPt(attrNumber(bodyPr, 'tIns', 45720));
   const wrapWidth = bodyPr?.getAttribute('wrap') === 'square' ? width - left - right : Infinity;
+  // These two Memory cards use manual word breaks in the source slide.
+  const earlyMemory = group.dataset.sourceId === '534';
+  const selectedMemory = earlyMemory || group.dataset.sourceId === '558';
   let y = top;
   for (const p of Array.from(body.children).filter(el => el.localName === 'p')) {
     const pPr = direct(p, NS.drawing, 'pPr');
     const def = direct(pPr, NS.drawing, 'defRPr') ?? direct(defaults, NS.drawing, 'defRPr');
     const align = pPr?.getAttribute('algn') ?? defaults?.getAttribute('algn') ?? 'l';
-    const spacing = attrNumber(firstDescendant(direct(pPr, NS.drawing, 'lnSpc'), NS.drawing, 'spcPct'), 'val', 100000) / 100000;
+    const spacing = earlyMemory ? 1 : attrNumber(firstDescendant(direct(pPr, NS.drawing, 'lnSpc'), NS.drawing, 'spcPct'), 'val', 100000) / 100000;
     const rows: Run[][] = [[]];
     for (const run of Array.from(p.children)) {
       if (run.localName === 'br') { rows.push([]); continue; }
-      const value = direct(run, NS.drawing, 't')?.textContent;
-      if (!value) continue;
+      const raw = direct(run, NS.drawing, 't')?.textContent;
+      if (!raw) continue;
+      const value = selectedMemory ? raw.replace(/([a-z])-(?=[a-z])/g, '$1') : raw;
       const props = direct(run, NS.drawing, 'rPr');
       const style = {
         value, size: attrNumber(props, 'sz', attrNumber(def, 'sz', 1880)) / 100,
@@ -347,7 +360,7 @@ function appendText(node: Element, group: SVGElement, bounds: Bounds, defs: SVGE
         const length = measure(run);
         if (run.value.trim()) {
           const t = svgElement('text', {
-            x, y: baseline, 'font-family': comic, 'font-size': run.size, 'font-weight': run.bold ? 'bold' : 'normal',
+            x, y: baseline, 'font-size': run.size, 'font-weight': run.bold ? 'bold' : 'normal',
             'xml:space': 'preserve', fill: run.color, textLength: length, lengthAdjust: 'spacingAndGlyphs',
           });
           if (run.shadow) t.setAttribute('filter', run.shadow);
@@ -462,7 +475,7 @@ function renderChart(node: Element, scene: Scene, group: SVGElement, bounds: Bou
     group.append(svgElement('line', { x1: left, x2: left + width, y1: y, y2: y,
       stroke: solidFill(grid)?.color ?? '#d9d9d9', 'stroke-width': toPt(attrNumber(grid, 'w', 9525)) }));
     const label = svgElement('text', { x: left - 14, y: y + size * .32, 'text-anchor': 'end',
-      fill: solidFill(font)?.color ?? '#595959', 'font-size': size, 'font-family': comic });
+      fill: solidFill(font)?.color ?? '#595959', 'font-size': size });
     label.textContent = String(v);
     group.append(label);
   }

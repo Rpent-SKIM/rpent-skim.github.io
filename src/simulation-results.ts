@@ -1,12 +1,21 @@
-import { mountTabs } from './experiment-player';
-import { sectionHeading } from './section-openers';
 import './simulation-results.css';
+import { mountTabs } from './experiment-player';
 
 type Comparison = [fullHistory: number, skimZero: number, reportedChange?: number];
 type Result = [label: string, success: Comparison, tokens: Comparison, latency: Comparison];
 type Group = { benchmark?: string; name: string; results: Result[] };
 
 // Table I gives the changes before rounding the individual measurements.
+const libero10: Group = {
+  benchmark: 'LIBERO-PRO',
+  name: 'LIBERO-10',
+  results: [
+    ['Policy Orch.', [61.67, 73.33, 11.67], [819.57, 370.14, -54.84], [299.06, 218.07, -27.08]],
+    ['Agent-as-Policy', [80.00, 80.00, 0.00], [1276.13, 472.46, -62.98], [252.34, 178.16, -29.40]],
+    ['Code-as-Policy', [51.67, 65.00, 13.33], [424.43, 249.88, -41.13], [271.01, 225.51, -16.79]],
+  ],
+};
+
 const suites: Group[] = [
   {
     benchmark: 'LIBERO-PRO',
@@ -35,15 +44,7 @@ const suites: Group[] = [
       ['Code-as-Policy', [81.67, 78.33, -3.33], [214.59, 153.12, -28.64], [177.87, 156.39, -12.08]],
     ],
   },
-  {
-    benchmark: 'LIBERO-PRO',
-    name: 'LIBERO-10',
-    results: [
-      ['Policy Orch.', [61.67, 73.33, 11.67], [819.57, 370.14, -54.84], [299.06, 218.07, -27.08]],
-      ['Agent-as-Policy', [80.00, 80.00, 0.00], [1276.13, 472.46, -62.98], [252.34, 178.16, -29.40]],
-      ['Code-as-Policy', [51.67, 65.00, 13.33], [424.43, 249.88, -41.13], [271.01, 225.51, -16.79]],
-    ],
-  },
+  libero10,
   {
     benchmark: 'RoboCasa365',
     name: 'Atomic',
@@ -64,115 +65,151 @@ const suites: Group[] = [
   },
 ];
 
-// Real-world successes are counts. Keep the reported reductions alongside the rounded measurements.
+// Figure 5 reports the two measurements, with input tokens in millions.
+const arrangeHard: Result = ['Arrange Objects (Hard)', [30.00, 70.00], [18.54, 4.33], [3101.33, 1370.43]];
+
 const robots: Group[] = [
   {
-    name: '(a) Dual-Franka / Policy Orchestration',
+    name: 'YAM',
     results: [
-      ['Object Clearing', [3, 3], [7.26, 1.50, -79.34], [1504.00, 674.33, -55.16]],
-      ['Assisted Manipulation', [1, 2], [0.84, 0.39, -53.57], [265.00, 245.00, -7.55]],
-      ['Full Task', [2, 2], [11.14, 2.17, -80.52], [1906.00, 966.50, -49.29]],
+      // Both methods succeeded in 3/3 trials. Use the reported reductions before rounding.
+      ['Sort Bottles', [100.00, 100.00], [10.85, 3.65, -66.35], [1523.17, 796.06, -47.74]],
     ],
   },
   {
-    name: '(b) Dual-Franka / Agent-as-Policy',
+    name: 'AGIBOT G2',
     results: [
-      ['6-Object Arrangement', [3, 3], [9.46, 2.12, -77.59], [1989.33, 710.00, -64.31]],
-      ['12-Object Arrangement', [1, 3], [20.12, 4.29, -78.68], [4904.00, 1211.67, -75.29]],
+      ['Organize Tabletop', [40.00, 50.00], [8.87, 3.76], [3242.32, 1371.83]],
     ],
   },
   {
-    name: '(c) YAM / Policy Orchestration',
+    name: 'Dual-Franka',
     results: [
-      ['Bottle Sorting', [3, 3], [10.85, 3.65, -66.35], [1523.17, 796.06, -47.74]],
-    ],
-  },
-  {
-    name: '(d) AGIBOT G2 / Agent-as-Policy',
-    results: [
-      ['Tabletop Tidying', [2, 3], [2.21, 0.87, -60.70], [1181.50, 802.00, -32.12]],
+      ['Clear Workspace (Easy)', [70.00, 80.00], [7.55, 1.59], [1336.86, 624.63]],
+      ['Clear Workspace (Hard)', [30.00, 30.00], [11.14, 2.19], [1906.00, 848.67]],
+      ['Arrange Objects (Easy)', [80.00, 100.00], [10.17, 2.20], [1667.50, 662.00]],
+      arrangeHard,
     ],
   },
 ];
 
 const views = [
-  { id: 'figure-5', title: 'Real world', trials: 3, label: 'Task', unit: 'M', groups: robots },
-  { id: 'table-1', title: 'Simulation', group: 'Suite', label: 'Paradigm', unit: 'k', groups: suites },
+  {
+    id: 'table-1', title: 'Simulation',
+    summary: libero10,
+    group: 'Suite', label: 'Paradigm', unit: 'k', groups: suites,
+  },
+  {
+    id: 'figure-5', title: 'Real World',
+    summary: { name: arrangeHard[0], results: [arrangeHard] },
+    group: 'Platform', label: 'Task', unit: 'M', groups: robots,
+  },
 ];
 
-function comparisonCells([full, skim, reported]: Comparison, metric: number, trials?: number) {
+function metricChange([full, skim, reported]: Comparison, success: boolean) {
+  return reported ?? (success ? skim - full : (skim - full) / full * 100);
+}
+
+function comparisonCells(values: Comparison, metric: number) {
+  const [full, skim] = values;
   const success = metric === 0;
-  const counts = success && trials !== undefined;
-  const change = reported ?? (success ? skim - full : (skim - full) / full * 100);
-  const gain = success ? change : -change;
+  const change = metricChange(values, success);
+  const gain = success ? skim - full : full - skim;
+  const tie = gain === 0 ? ' is-tie' : '';
   const sign = change < 0 ? '−' : '+';
   const delta = change === 0 ? '' : `${sign}${Math.abs(change).toFixed(2)}${success ? ' pp' : '%'}`;
-  const value = (n: number, best: boolean) => {
-    const text = counts ? `${n}/${trials}` : n.toFixed(2);
-    return best ? `<strong>${text}</strong>` : text;
-  };
-  const annotation = counts ? '' : `<span class="result-change${gain < 0 ? ' is-worse' : ''}">${delta}</span>`;
+  const value = (n: number, best: boolean) => best ? `<strong>${n.toFixed(2)}</strong>` : n.toFixed(2);
   return [
-    `<td>${value(full, gain <= 0)}</td>`,
-    `<td class="result-skim">${value(skim, gain >= 0)}${annotation}</td>`,
+    `<td class="result-full${tie}">${value(full, gain < 0)}</td>`,
+    `<td class="result-skim${gain > 0 ? ' is-win' : tie}">${value(skim, gain > 0)}<span class="result-change${gain < 0 ? ' is-worse' : ''}">${delta}</span></td>`,
   ];
 }
 
-function resultTable({ id, group, label, unit, groups, trials }: typeof views[number], compact: boolean) {
-  const successUnit = trials ? `n/${trials}` : '%';
-  const metrics = [trials ? `Success (${successUnit}) ↑` : 'Success rate (%) ↑', `Input tokens (${unit}) ↓`, 'Latency (s) ↓'];
-  const columns = compact ? 5 : group ? 8 : 7;
+function resultTable({ id, group, label, unit, groups }: typeof views[number], compact: boolean) {
+  const metrics = ['Success Rate (%) ↑', `Input Tokens (${unit}) ↓`, 'Latency (s) ↓'];
   const headings = compact ? `
-    <tr><th scope="col">${label}</th><th scope="col">Method</th>
-      <th scope="col">Success<br>(${successUnit}) ↑</th><th scope="col">Tokens<br>(${unit}) ↓</th><th scope="col">Latency<br>(s) ↓</th></tr>` : `
-    <tr>${group ? `<th scope="col" rowspan="2">${group}</th>` : ''}<th scope="col" rowspan="2">${label}</th>
+    <tr><th scope="col">Method</th>
+      <th scope="col">Success Rate<br>(%) ↑</th><th scope="col">Input Tokens<br>(${unit}) ↓</th><th scope="col">Latency<br>(s) ↓</th></tr>` : `
+    <tr><th scope="col" rowspan="2">${group}</th><th scope="col" rowspan="2">${label}</th>
       ${metrics.map(metric => `<th scope="colgroup" colspan="2">${metric}</th>`).join('')}</tr>
-    <tr>${metrics.map(() => '<th scope="col">Full History</th><th scope="col" class="result-skim">SKIM-Zero</th>').join('')}</tr>`;
+    <tr>${metrics.map(() => '<th scope="col" class="result-full">Full History</th><th scope="col" class="result-skim">SKIM-Zero</th>').join('')}</tr>`;
 
   const body = groups.map(({ name, benchmark, results }, i) => {
-    const band = compact || !group ? [benchmark, name].filter(Boolean).join(' · ')
-      : benchmark !== groups[i - 1]?.benchmark ? benchmark : '';
+    const band = benchmark !== groups[i - 1]?.benchmark ? benchmark : '';
     const rows = results.map(([task, ...values], j) => {
-      const cells = values.map((pair, metric) => comparisonCells(pair, metric, trials));
+      const cells = values.map(comparisonCells);
       if (compact) {
-        return `<tr${j ? ' class="result-break"' : ''}>
-          <th scope="rowgroup" rowspan="2">${task}</th><th scope="row">Full History</th>
-          ${cells.map(pair => pair[0]).join('')}</tr>
-          <tr><th scope="row" class="result-skim">SKIM-Zero</th>${cells.map(pair => pair[1]).join('')}</tr>`;
+        return `<tbody>
+          <tr class="result-task"><th scope="rowgroup" colspan="4">${name} — ${task}</th></tr>
+          <tr><th scope="row" class="result-full">Full History</th>${cells.map(pair => pair[0]).join('')}</tr>
+          <tr><th scope="row" class="result-skim">SKIM-Zero</th>${cells.map(pair => pair[1]).join('')}</tr>
+        </tbody>`;
       }
-      return `<tr${i && !j && !band ? ' class="result-break"' : ''}>
-        ${group && !j ? `<th scope="rowgroup" rowspan="${results.length}">${name}</th>` : ''}
+      return `<tr>
+        ${j ? '' : `<th scope="rowgroup" rowspan="${results.length}">${name}</th>`}
         <th scope="row">${task}</th>${cells.flat().join('')}</tr>`;
     }).join('');
-    return `<tbody>${band ? `<tr class="result-band"><th scope="rowgroup" colspan="${columns}">${band}</th></tr>` : ''}${rows}</tbody>`;
+    const heading = band ? `<tbody class="result-band"><tr><th colspan="${compact ? 4 : 8}">${band}</th></tr></tbody>` : '';
+    return heading + (compact ? rows : `<tbody>${rows}</tbody>`);
   }).join('');
 
-  return `<table class="result-table ${compact ? 'compact' : 'wide'}" aria-labelledby="${id}-tab">
-    ${compact ? '' : `<colgroup>${group ? '<col>' : ''}<col></colgroup>${metrics.map(() => '<colgroup><col class="result-full"><col></colgroup>').join('')}`}
+  return `<table class="result-table ${compact ? 'compact' : 'wide'}" aria-labelledby="${id}-title">
+    ${compact ? '' : `<colgroup><col><col></colgroup>${metrics.map(() => '<colgroup><col class="result-full"><col></colgroup>').join('')}`}
     <thead>${headings}</thead>${body}
   </table>`;
 }
 
-export const resultsMarkup = `
-  <section class="shell section section-tint" id="results" aria-labelledby="results-title">
-    ${sectionHeading('results', 'Results', '<em>SKIM-Zero</em> vs. Full History.')}
-    <div class="results-view">
-      <div class="experiment-tabs result-tabs" role="tablist" aria-label="Results">
-        ${views.map(({ id, title }, i) => `<button id="${id}-tab" type="button" role="tab" aria-controls="${id}"
-          aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${title}</button>`).join('')}
+function metricCards({ title, summary }: typeof views[number]) {
+  const rows = summary.results;
+  function averageChange(metric: 1 | 2 | 3) {
+    const success = metric === 1;
+    const total = rows.reduce((sum, row) => sum + metricChange(row[metric], success), 0);
+    const mean = total / rows.length;
+    const sign = mean < 0 ? '−' : mean > 0 ? '+' : '';
+    return `${sign}${Math.abs(mean).toFixed(1)}${success ? ' pp' : '%'}`;
+  }
+
+  return `<div class="result-summary">
+    <h3>${title} <span>${summary.name}</span></h3>
+    <dl class="evaluation-metrics">
+      <div><dt>Success Rate</dt><dd>${averageChange(1)}</dd></div>
+      <div><dt>Input Tokens</dt><dd>${averageChange(2)}</dd></div>
+      <div><dt>Wall-Clock Latency</dt><dd>${averageChange(3)}</dd></div>
+    </dl>
+  </div>`;
+}
+
+export const evaluationMarkup = `
+  <header class="section-head evaluation">
+    <h2 id="experiments-title">Experiments</h2>
+    <p class="section-intro">
+      We compare <strong class="evaluation-full">Full History</strong> and <strong class="evaluation-skim">SKIM-Zero</strong> using frozen embodied agents across three paradigms.
+      In simulation, we evaluate four LIBERO-PRO suites (Object, Spatial, Goal, and LIBERO-10) and two RoboCasa365 suites (Atomic and Composite-seen).
+      We also conduct paired trials across six real-world task settings on Dual-Franka, YAM, and AGIBOT G2.
+    </p>
+  </header>
+  <section class="results-view" id="results" aria-label="Experiment results">
+    ${views.map(metricCards).join('')}
+    <details class="result-details">
+      <summary><span>Show table</span><span>Hide table</span></summary>
+      <div class="result-tabs" id="results-title" role="tablist" aria-label="Results">
+        ${views.map((view, i) => `
+          <button type="button" id="${view.id}-title" role="tab" aria-controls="${view.id}-panel" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${view.title}</button>`).join('')}
       </div>
-      ${views.map((view, i) => `<div id="${view.id}" role="tabpanel" aria-labelledby="${view.id}-tab" tabindex="0"${i ? ' hidden' : ''}>
-        ${resultTable(view, false)}${resultTable(view, true)}
+      ${views.map((view, i) => `<div role="tabpanel" id="${view.id}-panel" aria-labelledby="${view.id}-title" tabindex="0"${i ? ' hidden' : ''}>
+        <div class="result-group" id="${view.id}">${resultTable(view, false)}${resultTable(view, true)}</div>
       </div>`).join('')}
-    </div>
+    </details>
   </section>`;
 
 export function mountResults(root: HTMLElement) {
-  const tabs = views.map(({ id }) => root.querySelector<HTMLButtonElement>(`#${id}-tab`)!);
-  const panels = views.map(({ id }) => root.querySelector<HTMLElement>(`#${id}`)!);
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('#results [role="tab"]')];
+  const panels = [...root.querySelectorAll<HTMLElement>('#results [role="tabpanel"]')];
   const select = mountTabs(tabs, panels);
+
+  // Select the right view before the page opens the table for a direct link.
   return (fragment: string) => {
-    const index = fragment === 'results' ? 0 : views.findIndex(({ id }) => id === fragment);
+    const index = views.findIndex(({ id }) => fragment === id || fragment === id + '-panel' || fragment === id + '-title');
     if (index >= 0) select(index);
   };
 }

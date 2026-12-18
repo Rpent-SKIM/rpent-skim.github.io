@@ -1,35 +1,26 @@
 import './simulation-realtime.css';
 import { mountReplayAutoplay, preciseClock, reducedMotion } from './replay-media';
+import { formatReplaySummary } from './replay-log-chart';
 import casesData from '../assets/realtime/cases.json';
 
-// Same-seed episode pairs from LIBERO-PRO and RoboCasa365 in which both runs succeed. Both recordings follow one
-// shared clock (slow while a robot moves, fast-forwarded while both only think), so the two clocks always agree. The bars below grow with
-// playback: cumulative input tokens and elapsed time, each tagged with the model request it has reached (n / total).
+// Both recordings use a single linear clock. The shorter run holds its final frame.
+const replaySeconds = 10;
 type Pair = [fullHistory: number, skimZero: number];
 export type RealtimeCase = { id: string; benchmark: string; paradigm: string; label: string; instruction: string; speed: number; requests: Pair; tokens: Pair; time: Pair };
 type Request = [returnedAt: number, inputTokens: number, latency: number];
 type Side = { time: number; requests: number; tokens: number; reqs: Request[]; acts: [number, number][] };
-type Timeline = { thinking: number; motion: number; duration: number; clock: [video: number, wall: number][]; full: Side; nc: Side };
+type Timeline = { full: Side; nc: Side };
 
 export const realtimeCases = casesData as RealtimeCase[];
 const runs = [{ key: 'full', name: 'Full History', color: 'var(--full)' }, { key: 'nc', name: 'SKIM-Zero', color: 'var(--skim)' }] as const;
 
 const version = new URL(import.meta.url).searchParams.get('v');
 const asset = (id: string, file: string) => `./assets/realtime/${id}/${file}${version ? '?v=' + encodeURIComponent(version) : ''}`;
-export const cut = ([full, skim]: Pair) => (1 - skim / full) * 100;
-export const percent = (value: number) => `−${value.toFixed(1)}%`;
-const tokens = (n: number) => n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1e3)}k`;
+const tokens = (n: number) => n === 0 ? '0' : n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1e3)}k`;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
-const meters = [
-  { key: 'tokens', label: 'Input tokens', total: (c: RealtimeCase) => c.tokens },
-  { key: 'time', label: 'Wall-clock time', total: (c: RealtimeCase) => c.time },
-] as const;
 
 export const realtimePanelMarkup = `
     <div class="realtime-stage">
-      <h3 class="robot-title"><span data-benchmark></span> <span data-task></span></h3>
-      <p class="realtime-instruction" data-instruction></p>
       <div class="real-replay-videos experiment-media realtime-pair">
         ${runs.map(run => `
           <figure class="replay-frame" style="--run-color:${run.color}">
@@ -39,7 +30,10 @@ export const realtimePanelMarkup = `
               <span class="recording-speed" data-speed></span>
               <span class="clip-end" hidden>✓ Done</span>
             </div>
-            <video muted playsinline preload="metadata" aria-label="${run.name} simulation recording"></video>
+            <div class="realtime-screen">
+              <canvas width="32" height="18" aria-hidden="true"></canvas>
+              <video muted playsinline preload="metadata" aria-label="${run.name} simulation recording"></video>
+            </div>
             <figcaption>
               <small>Requests</small><b data-request-now>0</b>
               <span class="robot-progress" aria-hidden="true" data-progress-bar></span>
@@ -48,38 +42,50 @@ export const realtimePanelMarkup = `
           </figure>`).join('')}
       </div>
       <div class="replay-scrub">
-        <button class="button replay-play" type="button" aria-label="播放" aria-pressed="false" disabled></button>
-        <input type="range" min="0" max="1" step="0.05" value="0" aria-label="播放进度" disabled>
-        <output data-progress>0:00.0</output>
+        <button class="button replay-play" type="button" aria-label="Play" aria-pressed="false" disabled></button>
+        <input id="simulation-time" type="range" min="0" max="${replaySeconds}" step="0.05" value="0" aria-label="Playback progress" disabled>
+        <label for="simulation-time"><output data-progress>0:00.0 / 0:00.0</output></label>
       </div>
-      <div class="realtime-meters">
-        ${meters.map(meter => `
-          <div class="realtime-meter" data-meter="${meter.key}">
-            <p><span>${meter.label}</span><b data-cut></b></p>
-            ${runs.map(run => `
-              <div class="realtime-bar" style="--run-color:${run.color}">
-                <span>${run.name}</span>
-                <div class="realtime-track"><i data-bar></i></div>
-                <output data-value>0</output>
-                <small data-request></small>
-              </div>`).join('')}
+      <div class="realtime-meter">
+        <div class="realtime-heading">
+          <strong>Input tokens</strong>
+          <span data-final hidden></span>
+        </div>
+        ${runs.map(run => `
+          <div class="realtime-bar" style="--run-color:${run.color}">
+            <span>${run.name}</span>
+            <div class="realtime-track"><i data-bar></i></div>
+            <output data-value>0</output>
           </div>`).join('')}
       </div>
-      <p class="replay-note realtime-note">Same task and seed; both runs succeed. Both recordings follow one shared clock, slowed while a robot moves and fast-forwarded while both runs only think (the ▸▸ pill shows the current speed; the pill beside it shows whether that robot is thinking or acting), so the two clocks always match. Each bar grows with playback; its full width is the Full History total. The tag beside each value names the model request it has reached: tokens are counted once a request returns, and time belongs to the request in progress.</p>
     </div>`;
 
 export function mountRealtime(host: HTMLElement) {
   const videos = [...host.querySelectorAll<HTMLVideoElement>('.realtime-pair video')];
   const figures = [...host.querySelectorAll<HTMLElement>('.realtime-pair figure')];
+  // Sample the existing video at timeupdate cadence. The poster fills the edges before playback.
+  const backdrops = figures.map((figure, i) => {
+    const canvas = figure.querySelector('canvas')!;
+    const context = canvas.getContext('2d');
+    const video = videos[i];
+    video.addEventListener('timeupdate', () => {
+      if (!reducedMotion.matches && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        context?.drawImage(video, 0, 0, canvas.width, canvas.height);
+      }
+    });
+    return (poster: string) => {
+      context?.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.backgroundImage = `url("${poster}")`;
+    };
+  });
   const play = host.querySelector<HTMLButtonElement>('.replay-play')!;
   const range = host.querySelector<HTMLInputElement>('.replay-scrub input')!;
   const progress = host.querySelector<HTMLOutputElement>('[data-progress]')!;
-  const instruction = host.querySelector<HTMLElement>('[data-instruction]')!;
   const speeds = [...host.querySelectorAll<HTMLElement>('[data-speed]')];
   const states = [...host.querySelectorAll<HTMLElement>('[data-state]')];
-  const benchmark = host.querySelector<HTMLElement>('[data-benchmark]')!;
-  const task = host.querySelector<HTMLElement>('[data-task]')!;
-  const meterRows = meters.map(meter => host.querySelector<HTMLElement>(`[data-meter="${meter.key}"]`)!);
+  const bars = host.querySelectorAll<HTMLElement>('[data-bar]');
+  const values = host.querySelectorAll<HTMLOutputElement>('[data-value]');
+  const finalDelta = host.querySelector<HTMLElement>('[data-final]')!;
   const timelines = new Map<string, Promise<Timeline>>();
   let current: RealtimeCase | undefined;
   let data: Timeline | undefined;
@@ -98,17 +104,22 @@ export function mountRealtime(host: HTMLElement) {
     return timelines.get(id)!;
   };
 
+  function renderTokens(counts: Pair, total: number) {
+    counts.forEach((count, i) => {
+      bars[i].style.width = `${Math.min(100, count / total * 100)}%`;
+      values[i].value = tokens(count);
+    });
+  }
+
   function render() {
     range.value = String(time);
-    progress.value = `${preciseClock(time)} / ${preciseClock(data?.duration ?? 0)}`;
+    progress.value = `${preciseClock(time)} / ${preciseClock(replaySeconds)}`;
     play.setAttribute('aria-pressed', String(playing));
-    play.setAttribute('aria-label', playing ? '暂停' : data && time >= data.duration - .05 ? '重新播放' : '播放');
+    play.setAttribute('aria-label', playing ? 'Pause' : time >= replaySeconds ? 'Replay' : 'Play');
     if (!data) return;
-    const map = data.clock;
-    let k = 1;
-    while (k < map.length - 1 && map[k][0] < time) k++;
-    const [v0, t0] = map[k - 1], [v1, t1] = map[k];
-    const wall = (time >= v1 ? t1 : t0 + (t1 - t0) * (v1 > v0 ? (time - v0) / (v1 - v0) : 1)) + .001;
+    const finish = Math.max(data.full.time, data.nc.time);
+    const wall = time / replaySeconds * finish;
+    finalDelta.hidden = time < replaySeconds;
     const sides = runs.map(run => data![run.key]);
     const now = sides.map(side => {
       // Once a run is done, show its logged totals (the last request can return a moment after the task ends).
@@ -117,8 +128,6 @@ export function mountRealtime(host: HTMLElement) {
       return { tokens: returned.reduce((sum, r) => sum + r[1], 0), time: wall, requests: returned.length };
     });
     const acting = sides.map(side => wall < side.time && side.acts.some(([a, b]) => wall >= a && wall <= b));
-    // The clock is shared: it slows to the motion speed while either robot moves.
-    const speed = acting.some(Boolean) ? data.motion : data.thinking;
     sides.forEach((side, i) => {
       const done = wall >= side.time;
       // Top right: what this robot is doing now (thinking = waiting on a model request, acting = executing),
@@ -126,7 +135,6 @@ export function mountRealtime(host: HTMLElement) {
       states[i].textContent = acting[i] ? 'Acting' : 'Thinking';
       states[i].classList.toggle('is-acting', acting[i]);
       states[i].hidden = done;
-      speeds[i].textContent = `${speed}×`;
       speeds[i].hidden = done;
       figures[i].querySelector<HTMLElement>('.clip-end')!.hidden = !done;
       figures[i].querySelector('[data-clock]')!.textContent = clock(now[i].time);
@@ -136,30 +144,15 @@ export function mountRealtime(host: HTMLElement) {
       cells.forEach((cell, c) => cell.classList.toggle('filled', (c + 1) / cells.length <= now[i].requests / side.requests + 1e-9));
       figures[i].classList.toggle('is-done', done);
     });
-    meters.forEach((meter, m) => {
-      const full = sides[0][meter.key];
-      const bars = meterRows[m].querySelectorAll<HTMLElement>('[data-bar]');
-      const values = meterRows[m].querySelectorAll<HTMLOutputElement>('[data-value]');
-      const requests = meterRows[m].querySelectorAll<HTMLElement>('[data-request]');
-      now.forEach((value, i) => {
-        bars[i].style.width = `${Math.min(100, value[meter.key] / full * 100)}%`;
-        values[i].value = meter.key === 'tokens' ? tokens(value.tokens) : clock(value.time);
-        // Tokens count requests that have returned; time is spent on the request in progress (or the last one when done).
-        const at = meter.key === 'tokens' || value.requests === sides[i].requests ? value.requests : value.requests + 1;
-        requests[i].innerHTML = at ? `<span>Request </span>${at}/${sides[i].requests}` : '';
-        bars[i].closest('.realtime-bar')!.classList.toggle('is-done', wall >= sides[i].time);
-      });
-    });
+    renderTokens([now[0].tokens, now[1].tokens], data.full.tokens);
   }
 
   function tick() {
     if (!playing) return;
     time = videos[0].currentTime;
-    // Keep the second recording in step by nudging its rate; seek only after a large drift.
+    // Correct buffering drift without changing either recording's speed.
     const other = videos[1];
-    const drift = time - other.currentTime;
-    if (Math.abs(drift) > .5) { if (!other.seeking) other.currentTime = time; }
-    else other.playbackRate = Math.max(.9, Math.min(1.1, 1 + drift * 2));
+    if (!other.seeking && Math.abs(time - other.currentTime) > .08) other.currentTime = time;
     render();
     frame = requestAnimationFrame(tick);
   }
@@ -167,18 +160,18 @@ export function mountRealtime(host: HTMLElement) {
     generation++;
     playing = false;
     cancelAnimationFrame(frame);
-    videos.forEach(video => { video.pause(); video.playbackRate = 1; });
+    videos.forEach(video => video.pause());
   }
   function seek(position: number) {
     pause();
-    time = Math.max(0, Math.min(position, data?.duration ?? 0));
+    time = Math.max(0, Math.min(position, replaySeconds));
     videos.forEach(video => { if (video.readyState) video.currentTime = time; });
     render();
   }
   async function toggle() {
     if (playing) { seek(videos[0].currentTime); return; }
     if (!data) return;
-    seek(time >= data.duration - .05 ? 0 : time);
+    seek(time >= replaySeconds ? 0 : time);
     const mine = generation;
     playing = true;
     render();
@@ -193,23 +186,24 @@ export function mountRealtime(host: HTMLElement) {
   async function select(next: RealtimeCase, autoplay: boolean) {
     pause();
     current = next;
-    instruction.textContent = `“${next.instruction.replace(/\.$/, '')}”`;
-    benchmark.textContent = next.benchmark;
-    task.textContent = next.label;
-    meters.forEach((meter, m) => { meterRows[m].querySelector('[data-cut]')!.textContent = percent(cut(meter.total(next))); });
+    finalDelta.hidden = true;
+    finalDelta.textContent = formatReplaySummary(...next.tokens, ...next.time);
+    renderTokens([0, 0], next.tokens[0]);
     play.disabled = range.disabled = true;
     data = undefined;
     time = 0;
     render();
     videos.forEach((video, i) => {
       video.poster = asset(next.id, i ? 'nc-cover.webp' : 'cover.webp');
-      video.src = asset(next.id, runs[i].key + '.mp4');
+      backdrops[i](video.poster);
+      video.src = asset(next.id, runs[i].key + '-uniform.mp4');
     });
     const timeline = await load(next.id);
     if (current !== next) return;
     data = timeline;
-    range.max = String(timeline.duration);
+    const speed = Math.max(timeline.full.time, timeline.nc.time) / replaySeconds;
     runs.forEach((run, i) => {
+      speeds[i].textContent = `${speed.toFixed(1)}×`;
       const cells = Math.min(timeline[run.key].requests, 40);
       figures[i].querySelector('[data-progress-bar]')!.innerHTML = '<i></i>'.repeat(cells);
     });
@@ -223,7 +217,7 @@ export function mountRealtime(host: HTMLElement) {
 
   play.addEventListener('click', () => { void toggle(); });
   range.addEventListener('input', () => seek(range.valueAsNumber));
-  videos[0].addEventListener('ended', () => { if (playing) { pause(); time = data?.duration ?? time; render(); } });
+  videos[0].addEventListener('ended', () => { if (playing && videos[0].ended) seek(replaySeconds); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) seek(videos[0].currentTime); });
 
   mountReplayAutoplay(host, videos, play, toggle);

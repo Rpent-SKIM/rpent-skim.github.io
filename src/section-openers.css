@@ -1,112 +1,152 @@
-/* Contents lives in the left margin, outside the opening sequence and the players. */
-.section-nav {
-  position: fixed;
-  z-index: 21;
-  top: 50%;
-  left: max(14px + env(safe-area-inset-left), (100% - 1450px) / 2);
-  transform: translateY(-50%);
-  color: var(--copy);
-  font: 400 clamp(13px, 1vw, 15px)/1.35 var(--body);
-}
-.section-nav svg { display: none; }
-.section-nav :focus-visible { outline-color: var(--lagoon); }
-#section-links > span {
-  display: block;
-  margin: 0 0 12px 15px;
-  font: 600 11px/1.5 var(--mono);
-  color: var(--copy);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-#section-links a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: clamp(28px, 4.5vh, 34px);
-  padding: 0 5px 0 15px;
-  border-left: 1px solid var(--rule);
-  color: #4a5468;
-  text-decoration: none;
-  letter-spacing: -.01em;
-}
-@media (width > 540px) {
-  #section-links .subsection { padding-left: 29px; font-size: .95em; }
-}
-#section-links a:hover,
-#section-links:has(.subsection[aria-current]) a[href="#experiments"] { color: var(--navy); font-weight: 550; }
-#section-links a[aria-current] {
-  color: var(--jade);
-  font-weight: 650;
-  border-color: currentColor;
-  box-shadow: inset 1px 0 currentColor;
-}
-#section-links a[aria-current]::before {
-  content: '';
-  position: absolute;
-  left: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 12%, transparent);
-}
-
-/* Reserve the same left column for every section, including the title and footer. */
+/* The sidebar occupies the paper margin. Below desktop width it becomes a disclosure. */
 main {
-  --nav-width: clamp(128px, 14vw, 140px);
+  --nav-width: clamp(190px, 15vw, 210px);
   --content-left: max(var(--page-inset), var(--nav-width) + env(safe-area-inset-left));
-  --content-right: max(16px, 2.3vw, env(safe-area-inset-right), 100% - var(--content-left) - 1120px);
+  --content-right: max(24px, 2.3vw, env(safe-area-inset-right), 100% - var(--content-left) - 1120px);
 }
 #paper, .paper-section, #app > .shell {
   padding-inline: var(--content-left) var(--content-right);
 }
+
+#app > :is(#overview, #method, #experiments, #citation) {
+  --section-space: clamp(40px, 5vw, 60px);
+}
+#app .experiment-group-title {
+  scroll-margin-top: calc(var(--bar-height, 0px) + 24px);
+}
+#app .experiment-analysis { margin: 0 0 clamp(20px, 2vw, 26px); }
+#app .experiment-analysis, #app .citation p {
+  font: 400 1rem/1.62 var(--body);
+  color: var(--copy);
+  text-wrap: pretty;
+}
+#app .experiment-analysis strong { color: var(--ink); font-weight: 640; }
+#app .experiment-workspace { margin-bottom: var(--section-space); }
+
+/* Keep headings, figures, tables and replays on the same content edges. */
+@media (min-width: 760px) {
+  #app > :is(#overview, #method, #experiments, #citation) > * {
+    max-width: min(94%, 960px);
+    margin-inline: auto;
+  }
+}
+
 #paper .wrap { padding-inline: 0; container-type: inline-size; }
 #paper .h-main { font-size: clamp(23px, 7.1cqw, 72px); }
 
-@media (max-height: 420px) {
-  #section-links {
-    max-height: calc(100dvh - 16px);
-    overflow-y: auto;
-    padding: 8px;
-    margin-left: -8px;
-  }
-  #section-links > span { display: none; }
+.section-nav {
+  --row: clamp(52px, 6.6vh, 60px);
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: calc(env(safe-area-inset-left) + clamp(12px, (var(--content-left) - var(--nav-width)) / 5, 36px));
+  width: calc(var(--nav-width) - 44px);
+  transform: translateY(-50%);
+  color: var(--navy);
+  font: 450 clamp(16px, 1.15vw, 17px)/1.4 var(--body);
+  letter-spacing: -.02em;
 }
+.section-nav :focus-visible { outline-color: var(--lagoon); }
+.section-nav a { display: flex; align-items: center; text-decoration: none; }
+.section-brand {
+  gap: 12px;
+  font-family: var(--display);
+  color: var(--navy);
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+.section-brand svg { --logo-bars: var(--jade); --logo-key: var(--skim); width: 20px; }
+.section-toggle { display: none; }
+#section-links {
+  position: relative;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+#section-links a {
+  height: var(--row);
+  padding-left: 32px;
+  color: var(--muted);
+  transition: color .18s ease;
+}
+#section-links a:hover { color: var(--navy); }
+#section-links a[aria-current] { color: var(--ocean); font-weight: 600; }
+#section-links::before {
+  content: '';
+  position: absolute;
+  top: calc(14px + var(--row) / 2 - 1px);
+  left: 0;
+  width: 20px;
+  height: 2px;
+  background: var(--lagoon);
+  pointer-events: none;
+  transform: translateY(calc(var(--current-row, 0) * var(--row)));
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .16s;
+}
+.section-brand[aria-current] ~ #section-links::before { opacity: 0; }
 
-@media (max-width: 540px) {
+@media (max-width: 900px), (max-height: 480px) {
   main {
-    --nav-width: 46px;
-    --content-right: max(10px, env(safe-area-inset-right));
+    --content-left: var(--page-inset);
+    --content-right: var(--page-inset);
+    --bar-height: calc(56px + env(safe-area-inset-top));
   }
-  .section-nav { left: max(5px, env(safe-area-inset-left)); }
-  #section-links > span { display: none; }
-  #section-links a {
-    width: 36px;
-    min-height: clamp(36px, 7dvh, 44px);
-    justify-content: center;
+  .section-nav:not([hidden]) {
+    --row: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inset: 0 0 auto;
+    width: auto;
+    height: var(--bar-height);
+    padding: env(safe-area-inset-top) var(--page-inset) 0;
+    transform: none;
+    background: var(--sheet);
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-brand { min-height: 44px; gap: 9px; font-size: 20px; }
+  .section-brand svg { width: 16px; }
+  .section-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
     padding: 0;
+    border: none;
+    background: none;
+    font-size: 15px;
+    font-weight: 550;
+    cursor: pointer;
   }
-  #section-links a[aria-current]::before { left: -3px; width: 5px; height: 5px; }
-  #section-links a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #section-links svg {
-    display: block;
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .section-toggle svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; }
+  .section-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .section-toggle[aria-expanded="false"] + #section-links { display: none; }
+  #section-links {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--bar-height));
+    margin: 0;
+    padding: 14px var(--page-inset);
+    background: var(--sheet);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 12px 24px rgba(20, 27, 38, .07);
+    overflow-y: auto;
   }
-  #section-links a[aria-current] svg { stroke-width: 2.3; }
+  #section-links::before { left: var(--page-inset); }
+  #paper .wrap { padding-top: calc(var(--bar-height) + 28px); }
+  #overview, #app > .section { scroll-margin-top: var(--bar-height); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #section-links::before, #section-links a { transition: none; }
 }
 
 /* Keep chapter headings on the same left edge as their content. */
 body #app .section-head { margin-bottom: clamp(22px, 2.9vw, 32px); }
 body #app .section-head p.eyebrow {
   margin: 0 0 clamp(8px, 1.25vw, 12px);
-  color: #173b64;
-  font: 600 clamp(11px, 1.1vw, 13px)/1.3 var(--mono);
+  color: var(--ocean);
+  font: 600 clamp(11px, 1.1vw, 13px)/1.3 var(--body);
   letter-spacing: .15em;
 }
 body #app .section-head .eyebrow::before { content: none; }
@@ -126,10 +166,6 @@ body #app .section-head h2 em {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-body #app :is(#experiments, #results) .section-head h2 em {
-  background: none;
-  color: var(--skim);
 }
 body #app .section-head p.section-intro {
   max-width: 69ch;

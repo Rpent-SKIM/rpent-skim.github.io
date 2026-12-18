@@ -1,4 +1,4 @@
-import { lastPoint, logMetrics, replayMethods, type LogMetric, type LogPoint } from './replay-log-chart';
+import { formatReplayDelta, formatReplaySummary, lastPoint, logMetrics, replayMethods, type LogMetric, type LogPoint } from './replay-log-chart';
 
 type Run = { color: string; cuts: readonly number[]; points: LogPoint[] };
 type ProgressUnit = 'Bottles' | 'Items' | 'Objects' | 'Steps' | 'Placed';
@@ -28,12 +28,15 @@ export function mountRobotLogChart(host: HTMLElement, runs: Run[], unit: Progres
   const stages = Math.max(...runs.map(run => run.cuts.length));
   // Start at (0, 0). The first completed milestone includes all setup requests.
   const series = runs.map(({ cuts, points }) => cuts.map(end => lastPoint(points, end)));
+  // The last real-robot milestone includes the full camera time, including any return home.
+  const [fullSeconds, skimSeconds] = runs.map(run => run.cuts.at(-1)!);
   const panelId = host.closest('.experiment-panel')!.id;
   host.innerHTML = `
     <div class="robot-plot-head">
-      <div role="group" aria-label="Chart metric">
-        ${Object.entries(logMetrics).map(([key, label]) => `<button type="button" data-log-metric="${key}" aria-pressed="${key === 'input'}">${label}</button>`).join('')}
-      </div>
+      ${simulation ? `
+        <div role="group" aria-label="Chart metric">
+          ${Object.entries(logMetrics).map(([key, label]) => `<button type="button" data-log-metric="${key}" aria-pressed="${key === 'input'}">${label}</button>`).join('')}
+        </div>` : `<strong>${logMetrics.input}</strong>`}
       <span data-difference hidden></span>
     </div>
     <svg role="img"></svg>
@@ -71,21 +74,15 @@ export function mountRobotLogChart(host: HTMLElement, runs: Run[], unit: Progres
       markup += label(x(i), bottom + 18, String(i));
     }
 
-    // Compare at the last milestone both runs have reached, even if one finishes earlier.
+    // Keep the shared progress marker while waiting for both robots to finish.
     const common = Math.min(...progress);
     const [full, skim] = values.map(row => row[common]);
-    difference.hidden = common === 0 || full === 0;
-    if (difference.hidden) {
-      difference.textContent = '';
-    } else {
-      const change = Math.round(1000 * (skim / full - 1)) / 10;
-      const at = unit === 'Steps' ? `step ${common}` : unit === 'Placed' ? `${common} placed`
-        : `${common}/${stages} ${unit.toLowerCase()}`;
-      difference.innerHTML = `<strong>${change > 0 ? '+' : ''}${change.toFixed(1)}%</strong> at ${at}`;
-      difference.style.color = change < 0 ? 'var(--signal)' : 'var(--ink)';
-      if (!simulation) {
-        markup += `<path d="M${x(common)} ${y(full)}V${y(skim)}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
-      }
+    difference.hidden = full === 0 || (!simulation && common < stages);
+    difference.textContent = difference.hidden ? '' : simulation
+      ? `${formatReplayDelta(full, skim)} at step ${common}`
+      : formatReplaySummary(full, skim, fullSeconds, skimSeconds);
+    if (!simulation && full > 0) {
+      markup += `<path d="M${x(common)} ${y(full)}V${y(skim)}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
     }
 
     const ends = values.map((row, i) => {
@@ -98,7 +95,7 @@ export function mountRobotLogChart(host: HTMLElement, runs: Run[], unit: Progres
         <path d="${path}V${bottom}H${left}Z" fill="url(#${wash})"/>
         <path d="${path}" stroke="${color}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
       if (common && common < end) markup += `<circle cx="${x(common)}" cy="${y(row[common])}" r="3" fill="var(--tile)" stroke="${color}" stroke-width="2"/>`;
-      const labelWidth = i === 0 ? (small ? 120 : 144) : 102;
+      const labelWidth = small ? 120 : 144;
       const alignRight = points[end].x > right - labelWidth;
       return { ...points[end], text: `${replayMethods[i].name}  ${format(row[end])}`, color, labelWidth, alignRight };
     });
@@ -112,7 +109,8 @@ export function mountRobotLogChart(host: HTMLElement, runs: Run[], unit: Progres
         const start = Math.max(0, Math.floor((p.x - p.labelWidth - left) * stages / (right - left)));
         return Math.min(bottom - 5, y(values[i][start]) + 18);
       }
-      if (p.alignRight && p.y + 30 < bottom) return p.y + 27;
+      // On narrow charts the label spans more of the rising curve.
+      if (p.alignRight && p.y + 20 < bottom) return Math.min(p.y + (small ? 36 : 27), bottom - 4);
       return p.y + 20 < bottom ? p.y + 17 : other - 11;
     });
     const lower = ends[1].y >= ends[0].y ? 1 : 0;

@@ -1,33 +1,112 @@
-:where(#app) .realtime-workspace, :where(#app) .realtime-panel { font-variant-numeric: tabular-nums; }
-
-/* Benchmark, paradigm and task drop-downs replace the row of tabs. */
-:where(#app) .simulation-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr); gap: clamp(6px, 1.6cqw, 16px); margin-bottom: 20px; }
-:where(#app) .simulation-picker label { display: grid; gap: 5px; min-width: 0; }
-:where(#app) .simulation-picker span { color: var(--muted); font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-:where(#app) .simulation-picker select {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 36px 8px 12px;
-  appearance: none;
-  color: var(--ink);
-  background: var(--tile) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23516876' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border: 1px solid var(--line-strong);
-  border-radius: 9px;
-  font: 600 15px/1.3 var(--display);
-  letter-spacing: -.015em;
-  text-overflow: ellipsis;
-  cursor: pointer;
+:where(#app) .experiment-workspace {
+  --sim-accent: var(--signal);
+  --sim-muted: var(--muted);
+  --sim-fill: var(--deep);
 }
-:where(#app) .simulation-picker select:hover, :where(#app) .simulation-picker select:focus-visible { border-color: var(--signal); }
-:where(#app) .simulation-picker select:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
-:where(#app) .realtime-note { margin-top: 10px; }
 
-/* Recordings reuse the real-robot video layout (.real-replay-videos): pills on the image, white info bar below. */
-:where(#app) .realtime-stage .robot-title { margin-bottom: 4px; }
-:where(#app) .realtime-instruction { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 1.45; }
-:where(#app) .realtime-pair { max-width: 860px; margin-inline: auto; }
-/* Simulation frames are square: show the whole frame, not the real-robot 16:9 crop. */
-:where(#app) .realtime-pair video { aspect-ratio: 1; object-fit: contain; }
+.simulation-picker { display: flex; flex-wrap: wrap; gap: 12px; }
+.simulation-options {
+  display: flex;
+  flex: auto;
+  max-width: 100%;
+  padding: 5px;
+  gap: 4px;
+  background: var(--sim-fill);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.simulation-options button {
+  flex-grow: 1;
+  min-height: 36px;
+  padding: 7px clamp(10px, 1.2cqw, 14px);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sim-muted);
+  font: 520 clamp(14px, 1.95cqw, 16px)/1.35 var(--body);
+  letter-spacing: -.012em;
+}
+.simulation-options button:hover { color: var(--ink); }
+.simulation-options button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--tile);
+  box-shadow: 0 1px 4px rgba(20, 27, 38, .08);
+}
+[data-simulation="paradigm"] button[aria-pressed="true"] {
+  color: var(--ocean);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--selected-line);
+}
+
+#simulation-instruction {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 4px 0 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  font: 500 clamp(16px, 2.15cqw, 18px)/1.45 var(--body);
+}
+#simulation-instruction::first-letter { text-transform: uppercase; }
+.simulation-options button:focus-visible {
+  outline: 2px solid var(--sim-accent);
+  outline-offset: 2px;
+}
+
+.realtime-stage { margin-top: 16px; }
+.realtime-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  font-size: clamp(14px, 1.9cqw, 16px);
+  line-height: 1.4;
+  color: var(--sim-muted);
+}
+.realtime-bar {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr) 4.1em;
+  color: var(--signal);
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  white-space: nowrap;
+}
+.realtime-bar + .realtime-bar { color: var(--skim); font-weight: 550; }
+.realtime-track { height: 12px; border-radius: 6px; background: var(--sim-fill); }
+.realtime-track i { display: block; height: 100%; border-radius: inherit; background: var(--run-color); }
+.realtime-bar output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 550; }
+
+.realtime-stage .replay-scrub input { cursor: pointer; }
+@container (max-width: 540px) {
+  .simulation-options { width: 100%; }
+  .simulation-options button { flex: 1; min-width: 0; padding-inline: 2px; text-wrap: balance; }
+  [data-simulation="paradigm"] button:first-child { flex: 1.15; }
+  [data-simulation="paradigm"] button { font-size: clamp(11px, 3.5cqw, 14px); }
+}
+@media (pointer: coarse) {
+  .simulation-options button, .realtime-stage .replay-scrub input { min-height: 44px; }
+}
+
+/* Fill only the side gutters behind the full square recording. */
+.realtime-screen {
+  position: relative;
+  overflow: hidden;
+  background: var(--sim-fill);
+}
+.realtime-screen canvas {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  background-size: 100% 100%;
+  filter: blur(clamp(6px, 1.8cqw, 18px)) saturate(.7) brightness(.9);
+  pointer-events: none;
+}
+:where(#app) .realtime-pair video {
+  position: relative;
+  object-fit: contain;
+  object-position: center;
+}
 :where(#app) .realtime-pair .robot-flags, :where(#app) .realtime-pair figcaption { z-index: 1; }
 /* State pill (Thinking / Acting) sits with the speed pill on the right; acting is filled with the run colour. */
 :where(#app) .realtime-pair .realtime-state { margin-left: auto; color: var(--muted); }
@@ -36,33 +115,22 @@
 :where(#app) .realtime-pair .realtime-state.is-acting::before { background: currentColor; animation: none; }
 :where(#app) .realtime-pair .clip-end { margin-left: auto; }
 @container (max-width: 465px) {
-  :where(#app) .realtime-pair .realtime-state.is-acting { padding: 1px 5px; border-radius: 20px; }
+  :where(#app) .realtime-pair .realtime-state.is-acting { padding-inline: 5px; border-radius: 20px; }
 }
 @keyframes realtime-think { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { :where(#app) .realtime-pair .realtime-state::before { animation: none; } }
-:where(#app) .realtime-bar.is-done output::after { content: ' ✓'; }
-:where(#app) .realtime-stage .replay-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
-:where(#app) .realtime-stage .replay-scrub output { font: 500 13.5px/1.4 var(--mono); }
-
-/* Cumulative usage grows with playback. Each bar's full width is the Full History total. */
-:where(#app) .realtime-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2.4cqw, 28px); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--tile); }
-:where(#app) .realtime-meter { display: grid; gap: 8px; min-width: 0; }
-:where(#app) .realtime-meter p { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 2px; font: 600 15px/1.3 var(--display); }
-:where(#app) .realtime-meter p b { color: var(--skim); font: 650 clamp(20px, 3cqw, 28px)/1 var(--headline); letter-spacing: -.03em; }
-:where(#app) .realtime-bar { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 3.6em 7.6em; align-items: center; gap: 8px; font-size: 13.5px; }
-:where(#app) .realtime-bar span { color: var(--run-color); font-weight: 600; }
-:where(#app) .realtime-track { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--full) 12%, var(--tile)); overflow: hidden; }
-:where(#app) .realtime-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--run-color); }
-:where(#app) .realtime-bar output { text-align: right; color: var(--run-color); font: 600 13.5px/1 var(--mono); white-space: nowrap; }
-:where(#app) .realtime-bar small { padding: 3px 7px; border-radius: 20px; background: color-mix(in srgb, var(--run-color) 10%, var(--tile)); color: var(--run-color); font: 500 11.5px/1.2 var(--mono); text-align: center; white-space: nowrap; }
-:where(#app) .realtime-bar small:empty { visibility: hidden; }
-:where(#app) .realtime-bar small span { color: inherit; font-weight: inherit; }
-
-@container (max-width: 640px) {
-  :where(#app) .simulation-picker { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  :where(#app) .simulation-picker label:last-child { grid-column: 1 / -1; }
-  :where(#app) .realtime-meters { grid-template-columns: 1fr; }
-  :where(#app) .realtime-bar { grid-template-columns: 6.4em minmax(0, 1fr) 3.4em 3.8em; gap: 6px; }
-  :where(#app) .realtime-bar small { padding: 3px 4px; }
-  :where(#app) .realtime-bar small span { display: none; }
+@container (max-width: 380px) {
+  /* Use the right gutter for speed so the header stays one line tall. */
+  .realtime-pair .recording-speed {
+    position: absolute;
+    right: 0;
+    top: calc(50% - 1em);
+    z-index: 1;
+    width: 21.875%;
+    padding-block: 2px;
+    background: color-mix(in srgb, var(--tile) 94%, transparent);
+    border-radius: 4px 0 0 4px;
+    font-size: 10px;
+    text-align: center;
+  }
 }
