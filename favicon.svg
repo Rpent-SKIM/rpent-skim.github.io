@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>SKIM</title>
+  <g fill="#52677a">
+    <rect id="bar" x="5" y=".2" width="15" height="2.8" rx=".4"/>
+    <use href="#bar" y="3.6"/>
+    <use href="#bar" y="7.2"/>
+    <use href="#bar" y="10.8"/>
+    <use href="#bar" y="18"/>
+    <use href="#bar" y="21.6"/>
+    <use href="#bar" y="25.2"/>
+    <use href="#bar" y="28.8"/>
+  </g>
+  <rect x="12" y="14.4" width="15" height="3.2" rx=".4" fill="#f0d9a8"/>
+</svg>
