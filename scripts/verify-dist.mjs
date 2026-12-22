@@ -235,9 +235,15 @@ assert.match(script, /class="wordmark" href="#top"/);
 assert.doesNotMatch(script, /content-nav|motion-toggle|Pause motion/);
 const resources = html.match(/<div class="links"[^>]*>[\s\S]*?<\/div>/)?.[0];
 assert.ok(resources, 'Missing paper resources');
-assert.doesNotMatch(resources, /href=|At a Glance/);
+assert.doesNotMatch(resources, /At a Glance/);
+const resourceLabel = markup => {
+  assert.match(markup, /<svg aria-hidden="true"/);
+  return markup.replace(/<[^>]+>/g, '').trim();
+};
+assert.deepEqual([...resources.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+  .map(([, href, markup]) => [href, resourceLabel(markup)]), [['#overview-video', 'Video'], ['#citation', 'BibTeX']]);
 assert.deepEqual([...resources.matchAll(/<button\b[^>]*disabled[^>]*>([\s\S]*?)<\/button>/g)]
-  .map(match => match[1].replace(/<[^>]+>/g, '').trim()),
+  .map(match => resourceLabel(match[1])),
   ['Paper Coming Soon', 'Code Coming Soon', 'Bilibili', 'YouTube']);
 const contents = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0];
 assert.ok(contents, 'Missing section navigation');

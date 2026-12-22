@@ -181,16 +181,27 @@ strong.author-name { font-weight: 600; }
 .author-notes { margin: 9px auto 0; gap: 4px 18px; font-size: 12px; }
 .author-notes sup { font-size: .86em; }
 
-.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.links {
+  display: grid; grid-template-columns: repeat(2, max-content) repeat(4, minmax(0, 132px));
+  justify-content: center; gap: 12px; margin-top: 30px;
+}
 .links .resource {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: 99px;
   font: 550 14px/1.2 var(--body); letter-spacing: -.012em; white-space: nowrap;
   color: var(--copy); background: white; opacity: 1; cursor: default;
 }
+.links a.resource { text-decoration: none; cursor: pointer; }
+.links a.resource:hover { border-color: var(--lagoon); }
 .links svg { display: block; flex: none; width: 18px; height: 18px; color: var(--ocean); }
 .links small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
 
+@container (664px < width <= 960px) {
+  .links { gap: 8px; }
+  .links .resource { padding-inline: 8px; gap: 6px; }
+  .links .resource span { display: grid; gap: 2px; text-align: left; }
+  .links small { margin: 0; font-size: 11px; line-height: 1.05; }
+}
 @container (max-width: 780px) {
   .authors { font-size: clamp(14px, 2.12cqw, 16px); }
   .author-line { column-gap: clamp(10px, 1.6cqw, 13px); }
@@ -203,7 +214,7 @@ strong.author-name { font-weight: 600; }
   .author-name { display: inline-block; margin-inline: 5px; }
   .affiliations { gap: 5px 15px; font-size: 13px; }
   .links {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    grid-template-columns: repeat(2, 1fr); gap: 8px;
     max-width: 408px; margin-inline: auto;
   }
   .links .resource { padding-inline: 15px; }
@@ -246,7 +257,7 @@ strong.author-name { font-weight: 600; }
   letter-spacing: -.04em;
 }
 #app #overview-title, #app #method-title { font-size: clamp(28px, 4.9vw, 36px); }
-.overview-video {
+#overview-video {
   display: block;
   width: 100%;
   height: auto;
@@ -256,7 +267,7 @@ strong.author-name { font-weight: 600; }
   border-radius: clamp(8px, 1.65vw, 16px);
   background: #fff;
   box-shadow: var(--shadow);
-  scroll-margin-top: calc(var(--bar-height, 0px) + 24px);
+  scroll-margin-top: calc(var(--bar-height, 0px) + clamp(80px, 12vw, 100px));
 }
 .hero :focus-visible { outline: 2px solid var(--ocean); outline-offset: 4px; }
 #glance, #paper-abstract { scroll-margin-top: calc(var(--bar-height, 0px) + 24px); }
@@ -445,6 +456,19 @@ strong.author-name { font-weight: 600; }
           </svg>
           <span>Code <small>Coming Soon</small></span>
         </button>
+        <a class="resource" href="#overview-video">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="10.25" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M9.5 7.5v9l7-4.5Z"/>
+          </svg>
+          <span>Video</span>
+        </a>
+        <a class="resource" href="#citation">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10.5 4v3.4C7.3 8 5.8 9.6 5.8 12h4.7v8H1.75v-6.5C1.75 8 4.7 4.8 10.5 4Zm11.75 0v3.4c-3.2.6-4.7 2.2-4.7 4.6h4.7v8H13.5v-6.5C13.5 8 16.45 4.8 22.25 4Z"/>
+          </svg>
+          <span>BibTeX</span>
+        </a>
         <button type="button" class="resource" disabled>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
             <rect x="1.8" y="6.5" width="20.4" height="14.5" rx="3.6"/>
