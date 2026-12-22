@@ -243,7 +243,7 @@ const contents = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0];
 assert.ok(contents, 'Missing section navigation');
 const targets = [...contents.matchAll(/<a\b[^>]*\bhref="#([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(targets, [
-  'paper', 'overview', 'paper-abstract', 'glance', 'method',
+  'paper', 'overview', 'method',
   'experiments', 'results', 'simulation-tasks', 'robot-tasks', 'citation',
 ]);
 assert.match(contents, /aria-expanded="false" aria-controls="section-links"/);
