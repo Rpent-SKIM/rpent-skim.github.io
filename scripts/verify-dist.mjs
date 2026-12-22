@@ -241,7 +241,7 @@ const resourceLabel = markup => {
   return markup.replace(/<[^>]+>/g, '').trim();
 };
 assert.deepEqual([...resources.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
-  .map(([, href, markup]) => [href, resourceLabel(markup)]), [['#overview-video', 'Video'], ['#citation', 'BibTeX']]);
+  .map(([, href, markup]) => [href, resourceLabel(markup)]), [['#citation', 'BibTeX']]);
 assert.deepEqual([...resources.matchAll(/<button\b[^>]*disabled[^>]*>([\s\S]*?)<\/button>/g)]
   .map(match => resourceLabel(match[1])),
   ['Paper Coming Soon', 'Code Coming Soon', 'Bilibili', 'YouTube']);
@@ -249,7 +249,7 @@ const contents = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0];
 assert.ok(contents, 'Missing section navigation');
 const targets = [...contents.matchAll(/<a\b[^>]*\bhref="#([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(targets, [
-  'paper', 'overview', 'method',
+  'paper', 'overview', 'paper-abstract', 'glance', 'method',
   'experiments', 'results', 'simulation-tasks', 'robot-tasks', 'citation',
 ]);
 assert.match(contents, /aria-expanded="false" aria-controls="section-links"/);

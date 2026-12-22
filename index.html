@@ -182,7 +182,7 @@ strong.author-name { font-weight: 600; }
 .author-notes sup { font-size: .86em; }
 
 .links {
-  display: grid; grid-template-columns: repeat(2, max-content) repeat(4, minmax(0, 132px));
+  display: grid; grid-template-columns: repeat(2, max-content) repeat(3, minmax(0, 132px));
   justify-content: center; gap: 12px; margin-top: 30px;
 }
 .links .resource {
@@ -196,7 +196,7 @@ strong.author-name { font-weight: 600; }
 .links svg { display: block; flex: none; width: 18px; height: 18px; color: var(--ocean); }
 .links small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
 
-@container (664px < width <= 960px) {
+@container (664px < width <= 840px) {
   .links { gap: 8px; }
   .links .resource { padding-inline: 8px; gap: 6px; }
   .links .resource span { display: grid; gap: 2px; text-align: left; }
@@ -214,10 +214,11 @@ strong.author-name { font-weight: 600; }
   .author-name { display: inline-block; margin-inline: 5px; }
   .affiliations { gap: 5px 15px; font-size: 13px; }
   .links {
-    grid-template-columns: repeat(2, 1fr); gap: 8px;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
     max-width: 408px; margin-inline: auto;
   }
-  .links .resource { padding-inline: 15px; }
+  .links .resource { grid-column: span 2; padding-inline: 15px; }
+  .links .resource:nth-child(-n + 2) { grid-column: span 3; }
 }
 @container (max-width: 470px) {
   #paper .wrap .h-main { font-size: 7.3cqw; }
@@ -322,7 +323,7 @@ strong.author-name { font-weight: 600; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=e9ce977b38b0">
+<link rel="stylesheet" href="./site-content/content.css?v=335d235ef50a">
 </head>
 <body>
 
@@ -380,7 +381,13 @@ strong.author-name { font-weight: 600; }
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
     </button>
     <ul id="section-links">
-      <li><a href="#overview">Overview</a></li>
+      <li>
+        <a href="#overview">Overview</a>
+        <ul>
+          <li><a href="#paper-abstract">Abstract</a></li>
+          <li><a href="#glance">At a Glance</a></li>
+        </ul>
+      </li>
       <li><a href="#method">Method</a></li>
       <li>
         <a href="#experiments">Experiments</a>
@@ -456,19 +463,6 @@ strong.author-name { font-weight: 600; }
           </svg>
           <span>Code <small>Coming Soon</small></span>
         </button>
-        <a class="resource" href="#overview-video">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="12" r="10.25" fill="none" stroke="currentColor" stroke-width="2"/>
-            <path d="M9.5 7.5v9l7-4.5Z"/>
-          </svg>
-          <span>Video</span>
-        </a>
-        <a class="resource" href="#citation">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M10.5 4v3.4C7.3 8 5.8 9.6 5.8 12h4.7v8H1.75v-6.5C1.75 8 4.7 4.8 10.5 4Zm11.75 0v3.4c-3.2.6-4.7 2.2-4.7 4.6h4.7v8H13.5v-6.5C13.5 8 16.45 4.8 22.25 4Z"/>
-          </svg>
-          <span>BibTeX</span>
-        </a>
         <button type="button" class="resource" disabled>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
             <rect x="1.8" y="6.5" width="20.4" height="14.5" rx="3.6"/>
@@ -482,6 +476,12 @@ strong.author-name { font-weight: 600; }
           </svg>
           <span>YouTube</span>
         </button>
+        <a class="resource" href="#citation">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10.5 4v3.4C7.3 8 5.8 9.6 5.8 12h4.7v8H1.75v-6.5C1.75 8 4.7 4.8 10.5 4Zm11.75 0v3.4c-3.2.6-4.7 2.2-4.7 4.6h4.7v8H13.5v-6.5C13.5 8 16.45 4.8 22.25 4Z"/>
+          </svg>
+          <span>BibTeX</span>
+        </a>
       </div>
     </div>
   </section>

@@ -86,16 +86,14 @@ main {
 }
 #section-links a:hover { color: var(--navy); }
 #section-links li:has([aria-current]) > a { color: var(--ocean); font-weight: 600; }
-#section-links > li:has([aria-current]) > a::before,
 #section-links ul a[aria-current]::before {
   content: '';
   position: absolute;
-  left: 0;
-  width: 20px;
-  height: 2px;
+  left: -1px;
+  width: 2px;
+  height: 18px;
   background: var(--lagoon);
 }
-#section-links ul a[aria-current]::before { left: -1px; width: 2px; height: 18px; }
 
 @media (max-width: 900px), (max-height: 480px) {
   main {
