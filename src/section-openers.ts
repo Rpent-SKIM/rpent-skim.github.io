@@ -18,8 +18,8 @@ export function mountSectionNavigation() {
     }
     if (inIntro) return;
 
-    // The abstract and figure share Overview. Both tables and players share Experiments.
-    const line = Math.min(116, innerHeight * .25);
+    // Follow the nearest heading below the fixed mobile bar, including nested sections.
+    const line = (toggle.offsetHeight ? nav.offsetHeight : 0) + 48;
     let active = items[0];
     for (const item of items) {
       if (item.target.getBoundingClientRect().top > line) break;
@@ -33,8 +33,6 @@ export function mountSectionNavigation() {
     current?.removeAttribute('aria-current');
     current = active.link;
     current.setAttribute('aria-current', 'location');
-    // The first link is the brand above the list.
-    nav.style.setProperty('--current-row', String(Math.max(0, items.indexOf(active) - 1)));
   }
 
   toggle.addEventListener('click', () => {

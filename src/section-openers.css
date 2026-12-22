@@ -35,7 +35,8 @@ main {
 #paper .h-main { font-size: clamp(23px, 7.1cqw, 72px); }
 
 .section-nav {
-  --row: clamp(52px, 6.6vh, 60px);
+  --row: clamp(44px, 5.8vh, 54px);
+  --sub-row: clamp(30px, 4vh, 36px);
   position: fixed;
   z-index: 21;
   top: 50%;
@@ -58,33 +59,43 @@ main {
 }
 .section-brand svg { --logo-bars: var(--jade); --logo-key: var(--skim); width: 20px; }
 .section-toggle { display: none; }
+#section-links, #section-links ul { list-style: none; padding: 0; margin: 0; }
 #section-links {
-  position: relative;
   margin-top: 24px;
   padding-top: 14px;
   border-top: 1px solid var(--rule);
 }
 #section-links a {
-  height: var(--row);
+  position: relative;
+  min-height: var(--row);
   padding-left: 32px;
   color: var(--muted);
+  font-weight: 550;
   transition: color .18s ease;
 }
+#section-links ul {
+  margin: 0 0 8px 32px;
+  border-left: 1px solid var(--line-strong);
+}
+#section-links ul a {
+  min-height: var(--sub-row);
+  padding-left: 14px;
+  font-size: 14px;
+  font-weight: 425;
+  letter-spacing: -.01em;
+}
 #section-links a:hover { color: var(--navy); }
-#section-links a[aria-current] { color: var(--ocean); font-weight: 600; }
-#section-links::before {
+#section-links li:has([aria-current]) > a { color: var(--ocean); font-weight: 600; }
+#section-links > li:has([aria-current]) > a::before,
+#section-links ul a[aria-current]::before {
   content: '';
   position: absolute;
-  top: calc(14px + var(--row) / 2 - 1px);
   left: 0;
   width: 20px;
   height: 2px;
   background: var(--lagoon);
-  pointer-events: none;
-  transform: translateY(calc(var(--current-row, 0) * var(--row)));
-  transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .16s;
 }
-.section-brand[aria-current] ~ #section-links::before { opacity: 0; }
+#section-links ul a[aria-current]::before { left: -1px; width: 2px; height: 18px; }
 
 @media (max-width: 900px), (max-height: 480px) {
   main {
@@ -94,6 +105,7 @@ main {
   }
   .section-nav:not([hidden]) {
     --row: 48px;
+    --sub-row: 44px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -133,12 +145,11 @@ main {
     box-shadow: 0 12px 24px rgba(20, 27, 38, .07);
     overflow-y: auto;
   }
-  #section-links::before { left: var(--page-inset); }
   #paper .wrap { padding-top: calc(var(--bar-height) + 28px); }
   #overview, #app > .section { scroll-margin-top: var(--bar-height); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #section-links::before, #section-links a { transition: none; }
+  #section-links a { transition: none; }
 }
 
 /* Keep chapter headings on the same left edge as their content. */

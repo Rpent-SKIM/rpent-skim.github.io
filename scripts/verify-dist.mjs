@@ -233,14 +233,25 @@ assert.doesNotMatch(script, /Play both runs|Play both from start|Play both from 
 assert.doesNotMatch(script, /task-library|stage-stacks|stage-ring|stage-viewer/);
 assert.match(script, /class="wordmark" href="#top"/);
 assert.doesNotMatch(script, /content-nav|motion-toggle|Pause motion/);
+const resources = html.match(/<div class="links"[^>]*>[\s\S]*?<\/div>/)?.[0];
+assert.ok(resources, 'Missing paper resources');
+assert.doesNotMatch(resources, /href=|At a Glance/);
+assert.deepEqual([...resources.matchAll(/<button\b[^>]*disabled[^>]*>([\s\S]*?)<\/button>/g)]
+  .map(match => match[1].replace(/<[^>]+>/g, '').trim()),
+  ['Paper Coming Soon', 'Code Coming Soon', 'Bilibili', 'YouTube']);
 const contents = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0];
 assert.ok(contents, 'Missing section navigation');
 const targets = [...contents.matchAll(/<a\b[^>]*\bhref="#([^"]+)"/g)].map(match => match[1]);
-assert.deepEqual(targets, ['paper', 'overview', 'method', 'experiments', 'citation']);
+assert.deepEqual(targets, [
+  'paper', 'overview', 'paper-abstract', 'glance', 'method',
+  'experiments', 'results', 'simulation-tasks', 'robot-tasks', 'citation',
+]);
 assert.match(contents, /aria-expanded="false" aria-controls="section-links"/);
 const overview = html.match(/<section [^>]*id="overview"[\s\S]*?<\/section>\s*<\/section>/)?.[0];
 assert.ok(overview, 'Missing Overview');
-assert.match(overview, /id="overview-video"[\s\S]*<section id="paper-abstract"[\s\S]*<h3 id="abstract-title">Abstract<\/h3>/);
+assert.match(overview, /id="overview-title"[\s\S]*<video [^>]*id="overview-video"[^>]*controls[^>]*>[\s\S]*<section id="paper-abstract"[\s\S]*<h3 id="abstract-title">Abstract<\/h3>/);
+assert.ok(overview.includes('poster="./assets/skim-poster.webp"') && existsSync('assets/skim-poster.webp'));
+assert.ok(overview.includes('src="./assets/skim.mp4"') && movieSeconds('assets/skim.mp4') > 0);
 assert.match(overview, /id="paper-abstract-text"[\s\S]*<section id="glance"[\s\S]*<h3 id="glance-title">At a Glance<\/h3>/);
 const [abstract, glance] = overview.split('<section id="glance"');
 assert.equal(abstract.match(/<p\b/g)?.length, 1);
@@ -252,7 +263,7 @@ assert.equal(glance.match(/<p>/g)?.length, 2);
 assert.match(glance, /data-figure-selection="Early"[^>]*>2 of 33<\/button>/);
 assert.match(glance, /data-figure-selection="Late"[^>]*>4 of 123<\/button>/);
 assert.doesNotMatch(overview, /<(details|summary)\b/);
-for (const id of [...targets, 'paper-abstract', 'robot-tasks', 'simulation-tasks', 'results']) {
+for (const id of targets) {
   assert.ok((html + script).includes(`id="${id}"`), `Missing navigation target #${id}`);
 }
 assert.match(script, /id="citation"/);
