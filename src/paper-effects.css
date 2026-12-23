@@ -1,0 +1,90 @@
+/* During gathering, reserve the exact space of the chapter's fading rule. */
+body #app h2 .chapter-rule {
+  position: relative;
+  pointer-events: none;
+  background: none;
+}
+#app .chapter-rule canvas {
+  position: absolute;
+  top: calc(50% - 54px);
+  left: 0;
+  width: 100%;
+  height: 108px;
+}
+
+/* Use the full heading width for the overlay. Split letters lose kerning,
+   so a word can otherwise jump to the next line mid-flip. */
+#app .part > h3 { position: relative; }
+#app .turn-type { display: inline-block; max-width: 100%; }
+#app .turn-type.rolling { color: transparent; }
+#app .turn-faces {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  pointer-events: none;
+  user-select: none;
+}
+#app .turn-word, #app .turn-letter { display: inline-block; }
+#app .turn-word { white-space: nowrap; }
+#app .turn-letter { position: relative; line-height: 1; }
+#app .turn-letter > span, #app .turn-letter::after {
+  display: block;
+  transform-origin: 50% 50% -.45em;
+  backface-visibility: hidden;
+  animation: turn-out .345s cubic-bezier(.42,0,.2,1) var(--phase) both;
+}
+#app .turn-letter::after {
+  content: attr(data-face);
+  position: absolute;
+  inset: 0;
+  animation-name: turn-in;
+}
+@keyframes turn-out {
+  0% { opacity: 1; transform: perspective(9em) rotateX(0); }
+  48% { opacity: .83; }
+  100% { opacity: 0; transform: perspective(9em) rotateX(90deg); }
+}
+@keyframes turn-in {
+  0% { opacity: 0; transform: perspective(9em) rotateX(-90deg); }
+  48% { opacity: .85; }
+  100% { opacity: 1; transform: perspective(9em) rotateX(0); }
+}
+
+/* Only soften the rest of the current paragraph, keeping its original ink. */
+#app .focus-copy > * {
+  transition: filter .2s ease, opacity .2s ease, background-color .16s ease, box-shadow .16s ease;
+}
+#app .focus-copy.has-focus > :not(.lit) { filter: blur(1.05px); opacity: .69; }
+
+#app .robot-tabs .task-slot { display: grid; grid-template-columns: minmax(0, 1fr); perspective: 840px; }
+#app .robot-tabs .task-slot button {
+  position: relative;
+  overflow: hidden;
+  transition: transform .42s cubic-bezier(.22,.68,.24,1);
+}
+#app .robot-tabs .task-slot:has(.tracking) { z-index: 1; }
+#app .robot-tabs .task-slot .tracking {
+  transform: translateY(-5px) rotateY(var(--ry)) rotateX(var(--rx)) scale(1.065);
+  transition-duration: .16s;
+}
+#app .robot-tabs .task-slot button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 69% 85% at var(--mx,50%) var(--my,50%), #e8faff42, transparent 84%),
+    repeating-linear-gradient(90deg, #eafcff28 0 1px, #0a1e4212 1px 2px, transparent 2px 3.5px),
+    linear-gradient(112deg, transparent 31%, #98a4ed17 38%, #8f91f056 43%, #7edcf582 48%, #fffff294 50%, #ade2ff5c 52%, #cab4fe58 57%, transparent 67%) var(--foil-x,50%) 50% / 220% 100% no-repeat;
+  mix-blend-mode: screen;
+  transition: opacity .24s ease;
+}
+#app .robot-tabs .task-slot button.tracking::after { opacity: .76; }
+
+@media (prefers-reduced-motion: reduce) {
+  #app .turn-type.rolling { color: inherit; }
+  #app .turn-faces { display: none; }
+  #app .focus-copy > *, #app .robot-tabs .task-slot button, #app .robot-tabs .task-slot button::after { transition: none; }
+}

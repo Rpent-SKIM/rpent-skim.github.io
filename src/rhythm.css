@@ -102,7 +102,7 @@ body #app :is(#paper-abstract-text, #glance .glance-intro p, #method .method-int
 /* ───────────────────────────────────────────────────────────────────────────
    Chapters and their parts, told apart by different kinds of element rather than boxes:
    · a chapter title runs into a long blue rule that fades out;
-   · each later part opens with a hairline across the column, a small blue bar and its title;
+   · each later part opens with a hairline across the column and its title;
    · the headline numbers stand in an open row split by thin vertical rules;
    ─────────────────────────────────────────────────────────────────────────── */
 body #app {
@@ -116,7 +116,8 @@ body #app :is(#overview-title, #method-title, #experiments-title, #citation-titl
   gap: clamp(18px, 2vw, 28px);
 }
 body #app .section-head :is(#method-title, #experiments-title) { max-width: none; }
-body #app :is(#overview-title, #method-title, #experiments-title, #citation-title)::after {
+body #app :is(#overview-title, #method-title, #experiments-title, #citation-title):not(.forming-rule)::after,
+body #app .chapter-rule {
   content: '';
   flex: 1 1 auto;
   min-width: 48px;
@@ -124,10 +125,7 @@ body #app :is(#overview-title, #method-title, #experiments-title, #citation-titl
   margin-top: .14em;
   border-radius: 1px;
   background: linear-gradient(90deg, var(--lagoon), rgba(68, 111, 163, .35) 45%, rgba(68, 111, 163, 0));
-  transform-origin: left center;
-  transition: transform 1.3s cubic-bezier(.16, 1, .3, 1) .25s;
 }
-body #app :is(.enter:not(.is-in) h2, h2.enter:not(.is-in))::after { transform: scaleX(0); }
 
 /* parts: open, separated by a hairline and space */
 body #app .part { container-type: inline-size; }
@@ -141,19 +139,6 @@ body #app #experiments .section-head + .part { margin-top: var(--lead-gap); }
 
 body #app #experiments .experiment-group-title { margin-top: 0; }
 body #app #results .result-details { margin-top: 22px; }
-body #app :is(.part > h3, .part .experiment-group-title) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-body #app :is(.part > h3, .part .experiment-group-title)::before {
-  content: '';
-  flex: none;
-  width: 5px;
-  height: .95em;
-  border-radius: 2px;
-  background: var(--lagoon);
-}
 
 /* headline numbers: an open row with thin dividers instead of tiles */
 body #app #results .evaluation-metrics { gap: 0; margin-top: 14px; }

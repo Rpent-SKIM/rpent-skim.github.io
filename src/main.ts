@@ -10,6 +10,7 @@ import { mountReadingRail } from './reading';
 import './theme.css';
 import './section-openers.css';
 import './rhythm.css';
+import { mountPaperEffects } from './paper-effects';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Missing #app root element.');
@@ -86,6 +87,7 @@ metricButtons.forEach(button => button.addEventListener('click', () => {
 
 const revealExperiment = mountExperimentPlayer(root);
 const revealResults = mountResults(root);
+mountPaperEffects(root);
 renderComparison('tokens');
 
 // The static page can receive a fragment before the interactive sections mount.
