@@ -1,6 +1,4 @@
-/* Layout preview. Nothing here applies unless the page is opened with ?preview=next. */
-
-/* ── Method: four steps driven by scrolling ── */
+/* Method: the four chapters advance as the figure stays in place. */
 .scrolly { position: relative; }
 .scrolly-pin { position: sticky; display: grid; gap: 12px; }
 .scrolly-pin > .method-film { width: var(--film-w, 100%); max-width: 100%; margin: 0 auto; }
@@ -11,7 +9,8 @@
 .scrolly-text { display: inline-block; transition: opacity .3s ease, transform .3s ease; }
 .scrolly-text.is-out { opacity: 0; transform: translateY(6px); }
 
-/* ── Contents rail: blue for what has been read, red for where you are ── */
+/* Contents rail: blue for what has been read, red for where you are. */
+#section-links { position: relative; }
 .nav-rail { position: absolute; left: 10px; top: 0; width: 2px; pointer-events: none; }
 .nav-rail::before { content: ''; position: absolute; inset: 0; border-radius: 2px; background: var(--rule); }
 .nav-rail-fill { position: absolute; left: 0; top: 0; width: 2px; border-radius: 2px; background: var(--lagoon); }
@@ -19,5 +18,4 @@
   position: absolute; left: 1px; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
   background: var(--skim); box-shadow: 0 0 0 4px color-mix(in srgb, var(--skim) 16%, transparent);
 }
-html.preview-next #section-links { position: relative; }
 @media (max-width: 900px), (max-height: 480px) { .nav-rail { display: none; } }

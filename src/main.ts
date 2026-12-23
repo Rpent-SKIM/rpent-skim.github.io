@@ -6,6 +6,7 @@ import './styles.css';
 import { createSiteMotion } from './site-motion';
 import { mountSectionNavigation } from './section-openers';
 import { mountEnterMotion } from './enter-motion';
+import { mountMethodScroll, mountReadingRail } from './reading';
 import './theme.css';
 import './section-openers.css';
 
@@ -60,6 +61,8 @@ mountSectionNavigation();
 mountMethodFigure(root);
 mountMethodFilm(root);
 mountEnterMotion(root);
+mountMethodScroll(root);
+mountReadingRail();
 
 const comparison = root.querySelector<HTMLDivElement>('#comparison')!;
 function renderComparison(metric: Metric) {
