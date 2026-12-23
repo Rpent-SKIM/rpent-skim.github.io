@@ -98,3 +98,180 @@ body #app :is(#paper-abstract-text, #glance .glance-intro p, #method .method-int
     padding-right: calc(var(--content-right) + var(--column-inset));
   }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Parts: each part of a chapter (Abstract, At a Glance, Results, Simulation, Real World)
+   sits on its own white sheet over the chapter's pale blue.
+   ─────────────────────────────────────────────────────────────────────────── */
+body #app {
+  --part-pad: clamp(22px, 3vw, 40px);
+  --part-space: clamp(20px, 2.4vw, 32px);
+}
+body #app .part {
+  container-type: inline-size;
+  padding: var(--part-pad);
+  background: var(--band-white);
+  border: 1px solid #dfe6f0;
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(20, 27, 38, .03), 0 18px 40px -24px rgba(31, 58, 102, .18);
+}
+body #app #overview-video + .part,
+body #app .part + .part,
+body #app #experiments .section-head + .part { margin-top: var(--part-space); }
+body #app #paper-abstract { margin-top: var(--lead-gap); }
+body #app #glance { margin-top: var(--part-space); }
+body #app #experiments .experiment-group-title { margin-top: 0; }
+body #app .part .experiment-analysis:last-of-type { margin-bottom: var(--lead-gap); }
+body #app #results .result-details { margin-top: 18px; }
+
+/* inside a sheet, figures and tiles sit flat */
+body #app .part .method-reader { box-shadow: none; }
+body #app .part .evaluation-metrics > div {
+  background: var(--band-tint);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* part titles carry one blue bar, like the logo's bars */
+body #app :is(.part > h3, .part .experiment-group-title, #results .result-summary h3, .scrolly-step) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+body #app :is(.part > h3, .part .experiment-group-title)::before,
+body #app .scrolly-step .scrolly-text::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: .95em;
+  border-radius: 2px;
+  background: var(--lagoon);
+}
+body #app .scrolly-step .scrolly-text { display: inline-flex; align-items: center; gap: 12px; }
+body #app #results .result-summary h3 { gap: 4px 12px; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Chapter titles run into a long rule; the rule starts with the red key bar of the logo
+   and draws itself in when the chapter arrives.
+   ─────────────────────────────────────────────────────────────────────────── */
+body #app :is(#overview-title, #method-title, #experiments-title, #citation-title) {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+}
+body #app .section-head :is(#method-title, #experiments-title) { max-width: none; }
+body #app :is(#overview-title, #method-title, #experiments-title, #citation-title)::after {
+  content: '';
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: 4px;
+  margin-top: .12em;
+  background:
+    linear-gradient(var(--skim), var(--skim)) left center / 44px 4px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left center / 100% 1px no-repeat;
+  transform-origin: left center;
+  transition: transform 1.2s cubic-bezier(.16, 1, .3, 1) .25s;
+}
+body #app :is(.enter:not(.is-in) h2, h2.enter:not(.is-in))::after { transform: scaleX(0); }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Controls: each kind of choice gets its own form.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Benchmark: a solid segmented switch */
+body #app [data-simulation="benchmark"] { background: var(--band-tint); border-color: transparent; }
+body #app [data-simulation="benchmark"] button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--ocean);
+  box-shadow: 0 2px 8px rgba(47, 85, 132, .25);
+}
+/* Paradigm: underlined tabs */
+body #app [data-simulation="paradigm"] {
+  padding: 0;
+  gap: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+body #app [data-simulation="paradigm"] button { border-radius: 0; min-height: 46px; }
+body #app [data-simulation="paradigm"] button[aria-pressed="true"] {
+  color: var(--ocean);
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--ocean);
+  font-weight: 600;
+}
+/* Real-world tasks: picture cards */
+@media (min-width: 761px) {
+  body #app .robot-tabs { gap: 12px; }
+  body #app .robot-tabs button {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--tile);
+    text-align: left;
+  }
+  body #app .robot-tabs img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 7;
+    border-radius: 0;
+    filter: saturate(.55);
+    opacity: .85;
+    transition: filter .3s, opacity .3s;
+  }
+  body #app .robot-tabs button span:first-of-type { padding: 10px 12px 11px; }
+  body #app .robot-tabs button:hover img,
+  body #app .robot-tabs button[aria-selected="true"] img { filter: none; opacity: 1; }
+  body #app .robot-tabs button[aria-selected="true"] {
+    border-color: var(--ocean);
+    box-shadow: inset 0 0 0 1px var(--ocean), 0 8px 20px -10px rgba(47, 85, 132, .45);
+    background: var(--tile);
+  }
+}
+/* Show table: an outlined pill with a turning chevron */
+body #app #results .result-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+body #app #results .result-details summary::-webkit-details-marker { display: none; }
+body #app #results .result-details summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  transition: transform .25s, margin .25s;
+}
+body #app #results .result-details[open] summary::after { transform: rotate(-135deg); margin-top: 3px; }
+body #app #results .result-details summary:hover { border-color: var(--ocean); background: var(--selected); }
+/* At a Glance stages: chips */
+body #app #method-figure .chapters { gap: 6px; }
+body #app #method-figure .chapters button {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  height: 32px;
+  padding: 0 1em;
+}
+body #app #method-figure .chapters button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--ocean);
+  border-color: var(--ocean);
+}
+
+@media (max-width: 760px) {
+  body #app { --part-pad: 18px; --part-space: 16px; }
+  body #app .part { border-radius: 16px; margin-inline: -4px; }
+}

@@ -57,6 +57,8 @@ root.insertAdjacentHTML('beforeend', `
   <footer class="shell footer"><a class="wordmark" href="#top">SKIM<span>.</span></a><a href="#top">Back to top ↑</a></footer>
 `);
 
+// The overview's abstract and figure are parts of the chapter, like the experiments' parts.
+root.querySelectorAll('#paper-abstract, #glance').forEach(part => part.classList.add('part'));
 createSiteMotion(root);
 mountSectionNavigation();
 mountMethodFigure(root);

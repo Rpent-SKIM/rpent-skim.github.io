@@ -38,6 +38,7 @@ function panelsMarkup(experiments: readonly Experiment[]) {
 }
 
 export const experimentPlayerMarkup = `
+  <section class="part" aria-labelledby="simulation-tasks">
     <h3 class="experiment-group-title" id="simulation-tasks">Simulation experiments</h3>
     <p class="experiment-analysis">
       We evaluate frozen embodied agents on LIBERO-PRO and RoboCasa365 across three paradigms: Policy Orchestration, Agent-as-Policy, and Code-as-Policy.
@@ -55,6 +56,8 @@ export const experimentPlayerMarkup = `
       </div>
       <div class="experiment-panel realtime-panel" id="simulation-realtime" role="region" aria-label="Real-time comparison" tabindex="0">${realtimePanelMarkup}</div>
     </div>
+  </section>
+  <section class="part" aria-labelledby="robot-tasks">
     <h3 class="experiment-group-title" id="robot-tasks">Real-world experiments</h3>
     <p class="experiment-analysis">
       We conduct paired real-world evaluations of Full History and SKIM-Zero across six task settings on YAM, AGIBOT G2, and Dual-Franka.
@@ -69,7 +72,8 @@ export const experimentPlayerMarkup = `
           </button>`).join('')}
       </div>
       ${panelsMarkup(robots)}
-    </div>`;
+    </div>
+  </section>`;
 
 function mountGroup(root: HTMLElement, experiments: readonly Experiment[]) {
   const tabs = experiments.map(({ id }) => root.querySelector<HTMLButtonElement>(`#${id}-tab`)!);

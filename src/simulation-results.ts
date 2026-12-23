@@ -188,7 +188,7 @@ export const evaluationMarkup = `
       We also conduct paired trials across six real-world task settings on Dual-Franka, YAM, and AGIBOT G2.
     </p>
   </header>
-  <section class="results-view" id="results" aria-label="Experiment results">
+  <section class="results-view part" id="results" aria-label="Experiment results">
     ${views.map(metricCards).join('')}
     <details class="result-details">
       <summary><span>Show table</span><span>Hide table</span></summary>
