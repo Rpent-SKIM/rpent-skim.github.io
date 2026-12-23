@@ -1,0 +1,100 @@
+/* Page rhythm below the paper header: one type scale, one spacing scale, and two alternating section colours.
+   Loaded last, so these rules settle the earlier per-section values. */
+body #app {
+  --band-white: #ffffff;
+  --band-tint: #edf2f9;
+  --section-pad: clamp(64px, 6.8vw, 104px);
+  --head-gap: clamp(16px, 1.4vw, 20px);      /* chapter title → its paragraph */
+  --lead-gap: clamp(24px, 2.4vw, 36px);      /* paragraph or title → the figure it introduces */
+  --part-gap: clamp(56px, 6vw, 88px);        /* between the parts of one chapter */
+  --title-gap: 14px;                         /* part title → its paragraph */
+  --text-size: clamp(16px, 1.2vw, 17px);
+  --text-leading: 1.72;
+}
+
+/* ── Chapters alternate between a pale blue and white, with no rules between them ── */
+body #app > :is(#overview, #method, #experiments, #citation) {
+  padding-block: var(--section-pad);
+  border-top: 0;
+}
+body #app > #overview { background: var(--band-tint); }
+body #app > #method { background: var(--band-white); }
+body #app > #experiments { background: var(--band-tint); }
+body #app > #citation { background: var(--band-white); padding-bottom: clamp(48px, 5vw, 72px); }
+body #app > .footer { background: var(--band-white); border-top: 1px solid var(--line); }
+
+/* ── Type scale: chapter 44 / part 24 / group 18 / text 17 (at desktop width) ── */
+body #app :is(#overview-title, #method-title, #experiments-title, #citation-title) {
+  margin-block: 0;
+  font: 650 clamp(30px, 3.1vw, 44px)/1.1 var(--display);
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+body #app :is(#overview h3, #experiments .experiment-group-title) {
+  margin-block: 0 var(--title-gap);
+  font: 620 clamp(20px, 1.7vw, 24px)/1.25 var(--display);
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+body #app #results .result-summary h3 { font-size: clamp(16px, 2.2cqw, 18px); }
+body #app :is(#paper-abstract-text, #glance .glance-intro p, #method .method-intro,
+  #experiments .evaluation .section-intro, .experiment-analysis, .citation p) {
+  font-size: var(--text-size);
+  line-height: var(--text-leading);
+  color: var(--copy);
+}
+body #app #glance .glance-intro p + p { margin-top: 10px; }
+
+/* ── Spacing inside each chapter ── */
+/* Overview: title, film, abstract, at a glance */
+body #app #overview-video { margin-top: var(--lead-gap); }
+body #app #paper-abstract { margin-top: var(--part-gap); }
+body #app #glance { margin-top: var(--part-gap); }
+body #app #glance .glance-intro { margin-bottom: var(--lead-gap); }
+/* Method: title, paragraph, the figure */
+body #app #method .section-head { margin-bottom: var(--lead-gap); }
+body #app #method .method-intro { margin-top: var(--head-gap); }
+/* Experiments: title, paragraph, headline numbers, then simulation and real world */
+body #app #experiments .section-head.evaluation { margin-bottom: var(--lead-gap); }
+body #app #experiments .evaluation .section-intro { margin-top: var(--head-gap); padding-bottom: 0; border-bottom: 0; }
+body #app #results { margin-bottom: 0; }
+body #app #experiments .experiment-group-title { margin-top: var(--part-gap); }
+body #app .experiment-analysis { margin-bottom: var(--lead-gap); }
+body #app .experiment-workspace { margin-bottom: 0; }
+/* BibTeX */
+body #app .citation p { margin-top: var(--head-gap); }
+
+/* ── Figures and cards read as one family on either colour ── */
+body #app #overview-video,
+body #app .method-reader {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(20, 27, 38, .04), 0 12px 32px rgba(31, 58, 102, .07);
+}
+body #app .evaluation-metrics > div { box-shadow: 0 1px 2px rgba(20, 27, 38, .04), 0 8px 22px rgba(31, 58, 102, .06); }
+body #app .evaluation-metrics dd { font-size: clamp(24px, 4cqw, 36px); }
+
+/* ── Phones ── */
+@media (max-width: 760px) {
+  body #app { --section-pad: 56px; --part-gap: 48px; --lead-gap: 22px; }
+  /* narrow lines are left-aligned, as the abstract already is */
+  body #app :is(#experiments .evaluation .section-intro, .experiment-analysis) { text-align: left; }
+}
+
+/* Full-width justified text: hyphenate long lines so the word gaps stay even */
+body #app :is(#paper-abstract-text, #glance .glance-intro p, #method .method-intro,
+  #experiments .evaluation .section-intro, .experiment-analysis) {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+  text-wrap: pretty;
+}
+
+/* The footer lines up with the text column above it */
+@media (min-width: 760px) {
+  body #app > .footer {
+    --column-inset: calc((100% - var(--content-left) - var(--content-right) - min(.94 * (100% - var(--content-left) - var(--content-right)), 960px)) / 2);
+    padding-left: calc(var(--content-left) + var(--column-inset));
+    padding-right: calc(var(--content-right) + var(--column-inset));
+  }
+}

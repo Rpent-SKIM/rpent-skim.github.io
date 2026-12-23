@@ -9,6 +9,7 @@ import { mountEnterMotion } from './enter-motion';
 import { mountMethodScroll, mountReadingRail } from './reading';
 import './theme.css';
 import './section-openers.css';
+import './rhythm.css';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('Missing #app root element.');
