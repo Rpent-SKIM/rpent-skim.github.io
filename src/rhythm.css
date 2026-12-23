@@ -8,8 +8,8 @@ body #app {
   --lead-gap: clamp(24px, 2.4vw, 36px);      /* paragraph or title → the figure it introduces */
   --part-gap: clamp(56px, 6vw, 88px);        /* between the parts of one chapter */
   --title-gap: 14px;                         /* part title → its paragraph */
-  --text-size: clamp(16px, 1.2vw, 17px);
-  --text-leading: 1.72;
+  --text-size: clamp(17px, 1.3vw, 18px);
+  --text-leading: 1.65;
 }
 
 /* ── Chapters alternate between a pale blue and white, with no rules between them ── */
@@ -26,14 +26,14 @@ body #app > .footer { background: var(--band-white); border-top: 1px solid var(-
 /* ── Type scale: chapter 44 / part 24 / group 18 / text 17 (at desktop width) ── */
 body #app :is(#overview-title, #method-title, #experiments-title, #citation-title) {
   margin-block: 0;
-  font: 650 clamp(30px, 3.1vw, 44px)/1.1 var(--display);
-  letter-spacing: -.04em;
+  font: 400 clamp(32px, 3.3vw, 46px)/1.1 var(--display);
+  letter-spacing: 0;
   color: var(--ink);
 }
 body #app :is(#overview h3, #experiments .experiment-group-title) {
   margin-block: 0 var(--title-gap);
-  font: 620 clamp(20px, 1.7vw, 24px)/1.25 var(--display);
-  letter-spacing: -.025em;
+  font: 400 clamp(21px, 1.8vw, 25px)/1.25 var(--display);
+  letter-spacing: 0;
   color: var(--ink);
 }
 body #app #results .result-summary h3 { font-size: clamp(16px, 2.2cqw, 18px); }
@@ -104,7 +104,6 @@ body #app :is(#paper-abstract-text, #glance .glance-intro p, #method .method-int
    · a chapter title runs into a long blue rule that fades out;
    · each later part opens with a hairline across the column, a small blue bar and its title;
    · the headline numbers stand in an open row split by thin vertical rules;
-   · the pale-blue chapters carry a faint dot grid, the white ones stay plain.
    ─────────────────────────────────────────────────────────────────────────── */
 body #app {
   --part-rule: #cfd9e8;
@@ -180,13 +179,6 @@ body #app #results .result-summary + .result-summary {
   border-top: 1px dashed var(--part-rule);
 }
 
-/* a faint dot grid on the pale-blue chapters */
-body #app > :is(#overview, #experiments) {
-  background-color: var(--band-tint);
-  background-image: radial-gradient(rgba(47, 85, 132, .14) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  background-position: 0 0;
-}
 
 /* ───────────────────────────────────────────────────────────────────────────
    Controls: each kind of choice gets its own form.
@@ -289,3 +281,10 @@ body #app #method-figure .chapters button[aria-pressed="true"] {
   body #app #results .evaluation-metrics > div { border-left: 0; padding-left: 0; border-top: 1px solid var(--part-rule); padding-top: 10px; }
   body #app #results .evaluation-metrics > div:first-child { border-top: 0; }
 }
+
+/* ── Type: Yrsa for reading, Patua One for everything set large ── */
+body #app :is(h1, h2, h3, h4, .wordmark, #results .result-summary h3) { font-weight: 400; letter-spacing: 0; }
+body #app #results .evaluation-metrics dd { font-family: var(--display); font-weight: 400; letter-spacing: 0; }
+body #app #results .evaluation-metrics dt { font-size: 13px; letter-spacing: .1em; }
+body #app #simulation-instruction { font-family: var(--display); font-weight: 400; font-size: clamp(18px, 2.2cqw, 21px); }
+body #app :is(#overview, #method, #experiments) strong { font-weight: 650; }
