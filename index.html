@@ -27,13 +27,13 @@
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
 :root {
   color-scheme: dark;
-  --void: #04060d;
+  --void: #0b1838;
   --intro-font: 'Patua One', Georgia, serif;
   --ink: #f4f6f7;
   --dim: #b2c0cc;
   --faint: #324556;
-  --signal: #8fd3ff;
-  --signal-soft: #9fdcff;
+  --signal: #88a5e0;
+  --signal-soft: #c8ddf5;
   --sheet: #f5f7f8;
   --wash: #f4f7fb;
   --muted: #6c788a;
@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
 .mark { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 400 21px/1 var(--intro-font); letter-spacing: .01em; }
 .mark svg { width: 16px; height: auto; }
 .skip {
-  background: #04060d8c; border: 1px solid var(--faint); border-radius: 99px; padding: 9px 16px;
+  background: #0b18388c; border: 1px solid var(--faint); border-radius: 99px; padding: 9px 16px;
   font: 400 12px/1 var(--intro-font); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
   backdrop-filter: blur(6px); transition: border-color .2s, opacity .4s;
 }
@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; }
 
 /* narration: words arrive with the scroll, on a soft scrim so they stay readable over the scene */
 .scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, #04060de6, #04060d9c 26%, #04060d2d 46%, transparent 60%); }
+  background: linear-gradient(90deg, #0b1838e6, #0b18389c 26%, #0b18382d 46%, transparent 60%); }
 .caption {
   position: absolute; z-index: 3; left: max(24px, 6vw); top: 50%; margin: 0;
   width: min(16ch, 46vw); transform: translateY(-50%);
@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; }
   opacity: 0; will-change: opacity, transform;
 }
 .caption .w { display: inline-block; opacity: 0; will-change: opacity, transform, filter; }
-.caption em { font-style: normal; color: var(--signal-soft); }
+.caption em { font-style: normal; color: var(--signal); }
 .hint {
   position: absolute; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%);
   display: grid; justify-items: center; gap: 10px; font: 400 11px/1 var(--intro-font); letter-spacing: .2em; color: var(--dim); text-transform: uppercase;
@@ -111,13 +111,7 @@ button { font: inherit; color: inherit; }
 
 /* the logo the kept records assemble into, then the title around it */
 .solo { position: absolute; z-index: 4; left: 50%; top: 50%; opacity: 0; transform: translate(-50%, -50%); }
-.solo svg { width: 100%; height: auto; display: block; }
-.t-skim {
-  /* Center on the 93-unit bars in the 135-unit logo viewBox. */
-  position: absolute; left: calc(50% * 93 / 135); top: 100%; margin-top: clamp(10px, 2svh, 20px); opacity: 0;
-  color: var(--ink); font: 400 min(6svh, clamp(36px, 4.25svh, 42px))/1 var(--intro-font);
-  letter-spacing: .08em; padding-left: .1em;
-}
+.solo canvas { display: block; }
 .titlecard { position: absolute; inset: 0; z-index: 5; visibility: hidden; pointer-events: none; margin: 0; color: var(--ink); }
 .t-top {
   position: absolute; top: calc(env(safe-area-inset-top, 0px) + clamp(76px, 12vh, 136px)); left: max(16px, 4vw, env(safe-area-inset-left, 0px));
@@ -315,7 +309,7 @@ strong.author-name { font-weight: 600; }
 
 @media (max-width: 760px) {
   #paper-abstract-text, #glance .glance-intro p, #app #method .method-intro { text-align: left; }
-  .scrim { background: linear-gradient(0deg, #0c1420f2, #0c1420ab 30%, transparent 55%); }
+  .scrim { background: linear-gradient(0deg, #0b1838f2, #0b1838ab 30%, transparent 55%); }
   .caption { left: 20px; right: 20px; width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 13vh); transform: none; font-size: clamp(26px, 7.4vw, 36px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -343,7 +337,7 @@ strong.author-name { font-weight: 600; }
 </svg>
 
 <header class="topbar">
-  <a class="mark" href="#top" aria-label="SKIM, back to start"><svg viewBox="0 0 135 196" aria-hidden="true"><use href="#logo"/></svg>SKIM</a>
+  <a class="mark" href="#top" aria-label="SKIM, back to start">SKIM</a>
   <button class="skip" id="skip" type="button">Skip intro ↓</button>
 </header>
 
@@ -362,8 +356,7 @@ strong.author-name { font-weight: 600; }
       <div class="hint" id="hint"><span>Scroll</span><i></i></div>
 
       <div class="solo" id="solo" aria-hidden="true">
-        <svg viewBox="0 0 135 196"><use href="#logo"/></svg>
-        <span class="t-skim">SKIM</span>
+        <canvas id="s-word"></canvas>
       </div>
       <h2 class="titlecard" id="titlecard">
         <span class="t-top" id="t-top">Selection,</span>
@@ -533,8 +526,8 @@ strong.author-name { font-weight: 600; }
 
   /* timeline, as fractions of the scene: history spiralling into the well → cloud → scoring → kept records → logo → title */
   const TL = { tunnel: .3, burst: .39, hold: .41, scan: .53, gather: .62, bars0: .665, bars1: .71, flash: .715, title0: .75, title1: .84 };
-  const ACCENT = 0xbfe6ff;   // blue-white starlight
-  const LOGO_BAR = 0x2f5584, LOGO_KEY = 0xc62e47;   // the site's blue and red: the logo's bars and its pulled-out bar
+  const ACCENT = 0xc8ddf5;   // blue-white starlight
+  const LOGO_BAR = 0x3a62a0, LOGO_KEY = 0x3a62a0;   // the paper title's blue: the records take it as they become the word
 
   /* captions: split into words so they can arrive one by one */
   const captions = [...document.querySelectorAll('.caption')].map(el => {
@@ -551,11 +544,49 @@ strong.author-name { font-weight: 600; }
     return { el, a: +el.dataset.a, b: +el.dataset.b, words: [...el.querySelectorAll('.w')] };
   });
   const hint = $('#hint'), solo = $('#solo'), titlecard = $('#titlecard'), scrim = $('#scrim');
-  const cornerMark = $('.topbar .mark'), wordmark = $('.t-skim');
+  const cornerMark = $('.topbar .mark'), wordCv = $('#s-word');
+  // The word the kept records turn into: drawn on a canvas so the records can land on the exact glyph shapes.
+  const WORD = 'SKIM', WORD_BLUE = ['#2f5584', '#446fa3'];   // the paper title's blue (--ocean → --lagoon)
+  const wordFont = (F) => `400 ${F}px ${getComputedStyle(document.documentElement).getPropertyValue('--intro-font').trim() || 'Georgia, serif'}`;
+  let wordRatio = 2.6, drawnF = 0;   // word width / font size, measured once the font has loaded
+  const wordSize = () => { const w = stage.clientWidth, h = stage.clientHeight; return Math.min(w * (w / h >= 1.05 ? .36 : .7) / wordRatio, h * .28); };
+  function wordBox(g, F) { g.font = wordFont(F); const m = g.measureText(WORD); return { m, W: Math.ceil(m.width + F * .3), H: Math.ceil(F * 1.3) }; }
+  function drawWord(F) {
+    const dpr = Math.min(2, devicePixelRatio || 1), g = wordCv.getContext('2d'), { m, W, H } = wordBox(g, F);
+    wordCv.width = W * dpr; wordCv.height = H * dpr; wordCv.style.width = W + 'px'; wordCv.style.height = H + 'px';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.font = wordFont(F); g.textAlign = 'center';
+    const grad = g.createLinearGradient(W / 2 - m.width / 2, 0, W / 2 + m.width / 2, H * .35);
+    grad.addColorStop(0, WORD_BLUE[0]); grad.addColorStop(1, WORD_BLUE[1]); g.fillStyle = grad;
+    g.fillText(WORD, W / 2, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    drawnF = F;
+  }
+  // K points spread evenly over the glyphs, left to right, in units of the font size from the word's centre
+  function sampleWord(K) {
+    const F = 200, cv = document.createElement('canvas'), g = cv.getContext('2d'), { m, W, H } = wordBox(g, F);
+    wordRatio = m.width / F;
+    cv.width = W; cv.height = H; g.font = wordFont(F); g.textAlign = 'center'; g.fillStyle = '#fff';
+    g.fillText(WORD, W / 2, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    const px = g.getImageData(0, 0, W, H).data, ink = [];
+    for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (px[(y * W + x) * 4 + 3] > 200) ink.push([x, y]);
+    if (!ink.length) return [...Array(K)].map((_, k) => ({ x: (k / Math.max(1, K - 1) - .5) * wordRatio, y: 0 }));
+    const dist = new Float32Array(ink.length).fill(1e12), out = [];
+    let cur = ink.reduce((a, b) => b[0] < a[0] ? b : a);
+    for (let k = 0; k < K; k++) {
+      out.push(cur); let bi = 0, bd = -1;
+      for (let i = 0; i < ink.length; i++) {
+        const dx = ink[i][0] - cur[0], dy = ink[i][1] - cur[1]; dist[i] = Math.min(dist[i], dx * dx + dy * dy);
+        if (dist[i] > bd) { bd = dist[i]; bi = i; }
+      }
+      cur = ink[bi];
+    }
+    out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return out.map(([x, y]) => ({ x: (x - W / 2) / F, y: (H / 2 - y) / F }));
+  }
   const tTop = $('#t-top'), tBottom = $('#t-bottom'), skip = $('#skip'), screen = $('#screen');
   // Hold the completed title for 15% of the scroll range (about 59vh) before shrinking.
   const SCENE = .86, TITLE_END = SCENE * TL.title1;
   const SHRINK0 = TITLE_END + .15, SHRINK1 = .98;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawnF = 0; if (reduce) dom(1, null); });
   skip.addEventListener('click', () => { document.getElementById('paper').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
 
   let G = null;
@@ -728,23 +759,24 @@ strong.author-name { font-weight: 600; }
     const NSTAR = 26000, NNEB = 2600, NALL = NSTAR + NNEB, sr = rng(11);
     const sR = new Float32Array(NALL), sTh = new Float32Array(NALL), sY = new Float32Array(NALL), sCol = new Float32Array(NALL * 3), sSz = new Float32Array(NALL);
     const gauss = () => (sr() + sr() + sr() - 1.5) / 1.5;
-    // colour along the disk radius t∈[0,1]: cyan core → blue → violet → magenta-pink
-    const SPACE = [[0, [.6, .92, 1]], [.14, [.24, .72, 1]], [.32, [.3, .42, 1]], [.5, [.7, .32, .95]], [.72, [1, .34, .7]], [1, [1, .44, .62]]];
+    // colour along the disk radius t∈[0,1], the site's night palette: #C8DDF5 → #88A5E0 → #3A60A0 → #4D4177 → #0B1838
+    const hex = (h) => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+    const SPACE = [[0, hex('c8ddf5')], [.16, hex('88a5e0')], [.4, hex('3a60a0')], [.72, hex('4d4177')], [1, hex('0b1838').map((v, j) => lerp(v, hex('4d4177')[j], .45))]];
     const spaceColor = (t) => { let i = 1; while (i < SPACE.length - 1 && t > SPACE[i][0]) i++; const [a, ca] = SPACE[i - 1], [b, cb] = SPACE[i], u = clamp((t - a) / (b - a)); return [0, 1, 2].map(j => lerp(ca[j], cb[j], u)); };
     for (let i = 0; i < NSTAR; i++) {
       const u = sr(), r = RIN + (ROUT - RIN) * Math.pow(u, 1.9), t = (r - RIN) / (ROUT - RIN);
       const arm = (i % 3) * Math.PI * 2 / 3, spread = lerp(.35, 1.1, t) * (sr() < .25 ? 3 : 1);
       sR[i] = r; sTh[i] = arm + 2.1 * Math.log(ROUT / r) + gauss() * spread; sY[i] = gauss() * lerp(.06, .6, t);
       // cyan-white at the hot centre, blue through the arms, violet then magenta-pink towards the rim; a third of the stars stay white
-      const col = sr() < .34 ? [.92, .94, 1] : spaceColor(t);
-      const I = lerp(.88, .36, Math.sqrt(t)) * (.35 + .65 * sr()) * (sr() < .02 ? 2.2 : 1);
+      const col = sr() < .34 ? hex('c8ddf5') : spaceColor(t);
+      const I = lerp(1, .62, Math.sqrt(t)) * (.35 + .65 * sr()) * (sr() < .02 ? 2.2 : 1);
       sCol.set(col.map(v => v * I), i * 3); sSz[i] = (.8 + sr() * 1.6) * (sr() < .015 ? 2.4 : 1);
     }
     // a faint glow of unresolved light along the arms
     for (let i = NSTAR; i < NALL; i++) {
       const r = RIN + .3 + (ROUT * .8 - RIN) * Math.pow(sr(), 1.6), t = (r - RIN) / (ROUT - RIN), arm = (i % 3) * Math.PI * 2 / 3;
       sR[i] = r; sTh[i] = arm + 2.1 * Math.log(ROUT / r) + gauss() * lerp(.3, .8, t); sY[i] = gauss() * lerp(.05, .3, t);
-      const I = lerp(.12, .085, Math.sqrt(t)) * (.5 + sr() * .5), nc = spaceColor(clamp(t + (sr() - .5) * .35));
+      const I = lerp(.16, .13, Math.sqrt(t)) * (.5 + sr() * .5), nc = spaceColor(clamp(t + (sr() - .5) * .35));
       sCol.set(nc.map(v => v * I * 1.1), i * 3); sSz[i] = -(14 + sr() * 26);   // negative: a soft cloud, not a star
     }
     const stg = new T.BufferGeometry();
@@ -782,7 +814,7 @@ strong.author-name { font-weight: 600; }
       const u = br2() * 2 - 1, th = br2() * Math.PI * 2, s = Math.sqrt(1 - u * u), R = 140;
       bpos.set([C.x + s * Math.cos(th) * R, C.y + u * R, C.z + s * Math.sin(th) * R], i * 3);
       const I = .25 + .75 * Math.pow(br2(), 3), w = br2();
-      bcol.set(w < .12 ? [I, I * .7, I * .9] : [I * lerp(.86, .96, w), I * lerp(.9, .97, w), I], i * 3);
+      bcol.set((w < .2 ? hex('88a5e0') : hex('c8ddf5')).map(v => v * I), i * 3);
     }
     const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bpos, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bcol, 3));
     const skyMat = new T.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: .8, depthWrite: false, fog: false });
@@ -792,9 +824,9 @@ strong.author-name { font-weight: 600; }
     const throatY = well(RIN) - .9;
     const horizon = new T.Mesh(new T.SphereGeometry(2.05, 48, 32), new T.MeshBasicMaterial({ color: 0x000000, fog: false }));
     horizon.position.set(C.x, C.y + throatY, C.z); horizon.renderOrder = 0; scene.add(horizon);
-    const ring = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(ringTexture()), color: 0xc8ecff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    const ring = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(ringTexture()), color: 0xc8ddf5, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     ring.renderOrder = 4; scene.add(ring);
-    const core = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0x2b9cff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    const core = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0x88a5e0, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     core.position.copy(horizon.position); core.renderOrder = 1; scene.add(core);
 
     /* layouts */
@@ -811,13 +843,13 @@ strong.author-name { font-weight: 600; }
       cloudD.push(cloudL[i].length());
       tiltQ.push(new Q().setFromEuler(new T.Euler((r() - .5) * .7, (r() - .5) * .8, (r() - .5) * .4)));
     }
-    // logo bars: the newest record becomes the pulled-out accent bar
-    const barOf = keptIdx.map((_, k) => k === K - 1 ? 4 : [0, 1, 2, 3, 5, 6, 7, 8][k % 8]);
+    // the word: each kept record lands on one spot of the SKIM glyphs
+    const wordPts = sampleWord(K);
 
     const P = new V(), Pa = new V(), Pb = new V(), S = new V(1, 1, 1), Qr = new Q(), Qa = new Q(), Qb = new Q(), Qf = new Q();
     const camPos = new V(), camTgt = new V(), fwd = new V(), nrm = new V(), rad = new V();
     const gridP = [...Array(K)].map(() => new V()), barP = [...Array(K)].map(() => new V());
-    let gridS = 1, logoH = 1, barW = 1, barH = 1;
+    let gridS = 1, tileW = 1, wordF = 1;
     // the camera ends its descent here and the orbit takes over from the same point
     const EL1 = .2, H1 = R0 * Math.cos(EL1), Y1 = R0 * Math.sin(EL1);
 
@@ -884,10 +916,10 @@ strong.author-name { font-weight: 600; }
           camera.localToWorld(gridP[k]);
         }
       });
-      logoH = .3 * hh; barW = logoH * 93 / 196; barH = logoH * 19.5 / 196;
+      wordF = wordSize(); const u = hh / VH;   // world units per CSS pixel at the word's depth
+      tileW = wordF * .15 * u;
       for (let k = 0; k < K; k++) {
-        const b = barOf[k];
-        barP[k].set((-67.5 + 46.5 + (b === 4 ? 42 : 0)) / 196 * logoH, (98 - (b * 22 + 9.75)) / 196 * logoH, -d + k * .002);
+        barP[k].set(wordPts[k].x * wordF * u, wordPts[k].y * wordF * u, -d + k * .002);
         camera.localToWorld(barP[k]);
       }
       return { hh };
@@ -953,10 +985,10 @@ strong.author-name { font-weight: 600; }
               P.lerpVectors(Pb, gridP[kk], g); Qr.copy(Qb).slerp(camera.quaternion, g);
               sx = lerp(sz[0], tw, g); sy = lerp(sz[1], th, g);
             } else if (p >= TL.bars0) {
-              const v1 = ease(seg(p, TL.bars0, TL.bars1)), v2 = seg(p, TL.bars1 - .005, TL.bars1 + .015), accent = barOf[kk] === 4;
+              const v1 = ease(seg(p, TL.bars0, TL.bars1)), v2 = seg(p, TL.bars1 - .005, TL.bars1 + .015);
               P.lerpVectors(gridP[kk], barP[kk], v1); Qr.copy(camera.quaternion);
-              sx = lerp(tw, barW, v1); sy = lerp(th, barH, v1);
-              sat = 1 - v1; br = lerp(1.15, 1, v1); glow = .8 * (1 - v1); tint = v1; key = accent ? 1 : 0;
+              sx = lerp(tw, tileW, v1); sy = lerp(th, tileW, v1);
+              sat = 1 - v1; br = lerp(1.15, 1, v1); glow = .8 * (1 - v1); tint = v1; key = 0;
               br *= 1 - v2; if (v2 >= 1) { sx = sy = 0; glow = 0; }
             }
           }
@@ -974,7 +1006,7 @@ strong.author-name { font-weight: 600; }
       mesh.instanceMatrix.needsUpdate = true; lookAttr.needsUpdate = true; tintAttr.needsUpdate = true;
       halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
       renderer.render(scene, camera);
-      return { logoPx: logoH * 135 / 196 * VH / geom.hh };
+      return { wordF };
     }
     function resize() {
       VW = stage.clientWidth; VH = stage.clientHeight;
@@ -1031,16 +1063,15 @@ strong.author-name { font-weight: 600; }
     // Fade out the corner link as the records assemble into the central logo.
     cornerMark.style.opacity = (1 - smooth(seg(p, TL.bars0, TL.bars1))).toFixed(3);
     cornerMark.style.visibility = p >= TL.bars1 ? 'hidden' : 'visible';
-    // the kept records become the logo, which flashes once; then the title slides in around it
+    // the kept records become the word SKIM, which flashes once; then the title slides in around it
     const soloIn = seg(p, TL.bars1 - .01, TL.bars1 + .012);
     const pulse = Math.sin(Math.PI * seg(p, TL.flash, TL.flash + .03));
     solo.style.opacity = soloIn.toFixed(3);
-    solo.style.width = `${(st && st.logoPx ? st.logoPx : Math.min(w, h) * .2).toFixed(1)}px`;
+    const F = st && st.wordF ? st.wordF : wordSize();
+    if (Math.abs(F - drawnF) > .5) drawWord(F);
     solo.style.transform = `translate(-50%, -50%) scale(${(1 + pulse * .07).toFixed(4)})`;
-    solo.style.filter = pulse > .01 ? `brightness(${(1 + pulse * 1.4).toFixed(3)}) drop-shadow(0 0 ${(pulse * 46).toFixed(1)}px rgba(198,46,71,.7))` : 'drop-shadow(0 0 22px rgba(198,46,71,.22))';
+    solo.style.filter = pulse > .01 ? `brightness(${(1 + pulse * 1.4).toFixed(3)}) drop-shadow(0 0 ${(pulse * 46).toFixed(1)}px rgba(136,165,224,.75))` : 'drop-shadow(0 0 26px rgba(136,165,224,.28))';
     const tin = ease(seg(p, TL.title0, TL.title1));
-    wordmark.style.opacity = tin.toFixed(3);
-    wordmark.style.transform = `translate(-50%, ${((1 - tin) * .35).toFixed(3)}em)`;
     titlecard.style.visibility = tin > 0 ? 'visible' : 'hidden';
     tTop.style.transform = `translateX(${((1 - tin) * -9).toFixed(2)}vw)`; tTop.style.opacity = tin.toFixed(3);
     tBottom.style.transform = `translateX(${((1 - tin) * 9).toFixed(2)}vw)`; tBottom.style.opacity = tin.toFixed(3);
@@ -1074,6 +1105,7 @@ strong.author-name { font-weight: 600; }
   const loadTex = (url) => new Promise((res, rej) => new THREE.TextureLoader().load(url, res, undefined, rej));
   async function init() {
     if (!window.THREE) throw new Error('three.js unavailable');
+    try { await document.fonts.load(wordFont(100), WORD); } catch (e) { /* fall back to the serif stack */ }
     const [data, imgTex, keptTex] = await Promise.all([fetch('assets/history.json').then(r => r.json()), loadTex('assets/history_images.jpg'), loadTex('assets/history_kept.jpg')]);
     G = buildScene(data, imgTex, keptTex);
     const onResize = () => G.resize();
