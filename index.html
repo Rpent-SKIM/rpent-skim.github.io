@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; }
 .t-skim {
   /* Center on the 93-unit bars in the 135-unit logo viewBox. */
   position: absolute; left: calc(50% * 93 / 135); top: 100%; margin-top: clamp(10px, 2svh, 20px); opacity: 0;
-  color: var(--signal-soft); font: 600 min(6svh, clamp(36px, 4.25svh, 42px))/1 var(--display);
+  color: var(--ink); font: 600 min(6svh, clamp(36px, 4.25svh, 42px))/1 var(--display);
   letter-spacing: .1em; padding-left: .1em;
 }
 .titlecard { position: absolute; inset: 0; z-index: 5; visibility: hidden; pointer-events: none; margin: 0; color: var(--ink); }
@@ -329,15 +329,15 @@ strong.author-name { font-weight: 600; }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="logo" viewBox="0 0 135 196">
-    <rect x="0" y="0" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
-    <rect x="0" y="22" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
-    <rect x="0" y="44" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
-    <rect x="0" y="66" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
-    <rect x="42" y="88" width="93" height="19.5" rx="2.5" fill="var(--logo-key, #f0d9a8)"/>
-    <rect x="0" y="110" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
-    <rect x="0" y="132" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
-    <rect x="0" y="154" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
-    <rect x="0" y="176" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #52677a)"/>
+    <rect x="0" y="0" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
+    <rect x="0" y="22" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
+    <rect x="0" y="44" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
+    <rect x="0" y="66" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
+    <rect x="42" y="88" width="93" height="19.5" rx="2.5" fill="var(--logo-key, #c62e47)"/>
+    <rect x="0" y="110" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
+    <rect x="0" y="132" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
+    <rect x="0" y="154" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
+    <rect x="0" y="176" width="93" height="19.5" rx="2.5" fill="var(--logo-bars, #2f5584)"/>
   </symbol>
 </svg>
 
@@ -533,6 +533,7 @@ strong.author-name { font-weight: 600; }
   /* timeline, as fractions of the scene: history spiralling into the well → cloud → scoring → kept records → logo → title */
   const TL = { tunnel: .3, burst: .39, hold: .41, scan: .53, gather: .62, bars0: .665, bars1: .71, flash: .715, title0: .75, title1: .84 };
   const ACCENT = 0xf6e8cf;   // starlight
+  const LOGO_BAR = 0x2f5584, LOGO_KEY = 0xc62e47;   // the site's blue and red: the logo's bars and its pulled-out bar
 
   /* captions: split into words so they can arrive one by one */
   const captions = [...document.querySelectorAll('.caption')].map(el => {
@@ -663,24 +664,26 @@ strong.author-name { font-weight: 600; }
     geo.setAttribute('aTex', new T.InstancedBufferAttribute(aTex, 1));
     geo.setAttribute('aNat', new T.InstancedBufferAttribute(aNat, 1));
     const lookAttr = new T.InstancedBufferAttribute(aLook, 4); lookAttr.setUsage(T.DynamicDrawUsage);
+    const aTint = new Float32Array(N * 2), tintAttr = new T.InstancedBufferAttribute(aTint, 2); tintAttr.setUsage(T.DynamicDrawUsage); geo.setAttribute('aTint', tintAttr);
     geo.setAttribute('aLook', lookAttr);
-    const uniforms = { uImg: { value: imgTex }, uKept: { value: keptTex }, uTxt: { value: txtTex }, uAccent: { value: new T.Color(ACCENT) }, uFogNear: { value: 30 }, uFogFar: { value: 80 } };
+    const uniforms = { uImg: { value: imgTex }, uKept: { value: keptTex }, uTxt: { value: txtTex }, uAccent: { value: new T.Color(ACCENT) }, uBar: { value: new T.Color(LOGO_BAR) }, uKey: { value: new T.Color(LOGO_KEY) }, uFogNear: { value: 30 }, uFogFar: { value: 80 } };
     const mat = new T.ShaderMaterial({
       uniforms, side: T.DoubleSide, transparent: true, extensions: { derivatives: true },
       vertexShader: `
-        attribute vec4 aCell; attribute float aTex; attribute float aNat; attribute vec4 aLook;
+        attribute vec4 aCell; attribute float aTex; attribute float aNat; attribute vec4 aLook; attribute vec2 aTint;
+        varying vec2 vTint;
         varying vec2 vUv; varying vec2 vLocal; varying vec2 vSize; varying vec4 vLook; varying float vDepth; varying float vTex;
         void main() {
           vSize = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz));
           float ca = vSize.x / max(vSize.y, 1e-4);
           vec2 sc = ca > aNat ? vec2(1., aNat / ca) : vec2(ca / aNat, 1.);
-          vLocal = uv; vUv = aCell.xy + (.5 + (uv - .5) * sc) * aCell.zw; vLook = aLook; vTex = aTex;
+          vLocal = uv; vUv = aCell.xy + (.5 + (uv - .5) * sc) * aCell.zw; vLook = aLook; vTex = aTex; vTint = aTint;
           vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
           vDepth = -mv.z; gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `
-        uniform sampler2D uImg; uniform sampler2D uKept; uniform sampler2D uTxt; uniform vec3 uAccent; uniform float uFogNear; uniform float uFogFar;
-        varying vec2 vUv; varying vec2 vLocal; varying vec2 vSize; varying vec4 vLook; varying float vDepth; varying float vTex;
+        uniform sampler2D uImg; uniform sampler2D uKept; uniform sampler2D uTxt; uniform vec3 uAccent; uniform vec3 uBar; uniform vec3 uKey; uniform float uFogNear; uniform float uFogFar;
+        varying vec2 vUv; varying vec2 vLocal; varying vec2 vSize; varying vec4 vLook; varying float vDepth; varying float vTex; varying vec2 vTint;
         void main() {
           // rounded rectangle in the card's own units
           vec2 q = (vLocal - .5) * vSize; float rad = .11 * min(vSize.x, vSize.y);
@@ -693,6 +696,7 @@ strong.author-name { font-weight: 600; }
           c = mix(vec3(g), c, vLook.y);
           if (!gl_FrontFacing) c = vec3(.05, .055, .07) + c * .08;
           c *= vLook.x;
+          c = mix(c, vTint.y > .5 ? uKey : uBar, vTint.x);
           float edge = 1. - smoothstep(0., .035 * min(vSize.x, vSize.y), -sd);
           c = mix(c, uAccent * 1.15, edge * vLook.z * .9);
           c += uAccent * vLook.z * .05;
@@ -910,7 +914,7 @@ strong.author-name { font-weight: 600; }
 
       for (let i = 0; i < N; i++) {
         const c = cards[i], sz = SIZE[c.t];
-        let sx = sz[0], sy = sz[1], br = .9, sat = 1, glow = 0, wash = 0, blur = 0;
+        let sx = sz[0], sy = sz[1], br = .9, sat = 1, glow = 0, wash = 0, blur = 0, tint = 0, key = 0;
         if (p < TL.tunnel) {
           const age = vortexPose(i, e, time, P, Qr);
           if (age < 0) { sx = sy = 0; }
@@ -949,14 +953,14 @@ strong.author-name { font-weight: 600; }
               const v1 = ease(seg(p, TL.bars0, TL.bars1)), v2 = seg(p, TL.bars1 - .005, TL.bars1 + .015), accent = barOf[kk] === 4;
               P.lerpVectors(gridP[kk], barP[kk], v1); Qr.copy(camera.quaternion);
               sx = lerp(tw, barW, v1); sy = lerp(th, barH, v1);
-              sat = 1 - v1; br = lerp(1.15, accent ? .95 : .42, v1); glow = accent ? .9 : .8 * (1 - v1);
+              sat = 1 - v1; br = lerp(1.15, 1, v1); glow = .8 * (1 - v1); tint = v1; key = accent ? 1 : 0;
               br *= 1 - v2; if (v2 >= 1) { sx = sy = 0; glow = 0; }
             }
           }
         }
         S.set(Math.max(sx, 1e-4), Math.max(sy, 1e-4), 1);
         m.compose(P, Qr, S); mesh.setMatrixAt(i, m);
-        aLook[i * 4] = br + wash; aLook[i * 4 + 1] = sat; aLook[i * 4 + 2] = glow; aLook[i * 4 + 3] = blur;
+        aLook[i * 4] = br + wash; aLook[i * 4 + 1] = sat; aLook[i * 4 + 2] = glow; aLook[i * 4 + 3] = blur; aTint[i * 2] = tint; aTint[i * 2 + 1] = key;
         if (c.keep) {
           const h = glow * br * .32 * (p > TL.tunnel ? 1 : 0);
           tmp.copy(camPos).sub(P).normalize();
@@ -964,7 +968,7 @@ strong.author-name { font-weight: 600; }
           halo.setMatrixAt(c.kk, m); halo.setColorAt(c.kk, black.setRGB(1 * h, .9 * h, .74 * h));
         }
       }
-      mesh.instanceMatrix.needsUpdate = true; lookAttr.needsUpdate = true;
+      mesh.instanceMatrix.needsUpdate = true; lookAttr.needsUpdate = true; tintAttr.needsUpdate = true;
       halo.instanceMatrix.needsUpdate = true; if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
       renderer.render(scene, camera);
       return { logoPx: logoH * 135 / 196 * VH / geom.hh };
@@ -1030,7 +1034,7 @@ strong.author-name { font-weight: 600; }
     solo.style.opacity = soloIn.toFixed(3);
     solo.style.width = `${(st && st.logoPx ? st.logoPx : Math.min(w, h) * .2).toFixed(1)}px`;
     solo.style.transform = `translate(-50%, -50%) scale(${(1 + pulse * .07).toFixed(4)})`;
-    solo.style.filter = pulse > .01 ? `brightness(${(1 + pulse * 1.4).toFixed(3)}) drop-shadow(0 0 ${(pulse * 46).toFixed(1)}px rgba(246,232,207,.75))` : 'drop-shadow(0 0 22px rgba(246,232,207,.18))';
+    solo.style.filter = pulse > .01 ? `brightness(${(1 + pulse * 1.4).toFixed(3)}) drop-shadow(0 0 ${(pulse * 46).toFixed(1)}px rgba(198,46,71,.7))` : 'drop-shadow(0 0 22px rgba(198,46,71,.22))';
     const tin = ease(seg(p, TL.title0, TL.title1));
     wordmark.style.opacity = tin.toFixed(3);
     wordmark.style.transform = `translate(-50%, ${((1 - tin) * .35).toFixed(3)}em)`;
