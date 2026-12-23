@@ -1,0 +1,79 @@
+/* Layout preview. Nothing here applies unless the page is opened with ?preview=next. */
+
+/* ── Breathing room instead of rules between chapters ── */
+html.preview-next #app > :is(#overview, #method, #experiments, #citation) { --section-space: clamp(72px, 9vw, 128px); }
+html.preview-next #app .section,
+html.preview-next #app .paper-section { border-top: 0; }
+html.preview-next #app #experiments .evaluation .section-intro { border-bottom: 0; padding-bottom: 0; }
+html.preview-next #app #glance { margin-top: clamp(64px, 7vw, 96px); }
+html.preview-next #app #paper-abstract { margin-top: clamp(48px, 5vw, 64px); }
+
+/* ── Experiments: the headline numbers, then each body of evidence with room around it ── */
+html.preview-next #app #experiments .section-head.evaluation { margin-bottom: clamp(28px, 3vw, 40px); }
+html.preview-next #app #results { margin-bottom: clamp(80px, 9vw, 120px); }
+html.preview-next #app .result-summary + .result-summary { margin-top: clamp(32px, 4cqw, 44px); }
+html.preview-next #app .experiment-workspace { margin-bottom: clamp(96px, 10vw, 136px); }
+html.preview-next #app .experiment-group-title { margin-bottom: 14px; font-size: clamp(22px, 2.2vw, 26px); }
+html.preview-next #app .experiment-analysis { margin-bottom: clamp(28px, 3vw, 36px); }
+
+/* ── A reading measure for text; figures run wider than the text column ── */
+html.preview-next :is(#paper-abstract-text, #app #method .method-intro, #app .experiment-analysis, #app #experiments .evaluation .section-intro, #app .citation p),
+html.preview-next #glance .glance-intro p { max-width: 44rem; text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+@media (min-width: 1200px) {
+  html.preview-next #app > :is(#overview, #method, #experiments, #citation) > * { max-width: min(100%, 1080px); }
+  /* text keeps the 960px column; figures, films and replays use the full 1080px */
+  html.preview-next #app :is(#overview-title, #paper-abstract > *, #glance > h3, #glance .glance-intro, .section-head, #results,
+    .experiment-group-title, .experiment-analysis, #citation > *) {
+    max-width: 960px;
+    margin-left: max(0px, (100% - 960px) / 2);
+    margin-right: auto;
+  }
+  html.preview-next #app :is(#paper-abstract, #glance) { max-width: min(100%, 1080px); }
+}
+
+/* ── Hero: a faint trace of the opening's stars, gone before the overview ── */
+html.preview-next #paper { overflow: hidden; }
+html.preview-next #paper .wrap { position: relative; z-index: 1; }
+.hero-dust {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+
+/* ── Method: four steps driven by scrolling ── */
+.scrolly { position: relative; }
+.scrolly-pin { position: sticky; display: grid; gap: 12px; }
+.scrolly-pin > .method-film { width: var(--film-w, 100%); max-width: 100%; margin: 0 auto; }
+.scrolly-step {
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 14px;
+  width: var(--film-w, 100%); max-width: 100%; margin-inline: auto; min-height: 3.2em;
+  align-content: end; color: var(--copy); font: 400 1.0625rem/1.55 var(--body);
+}
+.scrolly-text { max-width: 52rem; }
+.scrolly-step b { color: var(--ink); font-weight: 650; }
+.scrolly-count { color: var(--muted); font: 500 13px/1 var(--body); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.scrolly-text { transition: opacity .35s ease, transform .35s ease; }
+.scrolly-text.is-out { opacity: 0; transform: translateY(6px); }
+
+/* ── Contents rail: blue for what has been read, red for where you are ── */
+.nav-rail { position: absolute; left: 10px; top: 0; width: 2px; pointer-events: none; }
+.nav-rail::before { content: ''; position: absolute; inset: 0; border-radius: 2px; background: var(--rule); }
+.nav-rail-fill { position: absolute; left: 0; top: 0; width: 2px; border-radius: 2px; background: var(--lagoon); }
+.nav-rail-dot {
+  position: absolute; left: 1px; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: var(--skim); box-shadow: 0 0 0 4px color-mix(in srgb, var(--skim) 16%, transparent);
+}
+html.preview-next #section-links { position: relative; }
+@media (max-width: 900px), (max-height: 480px) { .nav-rail { display: none; } }
+
+/* ── Headline numbers: the kept record turns red, then the number arrives ── */
+.pick { position: absolute; top: clamp(14px, 2cqw, 24px); right: clamp(14px, 2cqw, 22px); display: flex; gap: 3px; }
+.pick i { width: 5px; height: 14px; border-radius: 1.5px; background: var(--line-strong); transition: background .3s ease, opacity .3s ease; }
+html.preview-next #app .evaluation-metrics > div { position: relative; }
+.pick-ready dd { opacity: 0; transform: translateY(8px); }
+.pick-run dd { opacity: 1; transform: none; transition: opacity .45s ease .55s, transform .45s cubic-bezier(.2, .8, .2, 1) .55s; }
+.pick-run .pick i { opacity: .35; transition-delay: .3s; }
+.pick-run .pick i.kept { opacity: 1; background: var(--skim); transition-delay: .3s; }
+.pick-run .pick i { animation: pick-scan .5s ease backwards; animation-delay: calc(var(--k) * 55ms); }
+@keyframes pick-scan { 0% { background: var(--line-strong); } 45% { background: var(--lagoon); } 100% { background: var(--line-strong); } }
+@media (prefers-reduced-motion: reduce) { .pick-run .pick i { animation: none; } }

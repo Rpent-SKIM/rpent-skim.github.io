@@ -320,11 +320,11 @@ strong.author-name { font-weight: 600; }
 </style>
 <link rel="stylesheet" href="./site-content/content.css?v=335d235ef50a">
 <script>
-  // Night-theme preview (?theme=night); the default page loads nothing extra.
+  // Layout preview (?preview=next); the default page loads nothing extra.
   (function () {
-    if (new URLSearchParams(location.search).get('theme') !== 'night') return;
-    document.documentElement.classList.add('theme-night');
-    document.write('<link rel="stylesheet" href="./theme-preview.css?v=2"><script src="./theme-preview.js?v=2" defer><\/script>');
+    if (new URLSearchParams(location.search).get('preview') !== 'next') return;
+    document.documentElement.classList.add('preview-next');
+    document.write('<link rel="stylesheet" href="./layout-preview.css?v=1"><script src="./layout-preview.js?v=1" defer><\/script>');
   })();
 </script>
 </head>
