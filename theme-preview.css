@@ -1,0 +1,152 @@
+/* Night-theme previews. Nothing here applies unless the page is opened with ?theme=a or ?theme=b.
+   A: the whole page stays in the opening's night sky.  B: a light page with night accents. */
+
+/* ───────────────────────── A · whole page at night ───────────────────────── */
+html.theme-a,
+html.theme-a #paper,
+html.theme-a .section-nav,
+html.theme-a body #app {
+  --sheet: #0a1238;
+  --wash: #10194a;
+  --navy: #e4ecfb;
+  --copy: #b8c4e2;
+  --muted: #95a3c8;
+  --ocean: #88a5e0;
+  --lagoon: #88a5e0;
+  --jade: #9db4ea;
+  --skim: #ee7186;
+  --rule: rgba(200, 221, 245, .12);
+  --line-strong: rgba(200, 221, 245, .26);
+  --blend: linear-gradient(110deg, #88a5e0, #b4a6ee);
+  --shadow: 0 14px 44px rgba(2, 6, 24, .45);
+}
+html.theme-a body #app {
+  --paper: transparent;
+  --night: rgba(14, 22, 64, .8);
+  --deep: rgba(16, 25, 74, .94);
+  --tile: rgba(19, 29, 80, .94);
+  --panel-raised: #1a2558;
+  --ink: #e4ecfb;
+  --dim: #95a3c8;
+  --faint: #7381a8;
+  --selected: rgba(136, 165, 224, .16);
+  --selected-line: rgba(136, 165, 224, .42);
+  --skim-dark: #ff9aab;
+  --skim-tint: rgba(238, 113, 134, .14);
+  --backdrop: rgba(3, 6, 24, .8);
+  --line: var(--rule);
+  background: transparent;
+}
+html.theme-a body { background: transparent; }   /* the root keeps the night colour; the star field sits between them */
+html.theme-a .stage { background: #0a1238; }
+html.theme-a #paper,
+html.theme-a #app { position: relative; z-index: 1; }
+/* the sky shows through every section; each chapter sits under one nebula of the opening */
+html.theme-a #app section,
+html.theme-a #app .section-tint { background: transparent; }
+html.theme-a #paper {
+  background:
+    radial-gradient(60% 70% at 12% 0%, rgba(68, 55, 132, .34), transparent 70%),
+    radial-gradient(50% 60% at 92% 100%, rgba(40, 49, 103, .42), transparent 70%);
+}
+html.theme-a #overview { background: radial-gradient(55% 40% at 88% 8%, rgba(40, 49, 103, .38), transparent 72%) !important; }
+html.theme-a #method { background: radial-gradient(60% 38% at 10% 4%, rgba(68, 55, 132, .36), transparent 72%) !important; }
+html.theme-a #experiments { background: radial-gradient(55% 26% at 92% 2%, rgba(92, 57, 118, .34), transparent 72%) !important; }
+html.theme-a #citation { background: radial-gradient(50% 60% at 50% 100%, rgba(40, 49, 103, .4), transparent 72%) !important; }
+#night-sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* paper resources and other hard-coded white controls */
+html.theme-a .links .resource { background: rgba(200, 221, 245, .05); }
+html.theme-a .links a.resource:hover { background: rgba(200, 221, 245, .1); }
+/* white figures sit in light plates, like prints on a dark wall */
+html.theme-a #app .method-reader,
+html.theme-a #app .mf-stage,
+html.theme-a #app .overview-video,
+html.theme-a #app .paper-teaser a {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(200, 221, 245, .22), 0 24px 70px rgba(2, 6, 24, .55);
+}
+/* inside a light plate the figure keeps its own light colours */
+html.theme-a #app .method-reader,
+html.theme-a #app .method-process {
+  --navy: #141b26; --ink: #141b26; --copy: #3d4756; --muted: #6c788a; --ocean: #2f5584; --lagoon: #446fa3;
+  --rule: #e3e8f0; --line: #e3e8f0; --tile: #fff; --deep: #f4f7fb; --selected: #edf3fa;
+  color: var(--ink);
+}
+html.theme-a #app .result-table td.is-win { background: rgba(238, 113, 134, .13); }
+html.theme-a #app .result-table td.is-tie { background: rgba(136, 165, 224, .1); }
+/* metric tiles: a faint edge of light */
+html.theme-a #app .evaluation-metrics > div { box-shadow: inset 0 1px 0 rgba(200, 221, 245, .08); }
+
+/* ───────────────────────── B · light page, night accents ───────────────────────── */
+html.theme-b,
+html.theme-b .section-nav,
+html.theme-b body #app {
+  --sheet: #f3f4fb;
+  --wash: #eceefa;
+  --navy: #141b3a;
+  --copy: #3b4266;
+  --muted: #646c8f;
+  --ocean: #3a60a0;
+  --lagoon: #3a60a0;
+  --jade: #4d6fb0;
+  --skim: #c0395a;
+  --rule: #dfe2f2;
+  --line-strong: #c9cde6;
+  --blend: linear-gradient(110deg, #3a60a0, #4d4177);
+}
+html.theme-b body #app { --selected: #e6e9f8; --selected-line: #c3cbec; --skim-tint: #fbeef2; }
+html.theme-b .stage { background: #0a1238; }
+/* the paper header stays at night, directly continuing the opening */
+html.theme-b #paper {
+  --sheet: #0a1238;
+  --navy: #e4ecfb;
+  --copy: #b8c4e2;
+  --muted: #95a3c8;
+  --ocean: #88a5e0;
+  --lagoon: #88a5e0;
+  --rule: rgba(200, 221, 245, .14);
+  --line-strong: rgba(200, 221, 245, .26);
+  --blend: linear-gradient(110deg, #88a5e0, #b4a6ee);
+  color: var(--navy);
+  background:
+    radial-gradient(60% 70% at 12% 0%, rgba(68, 55, 132, .4), transparent 70%),
+    radial-gradient(50% 60% at 92% 100%, rgba(40, 49, 103, .5), transparent 70%),
+    #0a1238;
+}
+html.theme-b #paper .links .resource { background: rgba(200, 221, 245, .05); }
+html.theme-b #paper .links a.resource:hover { background: rgba(200, 221, 245, .1); }
+/* a soft night horizon at the top of each chapter */
+html.theme-b #app #overview,
+html.theme-b #app #method,
+html.theme-b #app #experiments {
+  background: linear-gradient(180deg, rgba(40, 49, 103, .07), transparent 420px), var(--sheet);
+}
+/* headline numbers as night tiles */
+html.theme-b #app .evaluation-metrics > div {
+  --ocean: #88a5e0;
+  background: linear-gradient(160deg, #141d52, #0a1238);
+  border-color: transparent;
+  box-shadow: 0 14px 36px rgba(10, 18, 56, .22);
+}
+html.theme-b #app .evaluation-metrics dt { color: #95a3c8; }
+html.theme-b #app .evaluation-metrics dd { color: #ff8a9d; }
+/* the citation closes the page back at night: a card inside the text column, clear of the contents rail */
+html.theme-b #app #citation {
+  --navy: #e4ecfb; --ink: #e4ecfb; --copy: #b8c4e2; --muted: #95a3c8;
+  position: relative; isolation: isolate; color: var(--ink); background: none;
+}
+html.theme-b #app #citation::before {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0;
+  left: calc(var(--content-left) - clamp(20px, 3vw, 40px)); right: calc(var(--content-right) - clamp(20px, 3vw, 40px));
+  border-radius: 22px;
+  background: radial-gradient(60% 90% at 50% 100%, rgba(68, 55, 132, .45), transparent 72%), #0a1238;
+  box-shadow: 0 24px 60px rgba(10, 18, 56, .2);
+}
+
+/* ───────────────────────── shared ───────────────────────── */
+html.theme-a #paper-abstract-text, html.theme-a #glance .glance-intro p, html.theme-a #app #method .method-intro, html.theme-a .experiment-analysis,
+html.theme-b #paper-abstract-text, html.theme-b #glance .glance-intro p, html.theme-b #app #method .method-intro, html.theme-b .experiment-analysis,
+html.theme-a #app #experiments .evaluation .section-intro, html.theme-b #app #experiments .evaluation .section-intro {
+  text-align: left;
+}

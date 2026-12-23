@@ -319,6 +319,15 @@ strong.author-name { font-weight: 600; }
 }
 </style>
 <link rel="stylesheet" href="./site-content/content.css?v=335d235ef50a">
+<script>
+  // Night-theme previews (?theme=a or ?theme=b); the default page loads nothing extra.
+  (function () {
+    var t = new URLSearchParams(location.search).get('theme');
+    if (t !== 'a' && t !== 'b') return;
+    document.documentElement.classList.add('theme-' + t);
+    document.write('<link rel="stylesheet" href="./theme-preview.css?v=1"><script src="./theme-preview.js?v=1" defer><\/script>');
+  })();
+</script>
 </head>
 <body>
 
