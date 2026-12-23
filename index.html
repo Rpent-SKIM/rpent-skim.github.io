@@ -766,6 +766,8 @@ strong.author-name { font-weight: 600; }
       ['5c3976', '4e2f6a', '2a1e50', '1d164d'],   // M42 Orion Nebula, 1344 ly
       ['283167', '19234f', '0a1845', '061242'],   // M31 Andromeda, 2.5 million ly
     ].map(p => p.map(hex));
+    // Orion glows in hydrogen red: warm its swatches so the sector reads rose-magenta once lifted, not lavender
+    NEBULAE[1] = NEBULAE[1].map(c => [c[0] * 1.9, c[1] * .8, c[2] * .82]);
     // a dark swatch raised to light: keep its hue, normalise its brightness, and whiten it by k
     const lift = (c, k) => { const m = Math.max(...c); return c.map(v => lerp(v / m, 1, k)); };
     const mix3 = (a, b, u) => a.map((v, j) => lerp(v, b[j], u));
@@ -780,7 +782,7 @@ strong.author-name { font-weight: 600; }
       const arm = (i % 3) * Math.PI * 2 / 3, spread = lerp(.35, 1.1, t) * (sr() < .25 ? 3 : 1);
       sR[i] = r; sTh[i] = arm + 2.1 * Math.log(ROUT / r) + gauss() * spread; sY[i] = gauss() * lerp(.06, .6, t);
       // white-hot near the centre, then the nebula colours, more saturated towards the rim; a quarter of the stars stay white
-      const col = sr() < .25 ? [.9, .92, 1] : lift(nebula(sTh[i] + .6 * gauss(), t * 3 + gauss() * .8), lerp(.7, .1, Math.sqrt(t)));
+      const col = sr() < .2 ? [.9, .92, 1] : lift(nebula(sTh[i] + .6 * gauss(), t * 3 + gauss() * .8), lerp(.42, .04, Math.sqrt(t)));
       const I = lerp(1, .6, Math.sqrt(t)) * (.35 + .65 * sr()) * (sr() < .02 ? 2.2 : 1);
       sCol.set(col.map(v => v * I), i * 3); sSz[i] = (.8 + sr() * 1.6) * (sr() < .015 ? 2.4 : 1);
     }
@@ -795,7 +797,7 @@ strong.author-name { font-weight: 600; }
     for (let i = NSTAR + NNEB; i < NALL; i++) {
       const r = RIN + 2 + (ROUT * 1.15 - RIN) * Math.pow(sr(), .9);
       sR[i] = r; sTh[i] = sr() * Math.PI * 2; sY[i] = gauss() * 1.2;
-      const pal = NEBULAE[i % 3], nc = lift(pal[Math.floor(sr() * 3)], 0), I = .05 + sr() * .04;
+      const pal = NEBULAE[i % 5 < 2 ? 1 : i % 5 < 4 ? 0 : 2], nc = lift(pal[Math.floor(sr() * 3)], 0), I = .05 + sr() * .045;
       sCol.set(nc.map(v => v * I), i * 3); sSz[i] = -(110 + sr() * 110);
     }
     const stg = new T.BufferGeometry();
