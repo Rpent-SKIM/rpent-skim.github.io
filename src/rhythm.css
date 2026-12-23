@@ -49,7 +49,7 @@ body #app #glance .glance-intro p + p { margin-top: 10px; }
 /* Overview: title, film, abstract, at a glance */
 body #app #overview-video { margin-top: var(--lead-gap); }
 body #app #paper-abstract { margin-top: var(--part-gap); }
-body #app #glance { margin-top: var(--part-gap); }
+body #app #glance { margin-top: clamp(36px, 3.6vw, 52px); }
 body #app #glance .glance-intro { margin-bottom: var(--lead-gap); }
 /* Method: title, paragraph, the figure */
 body #app #method .section-head { margin-bottom: var(--lead-gap); }
@@ -100,46 +100,54 @@ body #app :is(#paper-abstract-text, #glance .glance-intro p, #method .method-int
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Parts: each part of a chapter (Abstract, At a Glance, Results, Simulation, Real World)
-   sits on its own white sheet over the chapter's pale blue.
+   Chapters and their parts, told apart by different kinds of element rather than boxes:
+   · a chapter title runs into a long blue rule that fades out;
+   · each later part opens with a hairline across the column, a small blue bar and its title;
+   · the headline numbers stand in an open row split by thin vertical rules;
+   · the pale-blue chapters carry a faint dot grid, the white ones stay plain.
    ─────────────────────────────────────────────────────────────────────────── */
 body #app {
-  --part-pad: clamp(22px, 3vw, 40px);
-  --part-space: clamp(20px, 2.4vw, 32px);
+  --part-rule: #cfd9e8;
 }
-body #app .part {
-  container-type: inline-size;
-  padding: var(--part-pad);
-  background: var(--band-white);
-  border: 1px solid #dfe6f0;
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgba(20, 27, 38, .03), 0 18px 40px -24px rgba(31, 58, 102, .18);
+
+/* chapter title + fading rule */
+body #app :is(#overview-title, #method-title, #experiments-title, #citation-title) {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2vw, 28px);
 }
+body #app .section-head :is(#method-title, #experiments-title) { max-width: none; }
+body #app :is(#overview-title, #method-title, #experiments-title, #citation-title)::after {
+  content: '';
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: 1.5px;
+  margin-top: .14em;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--lagoon), rgba(68, 111, 163, .35) 45%, rgba(68, 111, 163, 0));
+  transform-origin: left center;
+  transition: transform 1.3s cubic-bezier(.16, 1, .3, 1) .25s;
+}
+body #app :is(.enter:not(.is-in) h2, h2.enter:not(.is-in))::after { transform: scaleX(0); }
+
+/* parts: open, separated by a hairline and space */
+body #app .part { container-type: inline-size; }
 body #app #overview-video + .part,
-body #app .part + .part,
-body #app #experiments .section-head + .part { margin-top: var(--part-space); }
-body #app #paper-abstract { margin-top: var(--lead-gap); }
-body #app #glance { margin-top: var(--part-space); }
-body #app #experiments .experiment-group-title { margin-top: 0; }
-body #app .part .experiment-analysis:last-of-type { margin-bottom: var(--lead-gap); }
-body #app #results .result-details { margin-top: 18px; }
-
-/* inside a sheet, figures and tiles sit flat */
-body #app .part .method-reader { box-shadow: none; }
-body #app .part .evaluation-metrics > div {
-  background: var(--band-tint);
-  border-color: transparent;
-  box-shadow: none;
+body #app .part + .part {
+  margin-top: clamp(36px, 3.6vw, 52px);
+  padding-top: clamp(36px, 3.6vw, 52px);
+  border-top: 1px solid var(--part-rule);
 }
+body #app #experiments .section-head + .part { margin-top: var(--lead-gap); }
 
-/* part titles carry one blue bar, like the logo's bars */
-body #app :is(.part > h3, .part .experiment-group-title, #results .result-summary h3, .scrolly-step) {
+body #app #experiments .experiment-group-title { margin-top: 0; }
+body #app #results .result-details { margin-top: 22px; }
+body #app :is(.part > h3, .part .experiment-group-title) {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-body #app :is(.part > h3, .part .experiment-group-title)::before,
-body #app .scrolly-step .scrolly-text::before {
+body #app :is(.part > h3, .part .experiment-group-title)::before {
   content: '';
   flex: none;
   width: 5px;
@@ -147,38 +155,44 @@ body #app .scrolly-step .scrolly-text::before {
   border-radius: 2px;
   background: var(--lagoon);
 }
-body #app .scrolly-step .scrolly-text { display: inline-flex; align-items: center; gap: 12px; }
-body #app #results .result-summary h3 { gap: 4px 12px; }
 
-/* ───────────────────────────────────────────────────────────────────────────
-   Chapter titles run into a long rule; the rule starts with the red key bar of the logo
-   and draws itself in when the chapter arrives.
-   ─────────────────────────────────────────────────────────────────────────── */
-body #app :is(#overview-title, #method-title, #experiments-title, #citation-title) {
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 2vw, 28px);
+/* headline numbers: an open row with thin dividers instead of tiles */
+body #app #results .evaluation-metrics { gap: 0; margin-top: 14px; }
+body #app #results .evaluation-metrics > div {
+  padding: 6px clamp(14px, 2.4cqw, 28px) 8px;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--part-rule);
+  border-radius: 0;
+  box-shadow: none;
 }
-body #app .section-head :is(#method-title, #experiments-title) { max-width: none; }
-body #app :is(#overview-title, #method-title, #experiments-title, #citation-title)::after {
-  content: '';
-  flex: 1 1 auto;
-  min-width: 48px;
-  height: 4px;
-  margin-top: .12em;
-  background:
-    linear-gradient(var(--skim), var(--skim)) left center / 44px 4px no-repeat,
-    linear-gradient(var(--line-strong), var(--line-strong)) left center / 100% 1px no-repeat;
-  transform-origin: left center;
-  transition: transform 1.2s cubic-bezier(.16, 1, .3, 1) .25s;
+body #app #results .evaluation-metrics > div:first-child { border-left: 0; padding-left: 0; }
+body #app #results .evaluation-metrics dt {
+  color: var(--muted);
+  font: 600 12px/1.4 var(--body);
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
-body #app :is(.enter:not(.is-in) h2, h2.enter:not(.is-in))::after { transform: scaleX(0); }
+body #app #results .evaluation-metrics dd { font: 700 clamp(28px, 5cqw, 46px)/1.1 var(--body); letter-spacing: -.04em; }
+body #app #results .result-summary + .result-summary {
+  margin-top: clamp(26px, 3.4cqw, 40px);
+  padding-top: clamp(22px, 3cqw, 32px);
+  border-top: 1px dashed var(--part-rule);
+}
+
+/* a faint dot grid on the pale-blue chapters */
+body #app > :is(#overview, #experiments) {
+  background-color: var(--band-tint);
+  background-image: radial-gradient(rgba(47, 85, 132, .14) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-position: 0 0;
+}
 
 /* ───────────────────────────────────────────────────────────────────────────
    Controls: each kind of choice gets its own form.
    ─────────────────────────────────────────────────────────────────────────── */
 /* Benchmark: a solid segmented switch */
-body #app [data-simulation="benchmark"] { background: var(--band-tint); border-color: transparent; }
+body #app [data-simulation="benchmark"] { background: #fff; border-color: var(--line); }
 body #app [data-simulation="benchmark"] button[aria-pressed="true"] {
   color: #fff;
   background: var(--ocean);
@@ -272,6 +286,6 @@ body #app #method-figure .chapters button[aria-pressed="true"] {
 }
 
 @media (max-width: 760px) {
-  body #app { --part-pad: 18px; --part-space: 16px; }
-  body #app .part { border-radius: 16px; margin-inline: -4px; }
+  body #app #results .evaluation-metrics > div { border-left: 0; padding-left: 0; border-top: 1px solid var(--part-rule); padding-top: 10px; }
+  body #app #results .evaluation-metrics > div:first-child { border-top: 0; }
 }

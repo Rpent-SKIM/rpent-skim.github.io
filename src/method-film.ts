@@ -2,8 +2,8 @@ import { displayTime, methodToolbar, mountMethodControls } from './method-contro
 import './method-film.css';
 
 // Seconds in the web cut, from the opening title through the completed context.
-export const end = 53;
-export const chapters = [
+const end = 53;
+const chapters = [
   { at: 0, label: 'History' },
   { at: 17.3, label: 'Score' },
   { at: 30.1, label: 'Select' },

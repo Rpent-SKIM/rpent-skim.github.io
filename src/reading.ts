@@ -1,4 +1,3 @@
-import { chapters, end } from './method-film';
 import './reading.css';
 
 /* The contents rail fills in blue as you read; the red dot marks where you are. */
@@ -41,76 +40,4 @@ export function mountReadingRail() {
   addEventListener('resize', request);
   new ResizeObserver(request).observe(document.body);
   update();
-}
-
-/* Method: the figure stays in place and each chapter plays as the page scrolls past it. */
-export function mountMethodScroll(root: HTMLElement) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const film = root.querySelector<HTMLElement>('[data-method-film]');
-  const video = film?.querySelector('video');
-  const tabs = film ? [...film.querySelectorAll<HTMLButtonElement>('[data-film-chapter]')] : [];
-  if (!film || !video || tabs.length !== chapters.length) return;
-  const stops = [...chapters.map(c => c.at), end];
-
-  const scrolly = document.createElement('div'), pin = document.createElement('div'), step = document.createElement('p');
-  const text = document.createElement('span');
-  scrolly.className = 'scrolly'; pin.className = 'scrolly-pin'; step.className = 'scrolly-step'; text.className = 'scrolly-text';
-  step.setAttribute('aria-live', 'polite');
-  step.append(text);
-  film.before(scrolly);
-  scrolly.append(pin);
-  pin.append(step, film);
-
-  let active = false, chapter = -1, holdAt: number | null = null;
-  const wide = matchMedia('(min-width: 901px) and (min-height: 600px)');
-
-  function layout() {
-    pin.style.removeProperty('--film-w');
-    step.hidden = false;
-    const full = film!.getBoundingClientRect(), stepH = step.offsetHeight + 12;
-    const w = Math.min(full.width, (innerHeight - 48 - stepH) * full.width / full.height);
-    active = wide.matches && w >= 620;
-    step.hidden = !active;
-    if (!active) {
-      scrolly.style.height = ''; pin.style.top = ''; pin.style.position = 'static';
-      return;
-    }
-    pin.style.position = '';
-    pin.style.setProperty('--film-w', w + 'px');
-    const pinH = pin.offsetHeight;
-    pin.style.top = Math.max(24, (innerHeight - pinH) / 2) + 'px';
-    scrolly.style.height = (pinH + innerHeight * 2.6) + 'px';
-    onScroll();
-  }
-  function show(k: number) {
-    text.classList.add('is-out');
-    setTimeout(() => {
-      text.textContent = chapters[k].label;
-      text.classList.remove('is-out');
-    }, chapter < 0 ? 0 : 200);
-  }
-  function onScroll() {
-    if (!active) return;
-    const r = scrolly.getBoundingClientRect(), pinTop = parseFloat(pin.style.top) || 0;
-    // nothing plays until the figure has settled in place
-    if (r.top > pinTop + 2 && chapter < 0) { if (!text.textContent) show(0); return; }
-    const p = Math.max(0, Math.min(.999, (pinTop - r.top) / (scrolly.offsetHeight - pin.offsetHeight)));
-    const k = Math.floor(p * chapters.length);
-    if (k === chapter) return;
-    show(k);
-    chapter = k;
-    holdAt = stops[k + 1];
-    tabs[k].click();
-  }
-  // stop at the end of the chapter the scroll asked for; the controls can carry on from there
-  video.addEventListener('timeupdate', () => {
-    if (holdAt !== null && holdAt < end && video.currentTime >= holdAt - .12) { video.pause(); holdAt = null; }
-  });
-  tabs.forEach((tab, k) => tab.addEventListener('click', event => {
-    if (event.isTrusted) { holdAt = null; chapter = k; show(k); }
-  }));
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', layout);
-  wide.addEventListener('change', layout);
-  layout();
 }
