@@ -27,7 +27,7 @@
    The history is one real SKIM decision from LIBERO-PRO, loaded from assets/history.json. */
 :root {
   color-scheme: dark;
-  --void: #0b1838;
+  --void: #0a1238;
   --intro-font: 'Patua One', Georgia, serif;
   --ink: #f4f6f7;
   --dim: #b2c0cc;
@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
 .mark { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 400 21px/1 var(--intro-font); letter-spacing: .01em; }
 .mark svg { width: 16px; height: auto; }
 .skip {
-  background: #0b18388c; border: 1px solid var(--faint); border-radius: 99px; padding: 9px 16px;
+  background: #0a12388c; border: 1px solid var(--faint); border-radius: 99px; padding: 9px 16px;
   font: 400 12px/1 var(--intro-font); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
   backdrop-filter: blur(6px); transition: border-color .2s, opacity .4s;
 }
@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; }
 
 /* narration: words arrive with the scroll, on a soft scrim so they stay readable over the scene */
 .scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, #0b1838e6, #0b18389c 26%, #0b18382d 46%, transparent 60%); }
+  background: linear-gradient(90deg, #0a1238e6, #0a12389c 26%, #0a12382d 46%, transparent 60%); }
 .caption {
   position: absolute; z-index: 3; left: max(24px, 6vw); top: 50%; margin: 0;
   width: min(16ch, 46vw); transform: translateY(-50%);
@@ -309,7 +309,7 @@ strong.author-name { font-weight: 600; }
 
 @media (max-width: 760px) {
   #paper-abstract-text, #glance .glance-intro p, #app #method .method-intro { text-align: left; }
-  .scrim { background: linear-gradient(0deg, #0b1838f2, #0b1838ab 30%, transparent 55%); }
+  .scrim { background: linear-gradient(0deg, #0a1238f2, #0a1238ab 30%, transparent 55%); }
   .caption { left: 20px; right: 20px; width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 13vh); transform: none; font-size: clamp(26px, 7.4vw, 36px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -756,28 +756,47 @@ strong.author-name { font-weight: 600; }
     const well = (r) => -8 / (1 + .36 * r) + .25;               // depth of the funnel at radius r
     const wellSlope = (r) => 8 * .36 / Math.pow(1 + .36 * r, 2);
     const omega = (r) => Math.min(3.2, 1.7 * Math.pow(r / 4, -1.5)); // angular speed, Keplerian-ish
-    const NSTAR = 26000, NNEB = 2600, NALL = NSTAR + NNEB, sr = rng(11);
+    const NSTAR = 26000, NNEB = 2600, NHAZE = 140, NALL = NSTAR + NNEB + NHAZE, sr = rng(11);
     const sR = new Float32Array(NALL), sTh = new Float32Array(NALL), sY = new Float32Array(NALL), sCol = new Float32Array(NALL * 3), sSz = new Float32Array(NALL);
     const gauss = () => (sr() + sr() + sr() - 1.5) / 1.5;
-    // colour along the disk radius t∈[0,1], the site's night palette: #C8DDF5 → #88A5E0 → #3A60A0 → #4D4177 → #0B1838
+    // Three nebulae mixed around the disk: each swatch runs bright → deep.
     const hex = (h) => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-    const SPACE = [[0, hex('c8ddf5')], [.16, hex('88a5e0')], [.4, hex('3a60a0')], [.72, hex('4d4177')], [1, hex('0b1838').map((v, j) => lerp(v, hex('4d4177')[j], .45))]];
-    const spaceColor = (t) => { let i = 1; while (i < SPACE.length - 1 && t > SPACE[i][0]) i++; const [a, ca] = SPACE[i - 1], [b, cb] = SPACE[i], u = clamp((t - a) / (b - a)); return [0, 1, 2].map(j => lerp(ca[j], cb[j], u)); };
+    const NEBULAE = [
+      ['443784', '322b71', '252266', '1c1b5a'],   // M45 Pleiades, 444 ly
+      ['5c3976', '4e2f6a', '2a1e50', '1d164d'],   // M42 Orion Nebula, 1344 ly
+      ['283167', '19234f', '0a1845', '061242'],   // M31 Andromeda, 2.5 million ly
+    ].map(p => p.map(hex));
+    // a dark swatch raised to light: keep its hue, normalise its brightness, and whiten it by k
+    const lift = (c, k) => { const m = Math.max(...c); return c.map(v => lerp(v / m, 1, k)); };
+    const mix3 = (a, b, u) => a.map((v, j) => lerp(v, b[j], u));
+    // the swatch at angle th (radians, along the spiral) and shade s∈[0,3]: the three nebulae blend sector by sector
+    const nebula = (th, sh) => {
+      const p = (((th / (Math.PI * 2)) * 3) % 3 + 3) % 3, a = Math.floor(p), u = smooth(p - a);
+      const shade = (pal) => { const k = clamp(sh, 0, 3), i = Math.min(2, Math.floor(k)); return mix3(pal[i], pal[i + 1], k - i); };
+      return mix3(shade(NEBULAE[a]), shade(NEBULAE[(a + 1) % 3]), u);
+    };
     for (let i = 0; i < NSTAR; i++) {
       const u = sr(), r = RIN + (ROUT - RIN) * Math.pow(u, 1.9), t = (r - RIN) / (ROUT - RIN);
       const arm = (i % 3) * Math.PI * 2 / 3, spread = lerp(.35, 1.1, t) * (sr() < .25 ? 3 : 1);
       sR[i] = r; sTh[i] = arm + 2.1 * Math.log(ROUT / r) + gauss() * spread; sY[i] = gauss() * lerp(.06, .6, t);
-      // cyan-white at the hot centre, blue through the arms, violet then magenta-pink towards the rim; a third of the stars stay white
-      const col = sr() < .34 ? hex('c8ddf5') : spaceColor(t);
-      const I = lerp(1, .62, Math.sqrt(t)) * (.35 + .65 * sr()) * (sr() < .02 ? 2.2 : 1);
+      // white-hot near the centre, then the nebula colours, more saturated towards the rim; a quarter of the stars stay white
+      const col = sr() < .25 ? [.9, .92, 1] : lift(nebula(sTh[i] + .6 * gauss(), t * 3 + gauss() * .8), lerp(.7, .1, Math.sqrt(t)));
+      const I = lerp(1, .6, Math.sqrt(t)) * (.35 + .65 * sr()) * (sr() < .02 ? 2.2 : 1);
       sCol.set(col.map(v => v * I), i * 3); sSz[i] = (.8 + sr() * 1.6) * (sr() < .015 ? 2.4 : 1);
     }
-    // a faint glow of unresolved light along the arms
-    for (let i = NSTAR; i < NALL; i++) {
+    // a glow of unresolved light along the arms, in the nebula colours
+    for (let i = NSTAR; i < NSTAR + NNEB; i++) {
       const r = RIN + .3 + (ROUT * .8 - RIN) * Math.pow(sr(), 1.6), t = (r - RIN) / (ROUT - RIN), arm = (i % 3) * Math.PI * 2 / 3;
       sR[i] = r; sTh[i] = arm + 2.1 * Math.log(ROUT / r) + gauss() * lerp(.3, .8, t); sY[i] = gauss() * lerp(.05, .3, t);
-      const I = lerp(.16, .13, Math.sqrt(t)) * (.5 + sr() * .5), nc = spaceColor(clamp(t + (sr() - .5) * .35));
-      sCol.set(nc.map(v => v * I * 1.1), i * 3); sSz[i] = -(14 + sr() * 26);   // negative: a soft cloud, not a star
+      const I = lerp(.2, .15, Math.sqrt(t)) * (.5 + sr() * .5), nc = lift(nebula(sTh[i] + gauss() * .8, sr() * 2.2), 0);
+      sCol.set(nc.map(v => v * I), i * 3); sSz[i] = -(14 + sr() * 26);   // negative: a soft cloud, not a star
+    }
+    // wide, faint haze between the arms so the three colours drift into each other
+    for (let i = NSTAR + NNEB; i < NALL; i++) {
+      const r = RIN + 2 + (ROUT * 1.15 - RIN) * Math.pow(sr(), .9);
+      sR[i] = r; sTh[i] = sr() * Math.PI * 2; sY[i] = gauss() * 1.2;
+      const pal = NEBULAE[i % 3], nc = lift(pal[Math.floor(sr() * 3)], 0), I = .05 + sr() * .04;
+      sCol.set(nc.map(v => v * I), i * 3); sSz[i] = -(110 + sr() * 110);
     }
     const stg = new T.BufferGeometry();
     stg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(NALL * 3), 3));
@@ -814,7 +833,7 @@ strong.author-name { font-weight: 600; }
       const u = br2() * 2 - 1, th = br2() * Math.PI * 2, s = Math.sqrt(1 - u * u), R = 140;
       bpos.set([C.x + s * Math.cos(th) * R, C.y + u * R, C.z + s * Math.sin(th) * R], i * 3);
       const I = .25 + .75 * Math.pow(br2(), 3), w = br2();
-      bcol.set((w < .2 ? hex('88a5e0') : hex('c8ddf5')).map(v => v * I), i * 3);
+      bcol.set((w < .7 ? [.92, .94, 1] : lift(NEBULAE[Math.floor(w * 30) % 3][0], .55)).map(v => v * I), i * 3);
     }
     const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bpos, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bcol, 3));
     const skyMat = new T.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: .8, depthWrite: false, fog: false });
@@ -826,7 +845,7 @@ strong.author-name { font-weight: 600; }
     horizon.position.set(C.x, C.y + throatY, C.z); horizon.renderOrder = 0; scene.add(horizon);
     const ring = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(ringTexture()), color: 0xc8ddf5, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     ring.renderOrder = 4; scene.add(ring);
-    const core = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0x88a5e0, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    const core = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0x8a7fd8, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     core.position.copy(horizon.position); core.renderOrder = 1; scene.add(core);
 
     /* layouts */
