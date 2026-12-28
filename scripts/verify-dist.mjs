@@ -245,11 +245,11 @@ assert.deepEqual([...resources.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*
   .map(([, href, markup]) => [href, resourceLabel(markup)]), [
     [paperUrl, 'Paper'],
     ['https://github.com/RLinf/RPent/tree/dev/rpent-skim', 'Code'],
+    ['https://www.bilibili.com/video/BV1GR1ZzDE3k/', 'Bilibili'],
+    ['https://www.youtube.com/watch?v=Pm2c-bnB4OU', 'YouTube'],
     ['#citation', 'BibTeX'],
   ]);
-assert.deepEqual([...resources.matchAll(/<button\b[^>]*disabled[^>]*>([\s\S]*?)<\/button>/g)]
-  .map(match => resourceLabel(match[1])),
-  ['Bilibili', 'YouTube']);
+assert.doesNotMatch(resources, /<button\b[^>]*disabled/);
 const contents = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0];
 assert.ok(contents, 'Missing section navigation');
 const targets = [...contents.matchAll(/<a\b[^>]*\bhref="#([^"]+)"/g)].map(match => match[1]);
