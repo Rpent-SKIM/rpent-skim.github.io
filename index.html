@@ -181,7 +181,7 @@ strong.author-name { font-weight: 600; }
 .author-notes sup { font-size: .86em; }
 
 .links {
-  display: grid; grid-template-columns: repeat(2, max-content) repeat(3, minmax(0, 132px));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 132px));
   justify-content: center; gap: 12px; margin-top: 30px;
 }
 .links .resource {
@@ -193,13 +193,10 @@ strong.author-name { font-weight: 600; }
 .links a.resource { text-decoration: none; cursor: pointer; }
 .links a.resource:hover { border-color: var(--lagoon); }
 .links svg { display: block; flex: none; width: 18px; height: 18px; color: var(--ocean); }
-.links small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
 
 @container (664px < width <= 840px) {
   .links { gap: 8px; }
   .links .resource { padding-inline: 8px; gap: 6px; }
-  .links .resource span { display: grid; gap: 2px; text-align: left; }
-  .links small { margin: 0; font-size: 11px; line-height: 1.05; }
 }
 @container (max-width: 780px) {
   .authors { font-size: clamp(14px, 2.12cqw, 16px); }
@@ -231,8 +228,6 @@ strong.author-name { font-weight: 600; }
   .affiliations { max-width: 342px; gap: 4px 14px; }
   .links .resource { gap: 5px; padding-inline: clamp(8px, 3.1cqw, 14px); font-size: 13px; }
   .links svg { width: 16px; height: 16px; }
-  .links .resource span { display: grid; gap: 2px; text-align: left; }
-  .links small { margin: 0; font-size: 10px; line-height: 1.05; }
 }
 @container (max-width: 338px) {
   .affiliations { font-size: 12px; column-gap: 10px; }
@@ -322,7 +317,7 @@ strong.author-name { font-weight: 600; }
   .hint i { animation: none; }
 }
 </style>
-<link rel="stylesheet" href="./site-content/content.css?v=554fe0d4353b">
+<link rel="stylesheet" href="./site-content/content.css?v=290c940a3057">
 </head>
 <body>
 
@@ -448,19 +443,19 @@ strong.author-name { font-weight: 600; }
         </ul>
       </div>
       <div class="links" role="group" aria-label="Paper resources">
-        <button type="button" class="resource" disabled>
+        <a class="resource" href="https://arxiv.org/abs/2612.39037" target="_blank" rel="noopener noreferrer">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
             <path d="M13.5 2.5H6.8A1.8 1.8 0 0 0 5 4.3v15.4a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8V8z"/>
             <path d="M13.5 2.5V8H19M8.5 12h7m-7 4h5"/>
           </svg>
-          <span>Paper <small>Coming Soon</small></span>
-        </button>
-        <button type="button" class="resource" disabled>
+          <span>Paper</span>
+        </a>
+        <a class="resource" href="https://github.com/RLinf/RPent/tree/dev/rpent-skim" target="_blank" rel="noopener noreferrer">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 .65A11.65 11.65 0 0 0 8.32 23.36c.58.1.79-.25.79-.56l-.01-2.18c-3.24.71-3.92-1.37-3.92-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.39.97.1-.76.4-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.76 0-1.27.46-2.31 1.2-3.13-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2a11.11 11.11 0 0 1 5.82 0c2.22-1.51 3.2-1.2 3.2-1.2.64 1.6.24 2.79.12 3.08.74.82 1.2 1.86 1.2 3.13 0 4.48-2.73 5.46-5.32 5.75.42.36.79 1.07.79 2.16l-.01 3.2c0 .31.21.67.8.56A11.65 11.65 0 0 0 12 .65Z"/>
           </svg>
-          <span>Code <small>Coming Soon</small></span>
-        </button>
+          <span>Code</span>
+        </a>
         <button type="button" class="resource" disabled>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
             <rect x="1.8" y="6.5" width="20.4" height="14.5" rx="3.6"/>
@@ -1128,6 +1123,6 @@ strong.author-name { font-weight: 600; }
 })();
 </script>
 
-<script type="module" src="./site-content/content.js?v=606dd394b85d"></script>
+<script type="module" src="./site-content/content.js?v=52814c6befa2"></script>
 </body>
 </html>

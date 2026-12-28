@@ -235,16 +235,21 @@ assert.match(script, /class="wordmark" href="#top"/);
 assert.doesNotMatch(script, /content-nav|motion-toggle|Pause motion/);
 const resources = html.match(/<div class="links"[^>]*>[\s\S]*?<\/div>/)?.[0];
 assert.ok(resources, 'Missing paper resources');
-assert.doesNotMatch(resources, /At a Glance/);
+assert.doesNotMatch(resources, /At a Glance|Coming Soon/);
 const resourceLabel = markup => {
   assert.match(markup, /<svg aria-hidden="true"/);
   return markup.replace(/<[^>]+>/g, '').trim();
 };
+const paperUrl = 'https://arxiv.org/abs/2612.39037';
 assert.deepEqual([...resources.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
-  .map(([, href, markup]) => [href, resourceLabel(markup)]), [['#citation', 'BibTeX']]);
+  .map(([, href, markup]) => [href, resourceLabel(markup)]), [
+    [paperUrl, 'Paper'],
+    ['https://github.com/RLinf/RPent/tree/dev/rpent-skim', 'Code'],
+    ['#citation', 'BibTeX'],
+  ]);
 assert.deepEqual([...resources.matchAll(/<button\b[^>]*disabled[^>]*>([\s\S]*?)<\/button>/g)]
   .map(match => resourceLabel(match[1])),
-  ['Paper Coming Soon', 'Code Coming Soon', 'Bilibili', 'YouTube']);
+  ['Bilibili', 'YouTube']);
 const contents = html.match(/<nav class="section-nav"[\s\S]*?<\/nav>/)?.[0];
 assert.ok(contents, 'Missing section navigation');
 const targets = [...contents.matchAll(/<a\b[^>]*\bhref="#([^"]+)"/g)].map(match => match[1]);
@@ -257,7 +262,8 @@ const overview = html.match(/<section [^>]*id="overview"[\s\S]*?<\/section>\s*<\
 assert.ok(overview, 'Missing Overview');
 assert.match(overview, /id="overview-title"[\s\S]*<video [^>]*id="overview-video"[^>]*controls[^>]*>[\s\S]*<section id="paper-abstract"[\s\S]*<h3 id="abstract-title">Abstract<\/h3>/);
 assert.ok(overview.includes('poster="./assets/skim-poster.webp"') && existsSync('assets/skim-poster.webp'));
-assert.ok(overview.includes('src="./assets/skim.mp4"') && movieSeconds('assets/skim.mp4') > 0);
+assert.match(overview, /src="\.\/assets\/skim\.mp4(?:\?v=[a-f0-9]{12})?"/);
+assert.ok(movieSeconds('assets/skim.mp4') > 0);
 assert.match(overview, /id="paper-abstract-text"[\s\S]*<section id="glance"[\s\S]*<h3 id="glance-title">At a Glance<\/h3>/);
 const [abstract, glance] = overview.split('<section id="glance"');
 assert.equal(abstract.match(/<p\b/g)?.length, 1);
@@ -272,7 +278,13 @@ assert.doesNotMatch(overview, /<(details|summary)\b/);
 for (const id of targets) {
   assert.ok((html + script).includes(`id="${id}"`), `Missing navigation target #${id}`);
 }
-assert.match(script, /id="citation"/);
+assert.match(script, /id="citation"[\s\S]*aria-controls="bibtex"/);
+const bibtex = script.match(/<code id="bibtex">([\s\S]*?)<\/code>/)?.[1]
+  .replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\s*=\s*/g, '=');
+assert.ok(bibtex?.startsWith('@misc{rao2026selectioncompressionadaptivecontext,'));
+assert.ok(bibtex.includes('eprint={2612.39037}') && bibtex.includes('url={' + paperUrl + '}'));
+const authors = [...html.matchAll(/class="author-name"><a [^>]+>([^<]+)<\/a>/g)].map(match => match[1]);
+assert.equal(bibtex.match(/author=\{([^}]+)\}/)?.[1], authors.join(' and '));
 assert.doesNotMatch(script, /id="conclusion"/i);
 for (const section of ['method', 'experiments', 'context', 'results']) {
   assert.ok(script.includes(`id="${section}"`), `Missing section #${section}`);

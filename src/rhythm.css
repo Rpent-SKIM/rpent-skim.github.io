@@ -62,7 +62,43 @@ body #app #experiments .experiment-group-title { margin-top: var(--part-gap); }
 body #app .experiment-analysis { margin-bottom: var(--lead-gap); }
 body #app .experiment-workspace { margin-bottom: 0; }
 /* BibTeX */
-body #app .citation p { margin-top: var(--head-gap); }
+body #app .citation-block {
+  --citation-pad: clamp(16px, 2.2vw, 28px);
+  position: relative;
+  container-type: inline-size;
+  margin-top: var(--lead-gap);
+  padding: var(--citation-pad);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--deep);
+}
+body #app .citation-block pre {
+  margin: 0;
+  font: 400 clamp(12px, 1.15vw, 14px)/1.65 var(--mono);
+  white-space: pre;
+  overflow-x: auto;
+  color: var(--ink);
+}
+body #app .citation-block code { font: inherit; }
+body #app .citation-copy {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  min-width: 86px;
+  min-height: 38px;
+  padding: 8px 14px;
+  color: var(--ocean);
+  font: 600 15px/1.2 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Keep the title line below Copy when the button sits beside the citation key. */
+@container (width >= 570px) {
+  body #app .citation-block pre { padding-top: calc(34px - var(--citation-pad)); }
+}
+@container (width < 570px) {
+  body #app .citation-copy { position: static; display: flex; margin: 0 0 12px auto; }
+}
 
 /* ── Figures and cards read as one family on either colour ── */
 body #app #overview-video,

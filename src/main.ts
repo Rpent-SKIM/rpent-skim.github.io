@@ -53,7 +53,18 @@ root.insertAdjacentHTML('beforeend', `
   </section>
   <section class="shell section citation" id="citation" aria-labelledby="citation-title">
     <h2 id="citation-title">BibTeX</h2>
-    <p>Camera-ready citation pending.</p>
+    <div class="citation-block">
+      <button type="button" class="button citation-copy" aria-controls="bibtex" aria-live="polite">Copy</button>
+      <pre tabindex="0" role="group" aria-label="BibTeX"><code id="bibtex">@misc{rao2026selectioncompressionadaptivecontext,
+  title         = {Selection, Not Compression: Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation},
+  author        = {Jiaji Rao and Shengbang Liu and Yixian Zhang and Xinyu Shi and Chang Ge and Yuyang Yan and Yufan Chen and Zhilong Wan and Wenbo Li and Wenhao Tang and Yang Zhao and Gongyue Teng and Feng Gao and Ziyu Xiong and Guanghui Ren and Maoqing Yao and Yu Wang and Wenbo Ding and Chao Yu},
+  year          = {2026},
+  eprint        = {2612.39037},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.39037},
+}</code></pre>
+    </div>
   </section>
   <footer class="shell footer"><a class="wordmark" href="#top">SKIM<span>.</span></a><a href="#top">Back to top ↑</a></footer>
 `);
@@ -66,6 +77,21 @@ mountMethodFigure(root);
 mountMethodFilm(root);
 mountEnterMotion(root);
 mountReadingRail();
+
+const citation = root.querySelector<HTMLElement>('#bibtex')!;
+const copyButton = root.querySelector<HTMLButtonElement>('.citation-copy')!;
+let copyReset: number | undefined;
+copyButton.addEventListener('click', async () => {
+  window.clearTimeout(copyReset);
+  try {
+    await navigator.clipboard.writeText(citation.textContent!);
+    copyButton.textContent = 'Copied ✓';
+  } catch {
+    window.getSelection()?.selectAllChildren(citation);
+    copyButton.textContent = 'Copy manually';
+  }
+  copyReset = window.setTimeout(() => { copyButton.textContent = 'Copy'; }, 2000);
+});
 
 const comparison = root.querySelector<HTMLDivElement>('#comparison')!;
 function renderComparison(metric: Metric) {
