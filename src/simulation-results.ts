@@ -183,7 +183,7 @@ export const evaluationMarkup = `
   <header class="section-head evaluation">
     <h2 id="experiments-title">Experiments</h2>
     <p class="section-intro">
-      We compare <strong class="evaluation-full">Full History</strong> and <strong class="evaluation-skim">SKIM-Zero</strong> using frozen embodied agents across three paradigms.
+      We compare <strong class="evaluation-full">Full History</strong> and <strong class="evaluation-skim">SKIM-Zero</strong> using frozen robot-use agents across three paradigms.
       In simulation, we evaluate four LIBERO-PRO suites (Object, Spatial, Goal, and LIBERO-10) and two RoboCasa365 suites (Atomic and Composite-seen).
       We also conduct paired trials across six real-world task settings on Dual-Franka, YAM, and AGIBOT G2.
     </p>

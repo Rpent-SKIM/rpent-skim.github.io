@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
-assert.match(html, /class="h-sub">Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation</);
+assert.match(html, /class="h-sub">Adaptive Context Management for Robot-Use Agents in Long-Horizon Manipulation</);
 assert.match(html, /<section class="intro" id="intro"/);
 assert.deepEqual([...html.matchAll(/<p class="caption" data-a="([^"]+)" data-b="([^"]+)">(.+?)<\/p>/g)]
   .map(([, start, end, copy]) => [start, end, copy.replace(/<\/?em>/g, '')]), [

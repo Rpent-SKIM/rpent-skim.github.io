@@ -41,7 +41,7 @@ export const experimentPlayerMarkup = `
   <section class="part" aria-labelledby="simulation-tasks">
     <h3 class="experiment-group-title" id="simulation-tasks">Simulation experiments</h3>
     <p class="experiment-analysis">
-      We evaluate frozen embodied agents on LIBERO-PRO and RoboCasa365 across three paradigms: Policy Orchestration, Agent-as-Policy, and Code-as-Policy.
+      We evaluate frozen robot-use agents on LIBERO-PRO and RoboCasa365 across three paradigms: Policy Orchestration, Agent-as-Policy, and Code-as-Policy.
       Each video pair compares Full History and SKIM-Zero on the same task with the same random seed.
     </p>
     <div class="experiment-workspace">

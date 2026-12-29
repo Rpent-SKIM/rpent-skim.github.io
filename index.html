@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>SKIM | Selection, Not Compression: Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation</title>
+<title>SKIM | Selection, Not Compression: Adaptive Context Management for Robot-Use Agents in Long-Horizon Manipulation</title>
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -398,7 +398,7 @@ strong.author-name { font-weight: 600; }
     <div class="wrap">
       <h1>
         <span class="h-main"><span>Selection,</span> Not Compression:</span>
-        <span class="h-sub">Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation</span>
+        <span class="h-sub">Adaptive Context Management for Robot-Use Agents in Long-Horizon Manipulation</span>
       </h1>
       <div class="byline">
         <p class="authors" aria-label="Authors">
@@ -491,8 +491,8 @@ strong.author-name { font-weight: 600; }
       <section id="paper-abstract" aria-labelledby="abstract-title">
         <h3 id="abstract-title">Abstract</h3>
         <p id="paper-abstract-text">
-          Embodied agents powered by foundation models have become a mainstream paradigm for generalizable robotic manipulation. However, long-horizon manipulation accumulates redundant multimodal context, causing prohibitive token costs, high latency, and degraded task performance. Existing context management methods for LLM agents rely on compression to preserve broad history for open-ended future requests. In contrast, embodied agents execute a fixed physical task requiring only sparse task-critical cues, for which summarization incurs unnecessary latency and information distortion.
-          To this end, we introduce <strong>Selective Key Information Management (SKIM)</strong>, an adaptive framework that constructs compact decision states for frozen embodied agents. Rather than compressing full trajectories, SKIM independently scores visual observations, textual plans, action feedback, and experience memory to select key records via <strong>cumulative score coverage thresholds</strong>. Beyond a training-free core, a lightweight reinforcement learning policy further adjusts these thresholds at each step across tasks and critical execution stages.
+          Robot-use agents powered by foundation models have become a mainstream paradigm for generalizable robotic manipulation. However, long-horizon manipulation accumulates redundant multimodal context, causing prohibitive token costs, high latency, and degraded task performance. Existing context management methods for LLM agents rely on compression to preserve broad history for open-ended future requests. In contrast, robot-use agents execute a fixed physical task requiring only sparse task-critical cues, for which summarization incurs unnecessary latency and information distortion.
+          To this end, we introduce <strong>Selective Key Information Management (SKIM)</strong>, an adaptive framework that constructs compact decision states for frozen robot-use agents. Rather than compressing full trajectories, SKIM independently scores visual observations, textual plans, action feedback, and experience memory to select key records via <strong>cumulative score coverage thresholds</strong>. Beyond a training-free core, a lightweight reinforcement learning policy further adjusts these thresholds at each step across tasks and critical execution stages.
           Empirically, SKIM reduces input tokens by <strong class="metric">53.0%</strong> and latency by <strong class="metric">24.4%</strong> while improving average success rates by <strong class="metric">8.3</strong> percentage points on long-horizon simulation tasks, and raises real-world average success from <strong class="metric">58.3%</strong> to <strong class="metric">71.7%</strong> with <strong class="metric">73.0%</strong> fewer input tokens and <strong class="metric">55.0%</strong> lower latency, demonstrating efficient and scalable long-horizon manipulation.
         </p>
       </section>
@@ -500,7 +500,7 @@ strong.author-name { font-weight: 600; }
       <section id="glance" aria-labelledby="glance-title">
         <h3 id="glance-title">At a Glance</h3>
         <div class="glance-intro">
-          <p>At each step, SKIM combines a <strong>stable prefix</strong>, <strong class="selection">selected multimodal history</strong>, and the <strong>intact current observation</strong> to form a compact decision state for the frozen embodied agent.</p>
+          <p>At each step, SKIM combines a <strong>stable prefix</strong>, <strong class="selection">selected multimodal history</strong>, and the <strong>intact current observation</strong> to form a compact decision state for the frozen robot-use agent.</p>
           <p>In this example, SKIM selects <button type="button" data-figure-selection="Early" aria-label="2 of 33, play the early image selection" disabled>2 of 33</button> past images early in the task and <button type="button" data-figure-selection="Late" aria-label="4 of 123, play the late image selection" disabled>4 of 123</button> later.</p>
         </div>
       </section>
@@ -1123,6 +1123,6 @@ strong.author-name { font-weight: 600; }
 })();
 </script>
 
-<script type="module" src="./site-content/content.js?v=52814c6befa2"></script>
+<script type="module" src="./site-content/content.js?v=1360855e1724"></script>
 </body>
 </html>

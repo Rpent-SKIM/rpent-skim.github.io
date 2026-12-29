@@ -2186,7 +2186,7 @@ const Tn = `
   <section class="part" aria-labelledby="simulation-tasks">
     <h3 class="experiment-group-title" id="simulation-tasks">Simulation experiments</h3>
     <p class="experiment-analysis">
-      We evaluate frozen embodied agents on LIBERO-PRO and RoboCasa365 across three paradigms: Policy Orchestration, Agent-as-Policy, and Code-as-Policy.
+      We evaluate frozen robot-use agents on LIBERO-PRO and RoboCasa365 across three paradigms: Policy Orchestration, Agent-as-Policy, and Code-as-Policy.
       Each video pair compares Full History and SKIM-Zero on the same task with the same random seed.
     </p>
     <div class="experiment-workspace">
@@ -2444,7 +2444,7 @@ const Dn = `
   <header class="section-head evaluation">
     <h2 id="experiments-title">Experiments</h2>
     <p class="section-intro">
-      We compare <strong class="evaluation-full">Full History</strong> and <strong class="evaluation-skim">SKIM-Zero</strong> using frozen embodied agents across three paradigms.
+      We compare <strong class="evaluation-full">Full History</strong> and <strong class="evaluation-skim">SKIM-Zero</strong> using frozen robot-use agents across three paradigms.
       In simulation, we evaluate four LIBERO-PRO suites (Object, Spatial, Goal, and LIBERO-10) and two RoboCasa365 suites (Atomic and Composite-seen).
       We also conduct paired trials across six real-world task settings on Dual-Franka, YAM, and AGIBOT G2.
     </p>
@@ -2858,7 +2858,7 @@ U.insertAdjacentHTML("beforeend", `
       <p class="method-intro">
         SKIM independently <a href="#method-video" role="button" data-film-jump="Score" aria-controls="method-video" aria-label="scores, play the scoring example">scores</a> historical records across four modalities: visual observations, textual plans, action feedback, and experience memory.
         For each modality, SKIM ranks records by their scores and retains the smallest subset that reaches the target <a href="#method-video" role="button" data-film-jump="Select" aria-controls="method-video" aria-label="cumulative score coverage, play the selection example">cumulative score coverage</a>.
-        The selected history is then arranged behind a <a href="#method-video" role="button" data-film-jump="Render" aria-controls="method-video" aria-label="stable prefix, play context rendering">stable prefix</a> and combined with the <strong>intact current observation</strong> to construct a compact decision state for the frozen embodied agent.
+        The selected history is then arranged behind a <a href="#method-video" role="button" data-film-jump="Render" aria-controls="method-video" aria-label="stable prefix, play context rendering">stable prefix</a> and combined with the <strong>intact current observation</strong> to construct a compact decision state for the frozen robot-use agent.
       </p>
     </header>
     ${At}
